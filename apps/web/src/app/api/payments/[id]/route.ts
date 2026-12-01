@@ -64,9 +64,10 @@ function mapPayment(row: Record<string, unknown>, aggregates: PaymentAggregates 
     createdAt: toISOStringSafe(row.created_at),
     updatedAt: toISOStringSafe(row.updated_at),
     isPaidThisMonth,
+    cicloPagado: aggregates.cicloPagado,
     // Cycle-aware: once paid this month, the countdown targets next month's due day.
-    daysUntilDue: daysUntilNextDue(dueDay, isPaidThisMonth, new Date(), frequency, anchorMonth),
-    nextDueDate: nextDueDate(dueDay, isPaidThisMonth, new Date(), frequency, anchorMonth).toISOString(),
+    daysUntilDue: daysUntilNextDue(dueDay, isPaidThisMonth, new Date(), frequency, anchorMonth, aggregates.cicloPagado),
+    nextDueDate: nextDueDate(dueDay, isPaidThisMonth, new Date(), frequency, anchorMonth, aggregates.cicloPagado).toISOString(),
     snoozedUntil: row.snoozed_until == null ? null : new Date(row.snoozed_until as string).toISOString(),
     missedMonths: aggregates.missedMonths,
     accumulatedDebt: aggregates.accumulatedDebt,
@@ -84,6 +85,10 @@ async function loadAggregates(row: Record<string, unknown>, userId: string): Pro
     FROM payment_records
     WHERE payment_id = ${String(row.id)} AND user_id = ${userId} AND status = 'paid'
   `;
+  // Con la frecuencia, como la pantalla (lib/api.ts). Sin ella, editar un
+  // semestral desde su hoja lo devolvía «sin pagar» en un mes que no le toca,
+  // con un atraso falso por cada mes sin registro, hasta recargar.
+  const frecuencia = normalizeFrequency(row.frequency);
   return buildPaymentAggregates({
     createdAt: new Date(row.created_at as string),
     dueDay: asInteger(row.due_day, 1),
@@ -95,6 +100,8 @@ async function loadAggregates(row: Record<string, unknown>, userId: string): Pro
       actualAmount: r.actual_amount == null ? null : asNumber(r.actual_amount),
       paidAt: r.paid_at == null ? null : toISOStringSafe(r.paid_at),
     })),
+    frequency: frecuencia,
+    anchorMonth: normalizeAnchorMonth(row.anchor_month, frecuencia),
   });
 }
 

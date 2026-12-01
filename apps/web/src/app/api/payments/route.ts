@@ -69,9 +69,10 @@ function mapPayment(
     createdAt: toISOStringSafe(row.created_at),
     updatedAt: toISOStringSafe(row.updated_at),
     isPaidThisMonth,
+    cicloPagado: aggregates.cicloPagado,
     // Cycle-aware: once paid this month, the countdown restarts toward next month's due day.
-    daysUntilDue: daysUntilNextDue(dueDay, isPaidThisMonth, new Date(), frequency, anchorMonth),
-    nextDueDate: nextDueDate(dueDay, isPaidThisMonth, new Date(), frequency, anchorMonth).toISOString(),
+    daysUntilDue: daysUntilNextDue(dueDay, isPaidThisMonth, new Date(), frequency, anchorMonth, aggregates.cicloPagado),
+    nextDueDate: nextDueDate(dueDay, isPaidThisMonth, new Date(), frequency, anchorMonth, aggregates.cicloPagado).toISOString(),
     snoozedUntil: row.snoozed_until == null ? null : new Date(row.snoozed_until as string).toISOString(),
     missedMonths: aggregates.missedMonths,
     accumulatedDebt: aggregates.accumulatedDebt,
@@ -110,11 +111,16 @@ export async function GET(request: NextRequest) {
   return NextResponse.json(
     rows.map((row) => {
       const pid = String(row.id);
+      // Con la frecuencia, como la pantalla (lib/api.ts): sin ella, un
+      // semestral salía con un atraso por cada mes que no le toca.
+      const frecuencia = normalizeFrequency(row.frequency);
       const aggregates = buildPaymentAggregates({
         createdAt: new Date(row.created_at as string),
         dueDay: asInteger(row.due_day, 1),
         amount: asNumber(row.amount),
         paidRecords: paidByPayment.get(pid) ?? [],
+        frequency: frecuencia,
+        anchorMonth: normalizeAnchorMonth(row.anchor_month, frecuencia),
       });
       return mapPayment(row as Record<string, unknown>, aggregates);
     }),

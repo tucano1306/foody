@@ -188,11 +188,12 @@ function mapMonthlyPayment(
     createdAt: asIsoString(row.created_at),
     updatedAt: asIsoString(row.updated_at),
     isPaidThisMonth,
+    cicloPagado: aggr.cicloPagado,
     // Cycle-aware: once paid this month, the countdown restarts toward next month's due day.
     // Con la frecuencia, como en /api/payments: sin ella, un seguro semestral
     // pagado en octubre decía «próximo pago en noviembre» en vez de abril.
-    daysUntilDue: daysUntilNextDue(dueDay, isPaidThisMonth, new Date(), frequency, anchorMonth),
-    nextDueDate: nextDueDate(dueDay, isPaidThisMonth, new Date(), frequency, anchorMonth).toISOString(),
+    daysUntilDue: daysUntilNextDue(dueDay, isPaidThisMonth, new Date(), frequency, anchorMonth, aggr.cicloPagado),
+    nextDueDate: nextDueDate(dueDay, isPaidThisMonth, new Date(), frequency, anchorMonth, aggr.cicloPagado).toISOString(),
     currentRecord,
     snoozedUntil: row.snoozed_until === null || row.snoozed_until === undefined ? null : new Date(row.snoozed_until as string | number | Date).toISOString(),
     missedMonths: aggr.missedMonths,

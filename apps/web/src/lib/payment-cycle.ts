@@ -7,7 +7,7 @@
  * and the API agree on a single source of truth.
  */
 
-import { nextDueOn, type PaymentFrequency } from './payment-frequency';
+import { isDueInMonth, nextDueOn, type PaymentFrequency } from './payment-frequency';
 
 const MS_PER_DAY = 86_400_000;
 
@@ -35,6 +35,10 @@ function startOfDay(date: Date): Date {
  * - If the current cycle is already paid → rolls forward to next month's due day
  *   (the countdown "restarts").
  * - Otherwise → this month's due day (which may already be in the past, i.e. overdue).
+ *
+ * `proximoCobroPagado` (el `cicloPagado` de los agregados): en un mes que no
+ * le toca, el próximo cobro de un recibo de cada varios meses ya está pagado
+ * por adelantado, así que lo que viene es el cobro siguiente.
  */
 export function nextDueDate(
   dueDay: number,
@@ -42,6 +46,7 @@ export function nextDueDate(
   now: Date = new Date(),
   frequency: PaymentFrequency = 'monthly',
   anchorMonth: number | null = null,
+  proximoCobroPagado = false,
 ): Date {
   const year = now.getFullYear();
   const month = now.getMonth();
@@ -53,7 +58,15 @@ export function nextDueDate(
     // Ya cobrado este ciclo: se busca desde el mes siguiente para no volver a
     // proponer el cobro que se acaba de pagar.
     const desde = isPaidThisCycle ? new Date(year, month + 1, 1) : now;
-    return nextDueOn(frequency, anchorMonth, dueDay, desde);
+    const proximo = nextDueOn(frequency, anchorMonth, dueDay, desde);
+    // Fuera de su mes, «Pagado» salda el próximo cobro por adelantado. Sin
+    // saltarlo, la tarjeta seguía diciendo «Vence el 12 abr» (y pidiendo
+    // apartar para él) con abril ya pagado. En su mes no hay nada que
+    // saltar: el ciclo es este mes, y eso ya lo dice `isPaidThisCycle`.
+    if (proximoCobroPagado && !isDueInMonth(frequency, anchorMonth, month + 1)) {
+      return nextDueOn(frequency, anchorMonth, dueDay, new Date(proximo.getFullYear(), proximo.getMonth() + 1, 1));
+    }
+    return proximo;
   }
 
   return isPaidThisCycle
@@ -74,8 +87,9 @@ export function daysUntilNextDue(
   now: Date = new Date(),
   frequency: PaymentFrequency = 'monthly',
   anchorMonth: number | null = null,
+  proximoCobroPagado = false,
 ): number {
   const today = startOfDay(now);
-  const due = nextDueDate(dueDay, isPaidThisCycle, now, frequency, anchorMonth);
+  const due = nextDueDate(dueDay, isPaidThisCycle, now, frequency, anchorMonth, proximoCobroPagado);
   return Math.round((due.getTime() - today.getTime()) / MS_PER_DAY);
 }

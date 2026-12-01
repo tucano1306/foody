@@ -1,12 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
-import type { MonthlyPayment, CreatePaymentDto, PaymentMethod } from '@foody/types';
+import type { MonthlyPayment, CreatePaymentDto, PaymentMethod, PaymentRecord } from '@foody/types';
 import { XMarkIcon, PencilSquareIcon, TrashIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
 import { CheckCircleIcon } from '@heroicons/react/24/solid';
 import PaymentMethodPicker from '@/components/payments/PaymentMethodPicker';
 import { PAYMENT_METHOD_LABELS, maskLast4, methodNeedsBank } from '@/lib/payment-methods';
-import { formatMonthLong, formatMonthShort } from '@/lib/payment-aggregates';
+import { formatMonthLong, formatMonthShort, mesDelCiclo } from '@/lib/payment-aggregates';
+import { tocaEsteMes } from '@/lib/importe-del-mes';
 import { daysUntilNextDue, nextDueDate } from '@/lib/payment-cycle';
 import { FREQUENCY_LABEL, isDueInMonth, normalizeFrequency } from '@/lib/payment-frequency';
 import { parseMoney } from '@/lib/money-input';
@@ -397,10 +398,32 @@ export default function PaymentDetailSheet({
   const frecuencia = normalizeFrequency(currentPayment.frequency);
   const ancla = currentPayment.anchorMonth ?? null;
   const tocaEn = (month: number) => isDueInMonth(frecuencia, ancla, month);
-  const diasAlVencimiento = (pagado: boolean) =>
-    daysUntilNextDue(currentPayment.dueDay, pagado, new Date(), frecuencia, ancla);
-  const proximoVencimiento = (pagado: boolean) =>
-    nextDueDate(currentPayment.dueDay, pagado, new Date(), frecuencia, ancla).toISOString();
+  // `cicloPagado`: con el próximo cobro pagado por adelantado, lo que viene
+  // es el siguiente (ver nextDueDate).
+  const diasAlVencimiento = (pagado: boolean, cicloPagado = false) =>
+    daysUntilNextDue(currentPayment.dueDay, pagado, new Date(), frecuencia, ancla, cicloPagado);
+  const proximoVencimiento = (pagado: boolean, cicloPagado = false) =>
+    nextDueDate(currentPayment.dueDay, pagado, new Date(), frecuencia, ancla, cicloPagado).toISOString();
+
+  // Fuera de su mes, un recibo de cada varios meses no está «pagado este mes»:
+  // no le toca. Lo que puede estar pagado es su próximo cobro, por adelantado,
+  // y es lo único que «Desmarcar» puede quitar. La hoja decía «Pagado este
+  // mes» con un «Desmarcar» que, sin pago adelantado, no hacía nada.
+  const fueraDeSuMes = !tocaEsteMes(currentPayment, new Date());
+  const adelantado = fueraDeSuMes && Boolean(currentPayment.cicloPagado);
+  const cicloEnCurso = mesDelCiclo(new Date(), frecuencia, ancla);
+  const atrasos = currentPayment.unpaidMonths ?? [];
+  // Con atrasos, el botón siempre paga, aunque este mes ya esté pagado: lo que
+  // se debe va primero, y es lo que salda el servidor (mesQueSalda).
+  const tocaPagar = atrasos.length > 0 || (fueraDeSuMes ? !adelantado : !isPaid);
+  let etiquetaDelBoton = '↩ Desmarcar como pagado';
+  if (atrasos.length > 0) {
+    // Dice qué mes paga. Con este mes ya pagado, «Marcar como pagado» parecía
+    // volver a pagarlo; y sin pagar, el mes solo se descubría en el modal.
+    etiquetaDelBoton = `✓ Pagar ${formatMonthLong(atrasos[0].month, atrasos[0].year).toLowerCase()}`;
+  } else if (tocaPagar) {
+    etiquetaDelBoton = fueraDeSuMes ? '✓ Pagar por adelantado' : '✓ Marcar como pagado';
+  }
 
   /** The month owes debt once its due date passed, starting from the payment's creation month. */
   function countsAsUnpaid(month: number, year: number): boolean {
@@ -420,6 +443,19 @@ export default function PaymentDetailSheet({
     onUpdated(next);
   }
 
+  /** El registro de este mes como lo trae el servidor: es lo que lee tocaEsteMes. */
+  function registroDelMes(r: HistoryRecord): PaymentRecord {
+    return {
+      ...r,
+      paymentId: currentPayment.id,
+      status: 'paid',
+      userId: currentPayment.userId,
+      createdAt: r.paidAt ?? new Date().toISOString(),
+    };
+  }
+
+  const esElCiclo = (r: HistoryRecord) => r.month === cicloEnCurso.month && r.year === cicloEnCurso.year;
+
   function applyRecordUpsert(record: HistoryRecord) {
     const prevList = history ?? [];
     const existing = prevList.find((r) => r.month === record.month && r.year === record.year);
@@ -428,15 +464,23 @@ export default function PaymentDetailSheet({
     setHistory(nextList);
 
     const paidDelta = paidOf(record) - (existing ? paidOf(existing) : 0);
-    const nowPaid = currentPayment.isPaidThisMonth || isCurrentMonth(record.month, record.year);
+    const esEsteMes = isCurrentMonth(record.month, record.year);
+    const nowPaid = currentPayment.isPaidThisMonth || esEsteMes;
+    const cicloPagado = Boolean(currentPayment.cicloPagado) || esElCiclo(record);
     const unpaid = (currentPayment.unpaidMonths ?? []).filter(
       (u) => !(u.month === record.month && u.year === record.year),
     );
     publishPayment({
       ...currentPayment,
+      // La hoja decide entre «Pagado este mes», «No toca este mes» y «pagado
+      // por adelantado» con estos dos (tocaEsteMes, cicloPagado). Si no se
+      // movían con el historial, un pago apuntado aquí no cambiaba lo que
+      // decía la hoja hasta recargar.
+      currentRecord: esEsteMes ? registroDelMes(record) : currentPayment.currentRecord,
+      cicloPagado,
       isPaidThisMonth: nowPaid,
-      daysUntilDue: diasAlVencimiento(nowPaid),
-      nextDueDate: proximoVencimiento(nowPaid),
+      daysUntilDue: diasAlVencimiento(nowPaid, cicloPagado),
+      nextDueDate: proximoVencimiento(nowPaid, cicloPagado),
       unpaidMonths: unpaid,
       missedMonths: unpaid.length,
       accumulatedDebt: unpaid.length * currentPayment.amount,
@@ -451,6 +495,7 @@ export default function PaymentDetailSheet({
 
     const wasCurrentMonth = isCurrentMonth(record.month, record.year);
     const nowPaid = wasCurrentMonth ? !tocaEn(record.month) : currentPayment.isPaidThisMonth;
+    const cicloPagado = esElCiclo(record) ? false : Boolean(currentPayment.cicloPagado);
     const unpaid = [...(currentPayment.unpaidMonths ?? [])];
     if (countsAsUnpaid(record.month, record.year) && !unpaid.some((u) => u.month === record.month && u.year === record.year)) {
       unpaid.push({ month: record.month, year: record.year });
@@ -458,9 +503,11 @@ export default function PaymentDetailSheet({
     }
     publishPayment({
       ...currentPayment,
+      currentRecord: wasCurrentMonth ? undefined : currentPayment.currentRecord,
+      cicloPagado,
       isPaidThisMonth: nowPaid,
-      daysUntilDue: diasAlVencimiento(nowPaid),
-      nextDueDate: proximoVencimiento(nowPaid),
+      daysUntilDue: diasAlVencimiento(nowPaid, cicloPagado),
+      nextDueDate: proximoVencimiento(nowPaid, cicloPagado),
       unpaidMonths: unpaid,
       missedMonths: unpaid.length,
       accumulatedDebt: unpaid.length * currentPayment.amount,
@@ -608,6 +655,42 @@ export default function PaymentDetailSheet({
     }
   }, [methodDraft, bankDraft, last4Draft, currentPayment.id, onUpdated]);
 
+  /** La etiqueta de estado: adelantado, al día (o sin cobro este mes), o pendiente. */
+  function renderEstado() {
+    if (adelantado) {
+      return (
+        <span className="inline-flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-full bg-sky-500/20 text-sky-300">
+          <CheckCircleIcon className="w-4 h-4" />
+          {formatMonthLong(cicloEnCurso.month, cicloEnCurso.year)} pagado por adelantado
+        </span>
+      );
+    }
+    if (!fueraDeSuMes && !isPaid) {
+      const estado = pendingStatus(currentPayment.daysUntilDue);
+      return (
+        <span className={`inline-flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-full ${estado.cls}`}>
+          {estado.label}
+        </span>
+      );
+    }
+    return (
+      <>
+        <span className="inline-flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-full bg-sky-500/20 text-sky-300">
+          <CheckCircleIcon className="w-4 h-4" />
+          {fueraDeSuMes ? 'No toca este mes' : 'Pagado este mes'}
+        </span>
+        {currentPayment.daysUntilDue > 0 && (
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-white/5 text-slate-300">
+            🔄 Próximo pago en {plural(currentPayment.daysUntilDue, 'día')}
+            {formatShortDate(currentPayment.nextDueDate) && (
+              <span className="text-slate-500"> · {formatShortDate(currentPayment.nextDueDate)}</span>
+            )}
+          </span>
+        )}
+      </>
+    );
+  }
+
   // ── View mode ────────────────────────────────────────────────────────────
   function renderView() {
     return (
@@ -664,8 +747,10 @@ export default function PaymentDetailSheet({
           )}
         </div>
 
-        {/* Accumulated debt */}
-        {!isPaid && (currentPayment.unpaidMonths?.length ?? 0) > 0 && (
+        {/* Lo atrasado, siempre: también con este mes pagado o fuera de su
+            mes, que cuentan como al día. Si no, el botón saldaría un atraso
+            que la hoja no enseña. */}
+        {(currentPayment.unpaidMonths?.length ?? 0) > 0 && (
           <div className="bg-blue-500/10 border border-blue-500/30 rounded-2xl p-4 mb-4">
             <div className="flex items-center justify-between gap-2">
               <p className="text-blue-300 text-xs font-semibold">🚨 Acumulado</p>
@@ -849,26 +934,7 @@ export default function PaymentDetailSheet({
 
         {/* Status badge */}
         <div className="mb-5 flex flex-col items-start gap-2">
-          {isPaid ? (
-            <>
-              <span className="inline-flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-full bg-sky-500/20 text-sky-300">
-                <CheckCircleIcon className="w-4 h-4" />
-                Pagado este mes
-              </span>
-              {currentPayment.daysUntilDue > 0 && (
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-white/5 text-slate-300">
-                  🔄 Próximo pago en {plural(currentPayment.daysUntilDue, 'día')}
-                  {formatShortDate(currentPayment.nextDueDate) && (
-                    <span className="text-slate-500"> · {formatShortDate(currentPayment.nextDueDate)}</span>
-                  )}
-                </span>
-              )}
-            </>
-          ) : (
-            <span className={`inline-flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-full ${pendingStatus(currentPayment.daysUntilDue).cls}`}>
-              {pendingStatus(currentPayment.daysUntilDue).label}
-            </span>
-          )}
+          {renderEstado()}
         </div>
 
         {/* Actions */}
@@ -877,12 +943,12 @@ export default function PaymentDetailSheet({
             type="button"
             onClick={onPaidToggle}
             className={`w-full py-3 rounded-2xl font-bold text-sm transition ${
-              isPaid
-                ? 'bg-white/10 text-slate-300 hover:bg-white/20'
-                : 'bg-sky-500 text-white hover:bg-sky-600'
+              tocaPagar
+                ? 'bg-sky-500 text-white hover:bg-sky-600'
+                : 'bg-white/10 text-slate-300 hover:bg-white/20'
             }`}
           >
-            {isPaid ? '↩ Desmarcar como pagado' : '✓ Marcar como pagado'}
+            {etiquetaDelBoton}
           </button>
           <div className="grid grid-cols-2 gap-2">
             <button

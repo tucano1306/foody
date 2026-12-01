@@ -317,6 +317,12 @@ export interface MonthlyPayment {
   // Computed fields returned by the API
   isPaidThisMonth: boolean;
   /**
+   * El mes del ciclo en curso ya tiene su pago. Fuera de su mes, un recibo de
+   * cada varios meses cuenta como al día (`isPaidThisMonth`), y esto dice si
+   * además su próximo cobro está pagado por adelantado.
+   */
+  cicloPagado?: boolean;
+  /**
    * Whole days until the next due date. Cycle-aware: once the current month is
    * paid this counts down to NEXT month's due day. Negative when overdue.
    */

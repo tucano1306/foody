@@ -8,7 +8,7 @@ import PaymentDetailSheet from '@/components/payments/PaymentDetailSheet';
 import MarkPaidModal, { type AppliedPayment } from '@/components/payments/MarkPaidModal';
 import { daysUntilNextDue, nextDueDate } from '@/lib/payment-cycle';
 import { scopeOf } from '@/lib/expense-scope';
-import { formatMonthShort } from '@/lib/payment-aggregates';
+import { formatMonthShort, mesDelCiclo } from '@/lib/payment-aggregates';
 import { FREQUENCY_LABEL, isDueInMonth, monthlyCost, normalizeFrequency } from '@/lib/payment-frequency';
 import { tocaEsteMes } from '@/lib/importe-del-mes';
 import { apartarAlDia } from '@/lib/apartar-al-dia';
@@ -181,15 +181,22 @@ export default function PaymentCard({ payment, autoOpen, onDeleted, onUpdated, o
    * la tarjeta dice «Pospuesto 3 días», y una cifra al día al lado se leería
    * como repartida en esos tres días.
    *
-   * Lo atrasado solo cuenta cuando la tarjeta lo enseña, es decir, sin pagar:
-   * la cifra no puede incluir dinero que la tarjeta no dice que se debe.
+   * Lo atrasado cuenta siempre, porque la tarjeta siempre lo enseña («Ya
+   * llevas acumulado»): la cifra no puede dejar fuera dinero que la tarjeta
+   * dice que se debe.
    */
   const apartar = venceOtroMes || (!isPaid && !isSnoozed)
-    ? apartarAlDia(currentPayment.amount, isPaid ? 0 : unpaidMonths.length, currentPayment.daysUntilDue)
+    ? apartarAlDia(currentPayment.amount, unpaidMonths.length, currentPayment.daysUntilDue)
     : null;
 
   const togglePaid = useCallback(() => {
-    if (!isPaid) {
+    // Con atrasos, el botón paga: el servidor salda el más antiguo
+    // (mesQueSalda) aunque este mes ya esté pagado, y eso es lo que se debe.
+    // Fuera de su mes, lo que se paga o se desmarca es el próximo cobro
+    // (mesDelCiclo). Si no está pagado por adelantado no hay nada que
+    // desmarcar, así que el botón lo paga en vez de mandar un DELETE vacío.
+    const atrasos = currentPayment.unpaidMonths ?? [];
+    if (!isPaid || atrasos.length > 0 || (venceOtroMes && !currentPayment.cicloPagado)) {
       // Opening the modal collects method + bank + amount, then POSTs.
       setMarkPaidOpen(true);
       return;
@@ -207,33 +214,47 @@ export default function PaymentCard({ payment, autoOpen, onDeleted, onUpdated, o
         const curMonth = now.getMonth() + 1;
         const curYear = now.getFullYear();
         const stillUnpaid = [...(currentPayment.unpaidMonths ?? [])];
+        // Sin el registro, la tarjeta queda como la deja el servidor
+        // (buildPaymentAggregates): pendiente si este mes toca cobrar, al día
+        // si no. Antes quedaba siempre pendiente, y un semestral desmarcado
+        // fuera de su mes pedía un pago que no le tocaba.
+        const cobraEsteMes = isDueInMonth(frequency, currentPayment.anchorMonth, curMonth);
         // Vuelve a estar impagado si su dia ya paso Y este mes le tocaba
         // cobrar: en un semestral, desmarcar en un mes sin cobro no puede
         // inventar una deuda que no existe.
         if (
-          isDueInMonth(frequency, currentPayment.anchorMonth, curMonth) &&
+          cobraEsteMes &&
           daysUntilNextDue(currentPayment.dueDay, false, new Date(), frequency, currentPayment.anchorMonth) < 0 &&
           !stillUnpaid.some((u) => u.month === curMonth && u.year === curYear)
         ) {
           stillUnpaid.push({ month: curMonth, year: curYear });
         }
+        // Lo mismo que quita el servidor: el pago de este mes si lo hay (fuera
+        // de su mes puede haberlo, apuntado antes de que «Pagado» cayera en su
+        // mes); si no, el del próximo cobro pagado por adelantado.
+        const quitoEsteMes = cobraEsteMes || currentPayment.currentRecord != null;
+        // En su mes de cobro, el del ciclo ES el de este mes.
+        const cicloPagado = quitoEsteMes && !cobraEsteMes ? Boolean(currentPayment.cicloPagado) : false;
         const next: MonthlyPayment = {
           ...currentPayment,
-          isPaidThisMonth: false,
-          daysUntilDue: daysUntilNextDue(currentPayment.dueDay, false, new Date(), frequency, currentPayment.anchorMonth),
-          nextDueDate: nextDueDate(currentPayment.dueDay, false, new Date(), frequency, currentPayment.anchorMonth).toISOString(),
+          // Si se quedaba el de este mes, los totales lo seguían dando por pagado.
+          currentRecord: quitoEsteMes ? undefined : currentPayment.currentRecord,
+          cicloPagado,
+          isPaidThisMonth: !cobraEsteMes,
+          daysUntilDue: daysUntilNextDue(currentPayment.dueDay, !cobraEsteMes, new Date(), frequency, currentPayment.anchorMonth, cicloPagado),
+          nextDueDate: nextDueDate(currentPayment.dueDay, !cobraEsteMes, new Date(), frequency, currentPayment.anchorMonth, cicloPagado).toISOString(),
           unpaidMonths: stillUnpaid,
           missedMonths: stillUnpaid.length,
           accumulatedDebt: stillUnpaid.length * currentPayment.amount,
           totalPaidAllTime: Math.max(0, (currentPayment.totalPaidAllTime ?? 0) - removedAmount),
           paidCountAllTime: Math.max(0, (currentPayment.paidCountAllTime ?? 0) - removedCount),
         };
-        setIsPaid(false);
+        setIsPaid(!cobraEsteMes);
         setCurrentPayment(next);
         onUpdated?.(next);
       }
     });
-  }, [currentPayment, isPaid, onUpdated]);
+  }, [currentPayment, isPaid, venceOtroMes, onUpdated]);
 
   const handleMarkPaidConfirmed = useCallback((applied: AppliedPayment) => {
     const now = new Date();
@@ -245,11 +266,17 @@ export default function PaymentCard({ payment, autoOpen, onDeleted, onUpdated, o
     const stillUnpaid = (currentPayment.unpaidMonths ?? []).filter(
       (u) => !(u.month === applied.month && u.year === applied.year),
     );
+    // Con atrasos, el pago salda el más antiguo y el ciclo sigue sin pagar.
+    const ciclo = mesDelCiclo(now, frequency, currentPayment.anchorMonth ?? null);
+    const pagoElCiclo = applied.month === ciclo.month && applied.year === ciclo.year;
+    const cicloPagado = Boolean(currentPayment.cicloPagado) || pagoElCiclo;
     const next: MonthlyPayment = {
       ...currentPayment,
+      cicloPagado,
       isPaidThisMonth: nowPaid,
-      daysUntilDue: daysUntilNextDue(currentPayment.dueDay, nowPaid, new Date(), frequency, currentPayment.anchorMonth),
-      nextDueDate: nextDueDate(currentPayment.dueDay, nowPaid, new Date(), frequency, currentPayment.anchorMonth).toISOString(),
+      // Pagado por adelantado, la cuenta atrás va al cobro siguiente.
+      daysUntilDue: daysUntilNextDue(currentPayment.dueDay, nowPaid, new Date(), frequency, currentPayment.anchorMonth, cicloPagado),
+      nextDueDate: nextDueDate(currentPayment.dueDay, nowPaid, new Date(), frequency, currentPayment.anchorMonth, cicloPagado).toISOString(),
       unpaidMonths: stillUnpaid,
       missedMonths: stillUnpaid.length,
       accumulatedDebt: stillUnpaid.length * currentPayment.amount,
@@ -408,8 +435,11 @@ export default function PaymentCard({ payment, autoOpen, onDeleted, onUpdated, o
           )}
         </div>
 
-        {/* Accumulated debt banner */}
-        {unpaidMonths.length > 0 && !isPaid && (
+        {/* Lo atrasado, también con este mes pagado o sin cobro: son cosas
+            distintas. Un automático con este mes ya cobrado y el anterior sin
+            registrar (pasó con el día 31 en meses cortos) se veía «al día»,
+            mientras el total de arriba sumaba su deuda sin decir de quién. */}
+        {unpaidMonths.length > 0 && (
           <div className="mt-3 bg-blue-50 border border-blue-200 rounded-xl px-3 py-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-blue-700">
