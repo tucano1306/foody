@@ -11,8 +11,15 @@ import { nextDueOn, type PaymentFrequency } from './payment-frequency';
 
 const MS_PER_DAY = 86_400_000;
 
-/** Day-of-month due date for a given month, clamped to that month's length. */
-function dueDateFor(year: number, monthIndex: number, dueDay: number): Date {
+/**
+ * Day-of-month due date for a given month, clamped to that month's length.
+ *
+ * Se exporta para el cron de pagos (lib/cron-pagos.ts): la pantalla y el cron
+ * tienen que estar de acuerdo en que un recibo del 31 vence el 30 en
+ * noviembre. Cuando el cron hacía su propia cuenta, la pantalla daba
+ * noviembre por vencido y el cron no registraba nunca ese pago automático.
+ */
+export function dueDateFor(year: number, monthIndex: number, dueDay: number): Date {
   const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
   return new Date(year, monthIndex, Math.min(dueDay, daysInMonth));
 }
