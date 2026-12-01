@@ -11,6 +11,7 @@ import { scopeOf } from '@/lib/expense-scope';
 import { formatMonthShort } from '@/lib/payment-aggregates';
 import { FREQUENCY_LABEL, isDueInMonth, monthlyCost, normalizeFrequency } from '@/lib/payment-frequency';
 import { tocaEsteMes } from '@/lib/importe-del-mes';
+import { apartarAlDia } from '@/lib/apartar-al-dia';
 interface Props {
   readonly payment: MonthlyPayment;
   readonly autoOpen?: boolean;
@@ -167,6 +168,25 @@ export default function PaymentCard({ payment, autoOpen, onDeleted, onUpdated, o
   const showQuickActions = !isPaid && !isSnoozed;
   const nextDueLabel = formatNextDue(currentPayment.nextDueDate);
   const unpaidMonths = currentPayment.unpaidMonths ?? [];
+  const venceOtroMes = !tocaEsteMes(currentPayment, new Date());
+  /**
+   * Cuánto juntar cada día para llegar al próximo cobro (lib/apartar-al-dia.ts).
+   *
+   * Solo va junto a un plazo que se ve en la tarjeta:
+   * - la cuenta atrás de lo pendiente («En 2 días»);
+   * - la fecha de un recibo de cada varios meses en un mes que no le toca
+   *   («Vence el 3 abr»), que es justo el que se prepara con tiempo.
+   *
+   * No va en lo pagado, que ya llegó a su meta. Tampoco en lo pospuesto: allí
+   * la tarjeta dice «Pospuesto 3 días», y una cifra al día al lado se leería
+   * como repartida en esos tres días.
+   *
+   * Lo atrasado solo cuenta cuando la tarjeta lo enseña, es decir, sin pagar:
+   * la cifra no puede incluir dinero que la tarjeta no dice que se debe.
+   */
+  const apartar = venceOtroMes || (!isPaid && !isSnoozed)
+    ? apartarAlDia(currentPayment.amount, isPaid ? 0 : unpaidMonths.length, currentPayment.daysUntilDue)
+    : null;
 
   const togglePaid = useCallback(() => {
     if (!isPaid) {
@@ -354,7 +374,17 @@ export default function PaymentCard({ payment, autoOpen, onDeleted, onUpdated, o
             isSnoozed,
             urgency,
             currentPayment.daysUntilDue,
-            !tocaEsteMes(currentPayment, new Date()) ? fechaCorta(currentPayment.nextDueDate) : null,
+            venceOtroMes ? fechaCorta(currentPayment.nextDueDate) : null,
+          )}
+          {/* Va pegada al plazo: «En 2 días · 🎯 USD 150.05 al día» se lee
+              como una sola idea. El título da la cuenta entera. */}
+          {apartar && (
+            <span
+              className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/70 text-slate-700"
+              title={`${currentPayment.currency} ${apartar.meta.toFixed(2)} en ${dayLabel(apartar.dias)}`}
+            >
+              🎯 {currentPayment.isVariableAmount && '≈'}{currentPayment.currency} {apartar.porDia.toFixed(2)} al día
+            </span>
           )}
           <span
             className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
