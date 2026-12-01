@@ -9,13 +9,14 @@ vi.mock('next/navigation', () => ({
 }));
 
 /**
- * «Agrega en cada tarjeta cuánto tengo que hacer diariamente para llegar a la
- * meta de cada una.»
+ * «Una simple división de la cantidad del pago dividido por los días del mes,
+ * como para saber cuánto necesito hacer diario.»
  *
- * La cuenta vive en lib/apartar-al-dia.ts; aquí se prueba dónde sale y dónde
- * no. Importes inventados: este repo es público.
+ * La cuenta vive en lib/apartar-al-dia.ts; aquí se prueba que cada tarjeta la
+ * enseña, siempre la misma, esté como esté el pago. Importes inventados: este
+ * repo es público.
  */
-const HOY = new Date(2026, 11, 1, 12); // 1 de diciembre de 2026
+const HOY = new Date(2026, 11, 1, 12); // 1 de diciembre de 2026: 31 días
 
 beforeEach(() => {
   vi.useFakeTimers({ now: HOY, toFake: ['Date'] });
@@ -29,7 +30,7 @@ function pago(over: Partial<MonthlyPayment> = {}): MonthlyPayment {
   return {
     id: 'p1',
     name: 'Renta',
-    amount: 300.1,
+    amount: 310,
     dueDay: 3,
     category: 'rent',
     currency: 'USD',
@@ -48,81 +49,68 @@ function montar(over: Partial<MonthlyPayment> = {}) {
 
 const cifras = () => screen.queryAllByText(/al día$/);
 
-describe('PaymentCard — cuánto juntar al día', () => {
-  it('un pago pendiente dice cuánto juntar cada día hasta que vence', () => {
+describe('PaymentCard — lo que cuesta al día', () => {
+  it('el pago entre los días del mes, y el título da la cuenta', () => {
     montar();
-    expect(screen.getByText('🎯 USD 150.05 al día')).toBeInTheDocument();
+    const cifra = screen.getByText('🎯 USD 10.00 al día');
+    expect(cifra).toHaveAttribute('title', 'USD 310.00 ÷ 31 días');
   });
 
-  it('va pegada a su plazo, y el título da la cuenta entera', () => {
+  it('al centavo más cercano, como una calculadora', () => {
+    montar({ amount: 250.2 });
+    expect(screen.getByText('🎯 USD 8.07 al día')).toBeInTheDocument(); // 8.0709…
+  });
+
+  it('en un mes de 30 días, entre 30', () => {
+    vi.setSystemTime(new Date(2026, 10, 15, 12));
     montar();
-    const cifra = screen.getByText('🎯 USD 150.05 al día');
-    expect(cifra.previousElementSibling).toHaveTextContent('⏰ En 2 días');
-    expect(cifra).toHaveAttribute('title', 'USD 300.10 en 2 días');
+    const cifra = screen.getByText('🎯 USD 10.33 al día');
+    expect(cifra).toHaveAttribute('title', 'USD 310.00 ÷ 30 días');
   });
 
-  it('redondea hacia arriba: con lo que dice, se llega', () => {
-    montar({ amount: 18.1, daysUntilDue: 30 });
-    expect(screen.getByText('🎯 USD 0.61 al día')).toBeInTheDocument();
+  it('es un dato fijo del recibo: no cambia con los días que faltan para el cobro', () => {
+    montar({ daysUntilDue: 25 });
+    expect(screen.getByText('🎯 USD 10.00 al día')).toBeInTheDocument();
   });
 
-  it('lo que quedó sin pagar entra, igual que en el aviso de lo acumulado', () => {
-    montar({ amount: 18.1, daysUntilDue: 30, unpaidMonths: [{ month: 11, year: 2026 }] });
+  it('sale también en lo pagado, lo pospuesto, lo que vence hoy y lo vencido', () => {
+    const casos: Partial<MonthlyPayment>[] = [
+      { id: 'pagado', isPaidThisMonth: true, daysUntilDue: 33 },
+      { id: 'pospuesto', snoozedUntil: new Date(HOY.getTime() + 86_400_000).toISOString() },
+      { id: 'hoy', daysUntilDue: 0 },
+      { id: 'vencido', daysUntilDue: -3 },
+    ];
+    for (const caso of casos) montar(caso);
+    expect(screen.getAllByText('🎯 USD 10.00 al día')).toHaveLength(casos.length);
+  });
+
+  it('lo atrasado no entra: es la división del recibo, y lo acumulado tiene su propio aviso', () => {
+    montar({ daysUntilDue: -3, unpaidMonths: [{ month: 11, year: 2026 }] });
     expect(screen.getByText('🚨 Ya llevas acumulado')).toBeInTheDocument();
-    const cifra = screen.getByText('🎯 USD 1.21 al día');
-    expect(cifra).toHaveAttribute('title', 'USD 36.20 en 30 días');
+    expect(screen.getByText('🎯 USD 10.00 al día')).toBeInTheDocument();
   });
 
   it('un importe variable lleva su ≈, como el importe de arriba', () => {
-    montar({ amount: 90, daysUntilDue: 15, isVariableAmount: true });
-    expect(screen.getByText('🎯 ≈USD 6.00 al día')).toBeInTheDocument();
+    montar({ amount: 93, isVariableAmount: true });
+    expect(screen.getByText('🎯 ≈USD 3.00 al día')).toBeInTheDocument();
   });
 
-  it('si vence hoy o ya venció no hay días que repartir', () => {
-    montar({ daysUntilDue: 0 });
-    expect(screen.getByText('⚡ Vence hoy')).toBeInTheDocument();
-    expect(cifras()).toHaveLength(0);
-  });
-
-  it('vencido, tampoco: lo dicen «Venció» y lo acumulado', () => {
-    montar({ daysUntilDue: -3, unpaidMonths: [{ month: 12, year: 2026 }] });
-    expect(cifras()).toHaveLength(0);
-  });
-
-  it('lo pagado ya llegó a su meta', () => {
-    montar({ isPaidThisMonth: true, daysUntilDue: 33 });
-    expect(screen.getByText('✓ Pagado este mes')).toBeInTheDocument();
-    expect(cifras()).toHaveLength(0);
-  });
-
-  it('lo pospuesto no la lleva: «3 días» se leería como su plazo', () => {
-    montar({ snoozedUntil: new Date(HOY.getTime() + 86_400_000).toISOString() });
-    expect(screen.getByText('⏸ Pospuesto 3 días')).toBeInTheDocument();
-    expect(cifras()).toHaveLength(0);
-  });
-
-  it('un recibo de cada varios meses, en un mes que no le toca, sí: es el que se prepara con tiempo', () => {
+  it('un recibo de cada varios meses, por su parte mensual', () => {
     montar({
       frequency: 'semiannual',
       anchorMonth: 4,
       isPaidThisMonth: true,
-      amount: 492,
+      amount: 480,
       daysUntilDue: 123,
       nextDueDate: '2027-04-03T12:00:00.000Z',
     });
-    const cifra = screen.getByText('🎯 USD 4.00 al día');
-    expect(cifra.previousElementSibling).toHaveTextContent('🗓️ Vence el 3 abr 2027');
+    // $480 cada 6 meses = $80 al mes; 8000 ¢ ÷ 31 = 258.06.
+    const cifra = screen.getByText('🎯 USD 2.58 al día');
+    expect(cifra).toHaveAttribute('title', 'USD 80.00 ÷ 31 días');
   });
 
-  it('el mismo recibo, ya pagado en su mes, no', () => {
-    montar({
-      frequency: 'semiannual',
-      anchorMonth: 12,
-      isPaidThisMonth: true,
-      amount: 492,
-      daysUntilDue: 184,
-      currentRecord: { status: 'paid', amount: 492, actualAmount: null },
-    } as Partial<MonthlyPayment>);
+  it('sin importe no hay nada que dividir', () => {
+    montar({ amount: 0, isVariableAmount: true });
     expect(cifras()).toHaveLength(0);
   });
 });
