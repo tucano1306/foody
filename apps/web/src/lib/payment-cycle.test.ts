@@ -84,3 +84,35 @@ describe('nextDueDate — recibos que no son mensuales', () => {
     expect(proximo.getDate()).toBe(3);
   });
 })
+
+/**
+ * Fuera de su mes, «Pagado» salda el próximo cobro por adelantado. Lo que
+ * viene entonces es el cobro siguiente: la tarjeta seguía diciendo «Vence el
+ * 12 abr» con abril ya pagado, y pedía apartar dinero para él.
+ */
+describe('nextDueDate — con el próximo cobro pagado por adelantado', () => {
+  const DIC = new Date(2026, 11, 1); // diciembre: al seguro de abril y octubre no le toca
+
+  it('salta el cobro ya pagado: de abril a octubre', () => {
+    const proximo = nextDueDate(12, true, DIC, 'semiannual', 4, true);
+    expect([proximo.getFullYear(), proximo.getMonth() + 1, proximo.getDate()]).toEqual([2027, 10, 12]);
+    // Del 1 de diciembre al 12 de octubre: 315 días.
+    expect(daysUntilNextDue(12, true, DIC, 'semiannual', 4, true)).toBe(315);
+  });
+
+  it('sin pago adelantado, el próximo cobro sigue siendo abril', () => {
+    const proximo = nextDueDate(12, true, DIC, 'semiannual', 4, false);
+    expect([proximo.getFullYear(), proximo.getMonth() + 1]).toEqual([2027, 4]);
+    expect(daysUntilNextDue(12, true, DIC, 'semiannual', 4)).toBe(132);
+  });
+
+  it('en su mes no salta dos veces: el ciclo es este mes y ya lo dice «pagado»', () => {
+    const proximo = nextDueDate(12, true, new Date(2027, 3, 20), 'semiannual', 4, true);
+    expect([proximo.getFullYear(), proximo.getMonth() + 1]).toEqual([2027, 10]);
+  });
+
+  it('un mensual no tiene cobro adelantado que saltar', () => {
+    const proximo = nextDueDate(3, true, new Date(2026, 7, 10), 'monthly', null, true);
+    expect([proximo.getMonth() + 1, proximo.getDate()]).toEqual([9, 3]);
+  });
+});

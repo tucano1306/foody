@@ -3,9 +3,12 @@ import {
   buildPaymentAggregates,
   formatMonthShort,
   listUnpaidMonths,
+  mesDelCiclo,
+  mesQueSalda,
   monthKey,
   type PaidRecordInput,
 } from './payment-aggregates';
+import { isDueInMonth, PAYMENT_FREQUENCIES } from './payment-frequency';
 
 // Fixed "now" so the tests are deterministic regardless of when they run.
 // 2026-07-09 (July), due day 5 already passed this month.
@@ -183,3 +186,117 @@ describe('buildPaymentAggregates — recibos que no son mensuales', () => {
     expect(conDefecto.missedMonths).toBe(explicito.missedMonths);
   });
 })
+
+/**
+ * A qué mes va un «Pagado». La ruta contaba los atrasos como si todo fuera
+ * mensual: un semestral pagado en su mes caía en el mes más antiguo «sin
+ * pagar» de los que no le tocan, y su mes de cobro seguía pendiente.
+ */
+describe('mesQueSalda — a qué mes va un «Pagado»', () => {
+  const pagados = (...meses: [number, number][]) => new Set(meses.map(([m, y]) => monthKey(y, m)));
+  // Un seguro semestral (octubre y abril, día 12) que antes fue mensual: por
+  // eso tiene registros de agosto y septiembre, meses que ya no le tocan.
+  const SEMESTRAL = { createdAt: new Date(2026, 7, 20), dueDay: 12, frequency: 'semiannual' as const, anchorMonth: 10 };
+  const HISTORIA = pagados([8, 2026], [9, 2026], [10, 2026]);
+
+  it('en su mes, antes del día de cobro, va a ese mes', () => {
+    expect(mesQueSalda({ ...SEMESTRAL, paidKeys: HISTORIA, now: new Date(2027, 3, 5) })).toEqual({ month: 4, year: 2027 });
+  });
+
+  it('contado como mensual iría a noviembre, un mes que no le toca', () => {
+    expect(mesQueSalda({ createdAt: SEMESTRAL.createdAt, dueDay: 12, paidKeys: HISTORIA, now: new Date(2027, 3, 5) }))
+      .toEqual({ month: 11, year: 2026 });
+  });
+
+  it('pasado el día sin pagar, sigue yendo a su mes', () => {
+    expect(mesQueSalda({ ...SEMESTRAL, paidKeys: HISTORIA, now: new Date(2027, 3, 20) })).toEqual({ month: 4, year: 2027 });
+  });
+
+  it('con un cobro atrasado, primero el atrasado', () => {
+    // Abril quedó sin pagar: en mayo, el pago salda abril.
+    expect(mesQueSalda({ ...SEMESTRAL, paidKeys: HISTORIA, now: new Date(2027, 4, 3) })).toEqual({ month: 4, year: 2027 });
+  });
+
+  it('en un mes que no le toca y sin atrasos, es el próximo cobro, por adelantado', () => {
+    expect(mesQueSalda({ ...SEMESTRAL, paidKeys: HISTORIA, now: new Date(2026, 11, 1) })).toEqual({ month: 4, year: 2027 });
+  });
+
+  it('los mensuales siguen igual: el atraso más antiguo o, si no hay, este mes', () => {
+    const MENSUAL = { createdAt: new Date(2026, 0, 1), dueDay: 5 };
+    const ahora = new Date(2026, 3, 2);
+    expect(mesQueSalda({ ...MENSUAL, paidKeys: pagados([1, 2026], [3, 2026]), now: ahora })).toEqual({ month: 2, year: 2026 });
+    expect(mesQueSalda({ ...MENSUAL, paidKeys: pagados([1, 2026], [2, 2026], [3, 2026]), now: ahora }))
+      .toEqual({ month: 4, year: 2026 });
+  });
+
+  it('barrido: con cualquier frecuencia y ancla, nunca cae en un mes que no le toca', () => {
+    const fallos: string[] = [];
+    for (const frequency of PAYMENT_FREQUENCIES) {
+      for (let anchorMonth = 1; anchorMonth <= 12; anchorMonth++) {
+        for (let i = 0; i < 24; i++) {
+          const now = new Date(2026, i, 20);
+          // Sin nada pagado sale por los atrasos; con todo pagado, por el mes del ciclo.
+          const todo = new Set<string>();
+          for (let j = 0; j <= i + 12; j++) todo.add(monthKey(2026 + Math.floor(j / 12), (j % 12) + 1));
+          for (const paidKeys of [new Set<string>(), todo]) {
+            const r = mesQueSalda({ createdAt: new Date(2026, 0, 1), dueDay: 10, paidKeys, now, frequency, anchorMonth });
+            if (!isDueInMonth(frequency, anchorMonth, r.month)) {
+              fallos.push(`${frequency} ancla ${anchorMonth}, ${now.toDateString()}: ${r.month}/${r.year}`);
+            }
+          }
+        }
+      }
+    }
+    expect(fallos.slice(0, 10)).toEqual([]);
+  });
+});
+
+describe('mesDelCiclo — lo que deshace «Desmarcar»', () => {
+  it('un mensual: siempre este mes', () => {
+    expect(mesDelCiclo(new Date(2026, 11, 1))).toEqual({ month: 12, year: 2026 });
+  });
+
+  it('en su mes de cobro: este mes', () => {
+    expect(mesDelCiclo(new Date(2026, 9, 20), 'semiannual', 10)).toEqual({ month: 10, year: 2026 });
+  });
+
+  it('fuera de su mes: el próximo mes de cobro, aunque sea del año siguiente', () => {
+    expect(mesDelCiclo(new Date(2026, 11, 1), 'semiannual', 10)).toEqual({ month: 4, year: 2027 });
+    expect(mesDelCiclo(new Date(2026, 2, 15), 'annual', 2)).toEqual({ month: 2, year: 2027 });
+  });
+});
+
+/**
+ * `cicloPagado`: si el mes del ciclo en curso ya tiene su pago. Fuera de su
+ * mes, un semestral cuenta como al día (`isPaidThisMonth`) tenga o no pagado
+ * su próximo cobro; esto es lo que lo distingue, y la hoja de detalle lo usa
+ * para ofrecer «Pagar por adelantado» o «Desmarcar».
+ */
+describe('buildPaymentAggregates — cicloPagado', () => {
+  const SEMESTRAL = { createdAt: new Date(2026, 7, 20), dueDay: 14, amount: 90, frequency: 'semiannual' as const, anchorMonth: 4 };
+  const DIC_1 = new Date(2026, 11, 1, 12);
+
+  it('un semestral fuera de su mes: al día, y sin el próximo cobro pagado', () => {
+    const a = buildPaymentAggregates({ ...SEMESTRAL, paidRecords: [paid(10, 2026, 90)], now: DIC_1 });
+    expect(a).toMatchObject({ isPaidThisMonth: true, cicloPagado: false });
+  });
+
+  it('con abril pagado por adelantado, el ciclo cuenta como pagado', () => {
+    const a = buildPaymentAggregates({ ...SEMESTRAL, paidRecords: [paid(10, 2026, 90), paid(4, 2027, 90)], now: DIC_1 });
+    expect(a).toMatchObject({ isPaidThisMonth: true, cicloPagado: true });
+  });
+
+  it('en su mes de cobro es lo mismo que isPaidThisMonth', () => {
+    const abril = new Date(2027, 3, 20, 12);
+    const sin = buildPaymentAggregates({ ...SEMESTRAL, paidRecords: [paid(10, 2026, 90)], now: abril });
+    const con = buildPaymentAggregates({ ...SEMESTRAL, paidRecords: [paid(10, 2026, 90), paid(4, 2027, 90)], now: abril });
+    expect(sin).toMatchObject({ isPaidThisMonth: false, cicloPagado: false });
+    expect(con).toMatchObject({ isPaidThisMonth: true, cicloPagado: true });
+  });
+
+  it('un mensual: es el mes en curso, y el del mes pasado no cuenta', () => {
+    const base = { createdAt: new Date(2026, 7, 20), dueDay: 14, amount: 40 };
+    expect(buildPaymentAggregates({ ...base, paidRecords: [paid(11, 2026, 40)], now: DIC_1 }).cicloPagado).toBe(false);
+    expect(buildPaymentAggregates({ ...base, paidRecords: [paid(12, 2026, 40)], now: DIC_1 }).cicloPagado).toBe(true);
+  });
+});

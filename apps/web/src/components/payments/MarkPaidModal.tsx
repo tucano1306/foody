@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import type { MonthlyPayment, PaymentMethod } from '@foody/types';
 import { PAYMENT_METHODS, isCardMethod, methodNeedsBank } from '@/lib/payment-methods';
-import { formatMonthLong } from '@/lib/payment-aggregates';
+import { formatMonthLong, mesDelCiclo } from '@/lib/payment-aggregates';
+import { normalizeFrequency } from '@/lib/payment-frequency';
 import { playSound } from '@/lib/sound';
 import { confettiRain } from '@/lib/fx';
 import { parseMoney } from '@/lib/money-input';
@@ -131,12 +132,17 @@ export default function MarkPaidModal({ payment, open, onClose, onConfirmed, rec
     }
   }
 
-  // Which month this payment settles: oldest overdue month first, else the current one.
+  // El mes que salda este pago, el mismo que elige el servidor (mesQueSalda):
+  // el atraso más antiguo y, sin atrasos, el mes del ciclo en curso. Fuera de
+  // su mes, un recibo de cada varios meses se paga por adelantado: decir «se
+  // registrará para diciembre» de un pago que el servidor guarda en abril
+  // hacía creer que el pago caía en un mes que no le toca.
   const now = new Date();
   const unpaidMonths = payment.unpaidMonths ?? [];
-  const targetMonth = unpaidMonths[0] ?? { month: now.getMonth() + 1, year: now.getFullYear() };
+  const targetMonth =
+    unpaidMonths[0] ?? mesDelCiclo(now, normalizeFrequency(payment.frequency), payment.anchorMonth ?? null);
   const isSettlingOldMonth =
-    targetMonth.month !== now.getMonth() + 1 || targetMonth.year !== now.getFullYear();
+    targetMonth.year * 12 + targetMonth.month < now.getFullYear() * 12 + now.getMonth() + 1;
   const monthsLeftAfter = Math.max(0, unpaidMonths.length - 1);
   const debtLeftAfter = monthsLeftAfter * payment.amount;
 

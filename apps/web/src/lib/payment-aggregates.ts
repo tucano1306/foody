@@ -25,6 +25,13 @@ export interface PaidRecordInput {
 
 export interface PaymentAggregates {
   isPaidThisMonth: boolean;
+  /**
+   * ¿Tiene ya su pago el mes del ciclo en curso (`mesDelCiclo`)? En un mes de
+   * cobro es lo mismo que `isPaidThisMonth`. Fuera de su mes dice si el
+   * próximo cobro está pagado por adelantado: sin esto, la hoja ofrecía
+   * «Desmarcar» de un pago que no existía, y el botón no hacía nada.
+   */
+  cicloPagado: boolean;
   /** Months whose due date passed without payment — oldest first. */
   unpaidMonths: UnpaidMonth[];
   missedMonths: number;
@@ -39,6 +46,7 @@ export interface PaymentAggregates {
 
 export const EMPTY_AGGREGATES: PaymentAggregates = {
   isPaidThisMonth: false,
+  cicloPagado: false,
   unpaidMonths: [],
   missedMonths: 0,
   accumulatedDebt: 0,
@@ -51,7 +59,7 @@ export function monthKey(year: number, month: number): string {
   return `${year}-${month}`;
 }
 
-import { isDueInMonth, type PaymentFrequency } from './payment-frequency';
+import { isDueInMonth, nextDueMonth, type PaymentFrequency } from './payment-frequency';
 
 /** Safety cap when walking months (10 years). */
 const MAX_MONTHS = 120;
@@ -88,6 +96,50 @@ export function listUnpaidMonths(
   return out;
 }
 
+/**
+ * El mes del ciclo en curso: este mes si en él toca cobrar; si no, el próximo
+ * mes de cobro.
+ *
+ * Es el mes que salda un «Pagado» sin atrasos y el que deshace «Desmarcar».
+ * Un recibo de cada varios meses no tiene nada que saldar en un mes que no le
+ * toca: lo que se pague entonces es el próximo cobro, por adelantado. Si se
+ * guardara en el mes en curso, quedaría en un mes que la pantalla no cuenta y
+ * el mes de cobro volvería a pedir el pago.
+ */
+export function mesDelCiclo(
+  now: Date,
+  frequency: PaymentFrequency = 'monthly',
+  anchorMonth: number | null = null,
+): UnpaidMonth {
+  const { monthsAhead } = nextDueMonth(frequency, anchorMonth, now.getMonth() + 1);
+  const mes = new Date(now.getFullYear(), now.getMonth() + monthsAhead, 1);
+  return { month: mes.getMonth() + 1, year: mes.getFullYear() };
+}
+
+/**
+ * El mes que salda un «Pagado»: el atraso más antiguo y, sin atrasos, el mes
+ * del ciclo en curso.
+ *
+ * Los atrasos se cuentan con la frecuencia del recibo, igual que en la
+ * pantalla (`buildPaymentAggregates`). La ruta los contaba como si todo fuera
+ * mensual: un semestral pagado en su mes iba a parar al mes más antiguo «sin
+ * pagar» de los que no le tocan, y su mes de cobro seguía pendiente.
+ */
+export function mesQueSalda(params: {
+  createdAt: Date;
+  dueDay: number;
+  paidKeys: ReadonlySet<string>;
+  now?: Date;
+  frequency?: PaymentFrequency;
+  anchorMonth?: number | null;
+}): UnpaidMonth {
+  const now = params.now ?? new Date();
+  const frequency = params.frequency ?? 'monthly';
+  const anchorMonth = params.anchorMonth ?? null;
+  const atrasados = listUnpaidMonths(params.createdAt, params.dueDay, params.paidKeys, now, frequency, anchorMonth);
+  return atrasados[0] ?? mesDelCiclo(now, frequency, anchorMonth);
+}
+
 export function buildPaymentAggregates(params: {
   createdAt: Date;
   dueDay: number;
@@ -108,12 +160,14 @@ export function buildPaymentAggregates(params: {
     totalPaidAllTime += rec.actualAmount ?? rec.amount;
     if (rec.paidAt && (!lastPaidAt || rec.paidAt > lastPaidAt)) lastPaidAt = rec.paidAt;
   }
+  const ciclo = mesDelCiclo(now, frequency, anchorMonth);
   return {
     // Un mes en que no toca pagar cuenta como «al día»: no hay nada pendiente
     // que hacer, y marcarlo como impagado llenaba la pantalla de rojo.
     isPaidThisMonth:
       !isDueInMonth(frequency, anchorMonth, now.getMonth() + 1) ||
       paidKeys.has(monthKey(now.getFullYear(), now.getMonth() + 1)),
+    cicloPagado: paidKeys.has(monthKey(ciclo.year, ciclo.month)),
     unpaidMonths,
     missedMonths: unpaidMonths.length,
     accumulatedDebt: unpaidMonths.length * params.amount,
