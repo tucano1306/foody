@@ -1,5 +1,5 @@
 /**
- * scope-items.ts — de dónde sale «$4,444 de gasto personal».
+ * scope-items.ts — de dónde sale «$3,180 de gasto personal».
  *
  * El plan enseñaba dos cifras, «gasto personal» y «gasto del negocio», sin
  * ninguna forma de abrirlas. Son la suma de cuatro cosas repartidas por su
@@ -9,7 +9,7 @@
  *
  * Este módulo hace la cuenta al revés: dado un lado, devuelve LAS LÍNEAS que lo
  * componen, cada una con su importe repartido y el porcentaje aplicado. Es lo
- * que permite responder «¿por qué $4,444?» sin pedir que el usuario sume.
+ * que permite responder «¿por qué $3,180?» sin pedir que el usuario sume.
  *
  * Módulo PURO: sin SQL, sin React. Se prueba en scope-items.test.ts.
  */

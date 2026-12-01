@@ -43,7 +43,7 @@ interface Props {
  *
  * Antes cada tramo era una caja redondeada propia, del mismo tono que la
  * tarjeta que lo contenía; en el Plan, además, del mismo tono que las
- * tarjetas vecinas. «Compras 3650» se leía como una tarjeta más, y no se veía
+ * tarjetas vecinas. «Compras 2741» se leía como una tarjeta más, y no se veía
  * dónde acababa una y empezaba la siguiente. En oscuro era literal: el fondo
  * de la tarjeta y el de sus tramos resolvían al mismo `--surface`.
  *

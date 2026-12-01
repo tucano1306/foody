@@ -3,14 +3,14 @@
  *
  * La pantalla de Pagos sumaba el importe de cada recibo en el total del mes,
  * fuera cual fuera su frecuencia. Y como un recibo que no vence este mes se da
- * por «al día» (no hay nada que pagar), un seguro de $515 cada seis meses
- * aparecía cada mes como «pagado» y sumaba sus $515 a «Pagos de noviembre»,
+ * por «al día» (no hay nada que pagar), un seguro de $480 cada seis meses
+ * aparecía cada mes como «pagado» y sumaba sus $480 a «Pagos de noviembre»,
  * «de diciembre»… El Plan financiero no tenía el problema: allí cuenta lo que
- * cuesta AL MES ($85.83), que es otra pregunta.
+ * cuesta AL MES ($80.00), que es otra pregunta.
  *
  * Esta pantalla responde «¿qué sale de la cuenta este mes?»:
  * - pagado este mes → lo que de verdad se cobró (el registro manda: si se
- *   cobraron $87.17, no son los $515 de la ficha);
+ *   cobraron $83.40, no son los $480 de la ficha);
  * - vence este mes y no se ha pagado → su importe;
  * - no vence este mes → nada.
  *
@@ -33,8 +33,8 @@ export interface ReciboDelMes {
 /**
  * ¿Es un pago mensual? Los de cada 2, 3, 6 o 12 meses NO entran en los pagos
  * mensuales: se ven aparte y en la agenda un mes antes de vencer. Es lo que
- * pidió el dueño: un seguro de $515 cada seis meses no es un gasto mensual,
- * y sumarlo al mes en que toca hacía saltar ese mes $515 sin avisar.
+ * pidió el dueño: un seguro de $480 cada seis meses no es un gasto mensual,
+ * y sumarlo al mes en que toca hacía saltar ese mes $480 sin avisar.
  */
 export function esMensual(r: { readonly frequency?: unknown }): boolean {
   return normalizeFrequency(r.frequency) === 'monthly';

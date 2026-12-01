@@ -2,7 +2,7 @@
  * card-payment.ts — un abono a una tarjeta que tiene varios tramos.
  *
  * Una tarjeta no es un saldo: son varios, cada uno con su tasa. La Unlimited
- * Cash 3650 lleva tres a la vez —compras al 23.74 %, un adelanto al 0 % que
+ * Cash 2741 lleva tres a la vez —compras al 23.74 %, un adelanto al 0 % que
  * caduca el 25 oct 2026 y otro al 0 % hasta el 25 ene 2027—, pero el banco
  * pide UN mínimo y el usuario hace UN pago. La pregunta de siempre era «¿a
  * cuál de los tres le cae lo que pagué?», y la app no sabía contestarla: cada
@@ -93,7 +93,7 @@ export function enPromocion(tramo: Pick<CardTramo, 'promoEndsOn'>, hoy: string):
  * tasa de después, y es con esa con la que el banco lo ordena.
  *
  * La de después se lee como APR aunque el tramo diga «mensual»: en un tramo al
- * 0 % el período no se usa, y la Unlimited Cash 3650 está guardada así. Leída
+ * 0 % el período no se usa, y la Unlimited Cash 2741 está guardada así. Leída
  * en su período, su 23.74 % anual se volvía un 23.74 % mensual.
  *
  * Es la MISMA función que usa el devengo: el día en que el banco empieza a
@@ -274,7 +274,7 @@ export function allocateCardPayment(input: {
  * interés. `null` si nada cobra interés.
  *
  * No es «la suma de los tramos caros»: el mínimo cae primero en el tramo más
- * barato, así que con la 3650 —compras y un adelanto caducado al 23.99 %, otro
+ * barato, así que con la 2741 —compras y un adelanto caducado al 23.99 %, otro
  * adelanto al 0 %— hace falta el mínimo MÁS los dos caros. Se busca con el
  * mismo reparto del banco, al centavo, para que el atajo «Sin intereses» de la
  * pantalla diga exactamente lo que hace.
@@ -312,10 +312,10 @@ export function interesAhorradoAlMes(reparto: CardAllocation): number {
 }
 
 /**
- * «Bank of America ···3650»: el nombre de la tarjeta, sacado de sus tramos.
+ * «Bank of America ···2741»: el nombre de la tarjeta, sacado de sus tramos.
  *
- * Los tramos se llaman como los llamó el usuario («Compras 3650», «Unlimited
- * Cash 3650»), así que sin últimos dígitos declarados se busca un número de
+ * Los tramos se llaman como los llamó el usuario («Compras 2741», «Unlimited
+ * Cash 2741»), así que sin últimos dígitos declarados se busca un número de
  * cuatro cifras que lleven TODOS los nombres.
  */
 export function cardTitle(
@@ -341,7 +341,7 @@ export function ultimosDeLaTarjeta(
  *
  * La fórmula de Bank of America (ver `additiveMinimumPayment`) sobre la SUMA de
  * los tramos: 1 % del capital, más el interés y las comisiones del ciclo,
- * truncado al dólar, con piso de $35. Contra la 3650: $13,280.02 de capital y
+ * truncado al dólar, con piso de $35. Contra la 2741: $13,280.02 de capital y
  * $23.24 de interés dan $156.04 → **$156**, lo que pide el estado de septiembre.
  *
  * Es una propuesta: el mínimo de verdad lo trae el estado de cuenta.

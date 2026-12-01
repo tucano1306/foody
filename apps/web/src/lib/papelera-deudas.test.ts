@@ -22,47 +22,47 @@ function fila(over: Partial<DeudaEnPapelera>): DeudaEnPapelera {
 describe('agruparPapelera', () => {
   it('una tarjeta borrada entera es UNA entrada, con el nombre de la tarjeta y la suma de sus tramos', () => {
     const entradas = agruparPapelera([
-      fila({ id: 'a', name: 'Compras 3650', issuer: 'Bank of America', cardGroup: 'g', balance: 5200.5 }),
-      fila({ id: 'b', name: 'Unlimited Cash 3650', issuer: 'Bank of America', cardGroup: 'g', balance: 7000.25 }),
-      fila({ id: 'c', name: 'Saldo nuevo 3650', issuer: 'Bank of America', cardGroup: 'g', balance: 1079.27 }),
+      fila({ id: 'a', name: 'Compras 2741', issuer: 'Bank of America', cardGroup: 'g', balance: 4480.5 }),
+      fila({ id: 'b', name: 'Unlimited Cash 2741', issuer: 'Bank of America', cardGroup: 'g', balance: 6120.25 }),
+      fila({ id: 'c', name: 'Saldo nuevo 2741', issuer: 'Bank of America', cardGroup: 'g', balance: 954.43 }),
     ]);
     expect(entradas).toHaveLength(1);
     expect(entradas[0]).toMatchObject({
       id: 'a',
       ids: ['a', 'b', 'c'],
-      titulo: 'Bank of America ···3650',
-      ultimos: '3650',
+      titulo: 'Bank of America ···2741',
+      ultimos: '2741',
       tramos: 3,
-      saldo: 13280.02,
+      saldo: 11555.18,
     });
   });
 
   it('tramos de la misma tarjeta borrados en días distintos son entradas distintas', () => {
     // Es la regla de `restaurarDeLaPapelera`: lo que se ve junto, vuelve junto.
     const entradas = agruparPapelera([
-      fila({ id: 'b', name: 'Unlimited Cash 3650', cardGroup: 'g', deletedAt: VIERNES }),
-      fila({ id: 'c', name: 'Saldo nuevo 3650', cardGroup: 'g', deletedAt: VIERNES }),
-      fila({ id: 'a', name: 'Compras 3650', cardGroup: 'g', deletedAt: LUNES }),
+      fila({ id: 'b', name: 'Unlimited Cash 2741', cardGroup: 'g', deletedAt: VIERNES }),
+      fila({ id: 'c', name: 'Saldo nuevo 2741', cardGroup: 'g', deletedAt: VIERNES }),
+      fila({ id: 'a', name: 'Compras 2741', cardGroup: 'g', deletedAt: LUNES }),
     ]);
     expect(entradas.map((e) => e.ids)).toEqual([['b', 'c'], ['a']]);
   });
 
   it('un tramo suelto se llama por su nombre, no por el de la tarjeta', () => {
     const [e] = agruparPapelera([
-      fila({ id: 'a', name: 'Compras 3650', issuer: 'Bank of America', cardGroup: 'g' }),
+      fila({ id: 'a', name: 'Compras 2741', issuer: 'Bank of America', cardGroup: 'g' }),
     ]);
-    expect(e.titulo).toBe('Compras 3650');
+    expect(e.titulo).toBe('Compras 2741');
     expect(e.tramos).toBe(1);
   });
 
   it('las deudas sueltas no se juntan aunque se borren a la vez', () => {
     const entradas = agruparPapelera([
-      fila({ id: 'auto', name: 'Auto GMC', kind: 'auto' }),
-      fila({ id: '8523', name: 'Cash Rewards 8523', accountLast4: '8523' }),
+      fila({ id: 'auto', name: 'Auto Vexa', kind: 'auto' }),
+      fila({ id: '9172', name: 'Cash Rewards 9172', accountLast4: '9172' }),
     ]);
-    expect(entradas.map((e) => e.titulo)).toEqual(['Auto GMC', 'Cash Rewards 8523']);
+    expect(entradas.map((e) => e.titulo)).toEqual(['Auto Vexa', 'Cash Rewards 9172']);
     expect(entradas[0].kind).toBe('auto');
-    expect(entradas[1].ultimos).toBe('8523');
+    expect(entradas[1].ultimos).toBe('9172');
   });
 
   it('respeta el orden del servidor (lo más reciente primero)', () => {

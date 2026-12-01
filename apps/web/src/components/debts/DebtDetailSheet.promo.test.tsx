@@ -5,7 +5,7 @@ import { projectDebt } from '@/lib/debt-engine';
 import DebtDetailSheet from './DebtDetailSheet';
 
 /**
- * El caso real: la tarjeta 6791 del estado de Bank of America del 27/08/2026.
+ * El caso real: la tarjeta 5386 del estado de Bank of America del 27/08/2026.
  *
  *   Saldo            $6,240.00 (adelanto de $6,000 + $240 de cargo)
  *   Promoción        0 % hasta el 27/09/2027, después 27,49 %
@@ -19,12 +19,12 @@ const HOY = new Date(2026, 7, 30); // 30 de agosto de 2026
  */
 function tarjeta6791(cuota?: number): DebtWithProjection {
   const base = {
-    id: 'debt-6791',
+    id: 'debt-5386',
     userId: 'user-1',
-    name: 'Adelanto 0 % 6791',
+    name: 'Adelanto 0 % 5386',
     kind: 'credit_card' as const,
     issuer: 'Bank of America',
-    accountLast4: '6791',
+    accountLast4: '5386',
     currency: 'USD',
     originalAmount: 6240,
     currentBalance: 6240,
@@ -103,11 +103,11 @@ afterEach(() => {
 });
 
 /**
- * Lo que la tarjeta 6791 enseña en pantalla una vez configurada con el estado
+ * Lo que la tarjeta 5386 enseña en pantalla una vez configurada con el estado
  * real. El resumen es la única pantalla donde el 0 % y su fecha de caducidad se
  * ven juntos, así que se comprueba con las cifras del banco, no con mocks.
  */
-describe('DebtDetailSheet — el resumen de la 6791 con los datos del banco', () => {
+describe('DebtDetailSheet — el resumen de la 5386 con los datos del banco', () => {
   function abrir(cuota?: number) {
     const noop = () => {};
     render(

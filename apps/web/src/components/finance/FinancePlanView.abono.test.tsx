@@ -33,7 +33,7 @@ const SUELTA = 'c0000000-0000-4000-8000-000000000003';
 
 function deuda(id: string, name: string, balance: number, extra: Partial<DebtWithProjection> = {}): DebtWithProjection {
   const base = {
-    id, userId: 'user-1', name, kind: 'credit_card' as const, issuer: 'Bank of America', accountLast4: '3650',
+    id, userId: 'user-1', name, kind: 'credit_card' as const, issuer: 'Bank of America', accountLast4: '2741',
     currency: 'USD', originalAmount: balance, currentBalance: balance, rate: 23.99,
     ratePeriod: 'annual_nominal' as RatePeriod, strategy: 'minimum' as const, termMonths: null, payoffDate: null,
     customPayment: null, minPercent: 1, minFloor: 35, minIncludesInterest: true, extraMonthly: 0, businessShare: 0,
@@ -50,8 +50,8 @@ function deuda(id: string, name: string, balance: number, extra: Partial<DebtWit
   };
 }
 
-const TRAMOS = [deuda(COMPRAS, 'Compras 3650', 1000), deuda(ADELANTO, 'Adelanto 3650', 500, { rate: 0 })];
-const SUELTA_DEUDA = deuda(SUELTA, 'Cash Rewards 8523', 800, { cardGroup: null, accountLast4: '8523' });
+const TRAMOS = [deuda(COMPRAS, 'Compras 2741', 1000), deuda(ADELANTO, 'Adelanto 2741', 500, { rate: 0 })];
+const SUELTA_DEUDA = deuda(SUELTA, 'Cash Rewards 9172', 800, { cardGroup: null, accountLast4: '9172' });
 
 function credito(d: DebtWithProjection): CreditForPlan {
   return {
@@ -134,8 +134,8 @@ describe('la sección «Tarjetas y créditos» ya no está en el Plan', () => {
     servidor([]);
     render(<FinancePlanView initialData={payload([])} />);
     expect(screen.queryByRole('heading', { name: /Tarjetas y créditos/ })).toBeNull();
-    expect(screen.queryByText('Compras 3650')).toBeNull();
-    expect(screen.queryByText('Cash Rewards 8523')).toBeNull();
+    expect(screen.queryByText('Compras 2741')).toBeNull();
+    expect(screen.queryByText('Cash Rewards 9172')).toBeNull();
     expect(screen.queryByRole('button', { name: /Abonar a la tarjeta/ })).toBeNull();
   });
 });
@@ -148,20 +148,20 @@ describe('abonar desde una meta enganchada lo apunta en Deudas', () => {
     fireEvent.click(screen.getByRole('button', { name: /Abonar la tarjeta/ }));
 
     expect(await screen.findByRole('heading', { name: 'Abonar a la tarjeta' }, { timeout: 3000 })).toBeInTheDocument();
-    // Los dos tramos de la 3650, sin la suelta de al lado.
-    expect(screen.getByText(/Bank of America ···3650 · debes \$1,500\.00/)).toBeInTheDocument();
+    // Los dos tramos de la 2741, sin la suelta de al lado.
+    expect(screen.getByText(/Bank of America ···2741 · debes \$1,500\.00/)).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: /Aportar a/ })).toBeNull();
     expect(llamadasA(f, '/contribute')).toHaveLength(0);
   });
 
   it('meta de una deuda suelta: abre el abono de esa deuda', async () => {
     const f = servidor([...TRAMOS, SUELTA_DEUDA]);
-    render(<FinancePlanView initialData={payload([meta('g2', 'Liquidar la 8523', SUELTA, 800)])} />);
+    render(<FinancePlanView initialData={payload([meta('g2', 'Liquidar la 9172', SUELTA, 800)])} />);
 
     fireEvent.click(screen.getByRole('button', { name: /Abonar la tarjeta/ }));
 
     expect(await screen.findByRole('heading', { name: 'Abonar' }, { timeout: 3000 })).toBeInTheDocument();
-    expect(screen.getByText(/Cash Rewards 8523 · debes \$800\.00/)).toBeInTheDocument();
+    expect(screen.getByText(/Cash Rewards 9172 · debes \$800\.00/)).toBeInTheDocument();
     expect(llamadasA(f, '/contribute')).toHaveLength(0);
   });
 
@@ -172,10 +172,10 @@ describe('abonar desde una meta enganchada lo apunta en Deudas', () => {
       if (url === `/api/debts/${SUELTA}/payments` && init?.method === 'POST') {
         return respuesta({ debt: { ...SUELTA_DEUDA, currentBalance: 700 } });
       }
-      if (url === '/api/finance/plan') return respuesta(payload([meta('g2', 'Liquidar la 8523', SUELTA, 700)]));
+      if (url === '/api/finance/plan') return respuesta(payload([meta('g2', 'Liquidar la 9172', SUELTA, 700)]));
       return respuesta({}, 404);
     });
-    render(<FinancePlanView initialData={payload([meta('g2', 'Liquidar la 8523', SUELTA, 800)])} />);
+    render(<FinancePlanView initialData={payload([meta('g2', 'Liquidar la 9172', SUELTA, 800)])} />);
 
     fireEvent.click(screen.getByRole('button', { name: /Abonar la tarjeta/ }));
     await screen.findByRole('heading', { name: 'Abonar' }, { timeout: 3000 });

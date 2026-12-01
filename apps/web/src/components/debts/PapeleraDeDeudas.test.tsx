@@ -28,7 +28,7 @@ function deuda(id: string, name: string, balance: number, extra: Partial<DebtWit
     name,
     kind: 'credit_card' as const,
     issuer: 'Bank of America',
-    accountLast4: '3650',
+    accountLast4: '2741',
     currency: 'USD',
     originalAmount: balance,
     currentBalance: balance,
@@ -76,9 +76,9 @@ function deuda(id: string, name: string, balance: number, extra: Partial<DebtWit
   };
 }
 
-const unlimited = deuda('a0000000-0000-4000-8000-000000000001', 'Unlimited Cash 3650', 11_286);
-const compras = deuda('a0000000-0000-4000-8000-000000000002', 'Compras 3650', 652.04);
-const nuevo = deuda('a0000000-0000-4000-8000-000000000003', 'Saldo nuevo 3650', 553.4);
+const unlimited = deuda('a0000000-0000-4000-8000-000000000001', 'Unlimited Cash 2741', 9_747);
+const compras = deuda('a0000000-0000-4000-8000-000000000002', 'Compras 2741', 573.77);
+const nuevo = deuda('a0000000-0000-4000-8000-000000000003', 'Saldo nuevo 2741', 486.2);
 const TARJETA = [unlimited, compras, nuevo];
 
 function snapshot(debts: DebtWithProjection[], extra: Partial<DebtsSnapshot> = {}): DebtsSnapshot {
@@ -127,10 +127,10 @@ function montar(initial: DebtsSnapshot) {
 }
 
 async function borrarLaTarjeta() {
-  fireEvent.click(screen.getByRole('button', { name: 'Más acciones de Bank of America ···3650' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Más acciones de Bank of America ···2741' }));
   fireEvent.click(screen.getByRole('button', { name: /Borrar tarjeta/ }));
   fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Sí, borrar' }));
-  await waitFor(() => expect(screen.queryByText('Unlimited Cash 3650')).toBeNull());
+  await waitFor(() => expect(screen.queryByText('Unlimited Cash 2741')).toBeNull());
 }
 
 afterEach(() => {
@@ -151,9 +151,9 @@ describe('borrar ya no pierde nada', () => {
     expect(await screen.findByText('Tarjeta en la papelera')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Deshacer' }));
 
-    expect(await screen.findByText('Unlimited Cash 3650')).toBeInTheDocument();
-    expect(screen.getByText('Compras 3650')).toBeInTheDocument();
-    expect(screen.getByText('Saldo nuevo 3650')).toBeInTheDocument();
+    expect(await screen.findByText('Unlimited Cash 2741')).toBeInTheDocument();
+    expect(screen.getByText('Compras 2741')).toBeInTheDocument();
+    expect(screen.getByText('Saldo nuevo 2741')).toBeInTheDocument();
     expect(await screen.findByText('Recuperada')).toBeInTheDocument();
     // Un solo POST con un tramo basta: el servidor trae los demás del mismo gesto.
     expect(fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1);
@@ -176,11 +176,11 @@ describe('borrar ya no pierde nada', () => {
     fireEvent.click(papelera);
 
     const lista = within(screen.getByRole('region', { name: 'Papelera' }));
-    expect(lista.getByText('Bank of America ···3650')).toBeInTheDocument();
-    expect(lista.getByText('$12,491.44 · 3 tramos · borrada hoy')).toBeInTheDocument();
+    expect(lista.getByText('Bank of America ···2741')).toBeInTheDocument();
+    expect(lista.getByText('$10,806.97 · 3 tramos · borrada hoy')).toBeInTheDocument();
 
-    fireEvent.click(lista.getByRole('button', { name: 'Recuperar Bank of America ···3650' }));
-    expect(await screen.findByText('Unlimited Cash 3650')).toBeInTheDocument();
+    fireEvent.click(lista.getByRole('button', { name: 'Recuperar Bank of America ···2741' }));
+    expect(await screen.findByText('Unlimited Cash 2741')).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Papelera' })).toBeNull());
   });
 
@@ -195,11 +195,11 @@ describe('borrar ya no pierde nada', () => {
     });
     montar(snapshot([], { papelera: TARJETA_EN_PAPELERA }));
     fireEvent.click(screen.getByRole('button', { name: /Papelera/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Recuperar Bank of America ···3650' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Recuperar Bank of America ···2741' }));
 
     expect(await screen.findByText('No se pudo recuperar')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Recuperar Bank of America ···3650' })).toBeEnabled();
-    expect(screen.queryByText('Unlimited Cash 3650')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Recuperar Bank of America ···2741' })).toBeEnabled();
+    expect(screen.queryByText('Unlimited Cash 2741')).toBeNull();
   });
 
   it('recuperada, pero sin poder repintar la lista: lo dice, para que no se recupere dos veces', async () => {
@@ -209,15 +209,15 @@ describe('borrar ya no pierde nada', () => {
     });
     montar(snapshot([], { papelera: TARJETA_EN_PAPELERA }));
     fireEvent.click(screen.getByRole('button', { name: /Papelera/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Recuperar Bank of America ···3650' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Recuperar Bank of America ···2741' }));
 
     expect(await screen.findByText('Recuperada. Abre Deudas de nuevo para verla')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Papelera' })).toBeNull();
   });
 
   it('una deuda suelta borrada desde su «⋯» también se deshace, con su propio id', async () => {
-    const auto = deuda('b0000000-0000-4000-8000-000000000001', 'Auto GMC', 9000, {
-      kind: 'auto', issuer: 'GMC', accountLast4: null, cardGroup: null, rate: 6.5,
+    const auto = deuda('b0000000-0000-4000-8000-000000000001', 'Auto Vexa', 9000, {
+      kind: 'auto', issuer: 'Vexa', accountLast4: null, cardGroup: null, rate: 6.5,
     });
     const fetchMock = servidor({
       [`DELETE /api/debts/${auto.id}`]: () => new Response(null, { status: 204 }),
@@ -225,7 +225,7 @@ describe('borrar ya no pierde nada', () => {
       'GET /api/debts': () => respuesta(snapshot([auto])),
     });
     montar(snapshot([auto]));
-    fireEvent.click(screen.getByRole('button', { name: 'Más acciones de Auto GMC' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Más acciones de Auto Vexa' }));
     fireEvent.click(screen.getByRole('button', { name: /Borrar deuda/ }));
     fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Sí, borrar' }));
 
@@ -233,7 +233,7 @@ describe('borrar ya no pierde nada', () => {
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(`/api/debts/${auto.id}/restore`, expect.objectContaining({ method: 'POST' })),
     );
-    expect((await screen.findAllByText('Auto GMC')).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('Auto Vexa')).length).toBeGreaterThan(0);
   });
 });
 

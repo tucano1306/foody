@@ -15,14 +15,14 @@ describe('cardTitle', () => {
   it('saca los últimos dígitos que llevan TODOS los nombres', () => {
     expect(
       cardTitle([
-        { name: 'Unlimited  Cash 3650', issuer: 'Bank of America', accountLast4: null },
-        { name: 'Compras 3650', issuer: 'Bank of America', accountLast4: null },
+        { name: 'Unlimited  Cash 2741', issuer: 'Bank of America', accountLast4: null },
+        { name: 'Compras 2741', issuer: 'Bank of America', accountLast4: null },
       ]),
-    ).toBe('Bank of America ···3650');
+    ).toBe('Bank of America ···2741');
   });
 
   it('los declarados mandan sobre los del nombre', () => {
-    expect(cardTitle([{ name: 'Compras 3650', issuer: 'BofA', accountLast4: '9999' }])).toBe('BofA ···9999');
+    expect(cardTitle([{ name: 'Compras 2741', issuer: 'BofA', accountLast4: '9999' }])).toBe('BofA ···9999');
   });
 
   it('sin emisor ni dígitos comunes, «Tarjeta»', () => {
@@ -31,7 +31,7 @@ describe('cardTitle', () => {
 });
 
 /**
- * La Unlimited Cash 3650 al cierre del 25 sep 2026, reconstruida de los
+ * La Unlimited Cash 2741 al cierre del 25 sep 2026, reconstruida de los
  * estados de agosto y septiembre (ver «el reparto del banco, comprobado»).
  * Suman $13,303.26, el «Nuevo saldo total» del estado.
  */
@@ -122,7 +122,7 @@ describe('las promociones caducan', () => {
   });
 
   it('la tasa de después es anual aunque el tramo esté guardado como «mensual»', () => {
-    // Así está la Unlimited Cash 3650 en la base: rate 0, período mensual.
+    // Así está la Unlimited Cash 2741 en la base: rate 0, período mensual.
     const mensual = { ...promoEne, ratePeriod: 'monthly' as const };
     expect(tasaVigente(mensual, '2027-01-26')).toBeCloseTo(0.2374 / 12, 10);
   });
@@ -163,7 +163,7 @@ describe('estimateCardMinimum — la fórmula del banco sobre la tarjeta entera'
  * promedio y los dos intereses de los estados, al centavo; sin capitalizar, el
  * promedio de compras se queda ~$11 corto.
  */
-describe('el reparto del banco, comprobado contra los estados de la 3650', () => {
+describe('el reparto del banco, comprobado contra los estados de la 2741', () => {
   const DPR = 0.2374 / 365;
 
   function ciclo(inicio: number, movs: readonly { dia: number; monto: number }[]) {
@@ -245,7 +245,7 @@ describe('el reparto del banco, comprobado contra los estados de la 3650', () =>
  * Tres tramos: compras al 23.99 %, un adelanto (LP27) cuya promoción acaba de
  * terminar —ya cobra el 23.99 %— y otro (LP36) todavía al 0 % unos meses más.
  */
-describe('la 3650 de octubre: «sin intereses» y lo que ahorra un abono', () => {
+describe('la 2741 de octubre: «sin intereses» y lo que ahorra un abono', () => {
   const T: CardTramo[] = [
     { id: 'compras', name: 'Compras', balance: 1177.04, rate: 23.99, ratePeriod: 'annual_nominal', promoEndsOn: null, rateAfterPromo: null },
     { id: 'lp27', name: 'Adelanto LP27', balance: 553.4, rate: 0, ratePeriod: 'annual_nominal', promoEndsOn: '2026-10-25', rateAfterPromo: 23.99 },

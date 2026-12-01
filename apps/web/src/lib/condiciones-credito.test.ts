@@ -117,7 +117,7 @@ describe('plantillas', () => {
 });
 
 describe('minimoSegunCondiciones', () => {
-  // La 3650 en septiembre: $13,280.02 de capital y $23.24 de interés.
+  // La 2741 en septiembre: $13,280.02 de capital y $23.24 de interés.
   const tresSesenta = [{ principal: 13280.02, interest: 23.24, fees: 0 }];
 
   it('con Bank of America da lo mismo que la fórmula comprobada: $156', () => {

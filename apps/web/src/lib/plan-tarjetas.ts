@@ -1,11 +1,11 @@
 /**
  * plan-tarjetas.ts — el Plan financiero ve las tarjetas como las ve Deudas.
  *
- * Deudas junta los tramos de una tarjeta («Compras 3650», «Unlimited Cash
- * 3650», «Saldo nuevo 3650») en UNA tarjeta con un solo mínimo. El plan los
+ * Deudas junta los tramos de una tarjeta («Compras 2741», «Unlimited Cash
+ * 2741», «Saldo nuevo 2741») en UNA tarjeta con un solo mínimo. El plan los
  * listaba sueltos, y las dos pantallas parecían hablar de deudas distintas.
  * Además, las metas de deuda escritas a mano repetían la tarjeta con sus
- * propias cifras: «$313 de $11,440» en el plan sobre un saldo que en Deudas
+ * propias cifras: «$275 de $9,880» en el plan sobre un saldo que en Deudas
  * ya era otro, y pidiendo dinero al mes por la misma deuda que el plan ya
  * pagaba con su cuota.
  *
@@ -89,7 +89,7 @@ function digitos(texto: string): Set<string> {
  *   - el objetivo a menos de un 5 % del saldo (+2).
  *
  * Solo se propone si la mejor tiene al menos 5 puntos y nadie la empata: con
- * «tarjeta 3650» y tres tramos de la 3650, sin más pistas, cualquiera de los
+ * «tarjeta 2741» y tres tramos de la 2741, sin más pistas, cualquiera de los
  * tres sería adivinar. Entonces se pregunta con la lista entera.
  */
 export function sugerirDeudaParaMeta<D extends DeudaCandidata>(

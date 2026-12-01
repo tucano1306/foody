@@ -21,7 +21,7 @@ describe('caminoDeDeudas', () => {
   it('el avance es el capital pagado contra la referencia de todas', () => {
     const c = caminoDeDeudas(
       [
-        d({ id: 'gmc', saldo: 6000, capitalPagado: 4000, referencia: 10000 }),
+        d({ id: 'coche', saldo: 6000, capitalPagado: 4000, referencia: 10000 }),
         d({ id: 'visa', saldo: 1500, capitalPagado: 500, referencia: 2000 }),
       ],
       AHORA,
@@ -63,14 +63,14 @@ describe('caminoDeDeudas', () => {
   it('los tramos de una tarjeta son una fila: suma su saldo y acaba con el último', () => {
     const c = caminoDeDeudas(
       [
-        d({ id: 'compras', grupo: 'bofa', nombreGrupo: 'BofA ···3650', saldo: 2000, meses: 18 }),
-        d({ id: 'promo', grupo: 'bofa', nombreGrupo: 'BofA ···3650', saldo: 1014, meses: 4 }),
-        d({ id: 'gmc', saldo: 9000, meses: 30 }),
+        d({ id: 'compras', grupo: 'bofa', nombreGrupo: 'BofA ···2741', saldo: 2000, meses: 18 }),
+        d({ id: 'promo', grupo: 'bofa', nombreGrupo: 'BofA ···2741', saldo: 935, meses: 4 }),
+        d({ id: 'coche', saldo: 9000, meses: 30 }),
       ],
       AHORA,
     );
     expect(c.filas).toHaveLength(2);
-    expect(c.filas[0]).toMatchObject({ nombre: 'BofA ···3650', saldo: 3014, meses: 18, abrir: 'compras' });
+    expect(c.filas[0]).toMatchObject({ nombre: 'BofA ···2741', saldo: 2935, meses: 18, abrir: 'compras' });
   });
 
   it('un tramo que nunca termina deja atascada a toda la tarjeta', () => {

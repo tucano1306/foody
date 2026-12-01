@@ -21,18 +21,18 @@ const importe = (x: { amount: number }) => x.amount;
 describe('agendaDePagos', () => {
   it('separa lo vencido de lo que viene y lo ordena por fecha', () => {
     const a = agendaDePagos(
-      [p('luz', 5, 80), p('gmc', 1, 1097), p('permiso', -12, 600), p('renta', 20, 2000), p('cable', -3, 45)],
+      [p('luz', 5, 80), p('coche', 1, 845), p('permiso', -12, 500), p('renta', 20, 2000), p('cable', -3, 45)],
       importe,
       AHORA,
     );
     expect(a.vencidos.map((e) => e.id)).toEqual(['permiso', 'cable']);
-    expect(a.proximos.map((e) => e.id)).toEqual(['gmc', 'luz']);
-    expect(a.totalVencidos).toBe(645);
-    expect(a.totalProximos).toBe(1177);
+    expect(a.proximos.map((e) => e.id)).toEqual(['coche', 'luz']);
+    expect(a.totalVencidos).toBe(545);
+    expect(a.totalProximos).toBe(925);
   });
 
   it('lo pagado este mes no sale, ni vencido ni próximo', () => {
-    const a = agendaDePagos([p('gmc', 1, 1097, { isPaidThisMonth: true })], importe, AHORA);
+    const a = agendaDePagos([p('coche', 1, 845, { isPaidThisMonth: true })], importe, AHORA);
     expect(a.proximos).toEqual([]);
   });
 
@@ -65,17 +65,17 @@ describe('cuandoVence', () => {
 });
 
 /**
- * Un seguro de $515 cada seis meses no es un pago del mes, pero el dinero se
+ * Un seguro de $480 cada seis meses no es un pago del mes, pero el dinero se
  * prepara con tiempo: entra en «Se acercan» un mes antes de vencer.
  */
 describe('agendaDePagos — recibos de cada varios meses', () => {
   const seguro = (dias: number, over: Partial<PagoParaAgenda> = {}) =>
-    p('geico', dias, 515, { frequency: 'semiannual', isPaidThisMonth: true, ...over });
+    p('seguro', dias, 480, { frequency: 'semiannual', isPaidThisMonth: true, ...over });
 
   it('un mes antes de vencer entra en «Se acercan», aunque esté «al día»', () => {
     const a = agendaDePagos([seguro(28)], importe, AHORA);
-    expect(a.seAcercan.map((e) => e.id)).toEqual(['geico']);
-    expect(a.totalSeAcercan).toBe(515);
+    expect(a.seAcercan.map((e) => e.id)).toEqual(['seguro']);
+    expect(a.totalSeAcercan).toBe(480);
     expect(a.proximos).toEqual([]);
   });
 
@@ -89,7 +89,7 @@ describe('agendaDePagos — recibos de cada varios meses', () => {
 
   it('vencido y sin pagar sale en vencidos, como cualquier otro', () => {
     const a = agendaDePagos([seguro(-3, { isPaidThisMonth: false })], importe, AHORA);
-    expect(a.vencidos.map((e) => e.id)).toEqual(['geico']);
+    expect(a.vencidos.map((e) => e.id)).toEqual(['seguro']);
     expect(a.seAcercan).toEqual([]);
   });
 

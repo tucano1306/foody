@@ -763,19 +763,19 @@ describe('personalOnlyInput', () => {
    * pantalla decía a la vez que la deuda no es tuya y que la debes.
    */
   /**
-   * «Ir al día con lo vencido: arrastras $600 de 1 pago vencido» con el negocio
-   * apagado. Eran dos meses sin registrar del permiso de Larry's, que es 100 %
+   * «Ir al día con lo vencido: arrastras $500 de 1 pago vencido» con el negocio
+   * apagado. Eran dos meses sin registrar del permiso del local, que es 100 %
    * del negocio: la cuota ya salía del plan personal, lo vencido no.
    */
   it('lo vencido del negocio no entra en el plan personal', () => {
-    const larrys = payment({ id: 'larrys', name: "Permiso Larry's", amount: 300, businessShare: 100, missedMonths: 2, accumulatedDebt: 600 });
-    const solo = personalOnlyInput(plan({ fixedPayments: [larrys] }));
+    const permiso = payment({ id: 'permiso', name: 'Permiso del local', amount: 250, businessShare: 100, missedMonths: 2, accumulatedDebt: 500 });
+    const solo = personalOnlyInput(plan({ fixedPayments: [permiso] }));
     expect(solo.fixedPayments[0]).toMatchObject({ amount: 0, accumulatedDebt: 0, missedMonths: 0 });
 
-    const { debts } = buildFinancePlan(personalOnlyInput(plan({ fixedPayments: [larrys] })));
+    const { debts } = buildFinancePlan(personalOnlyInput(plan({ fixedPayments: [permiso] })));
     expect(debts.overdueTotal).toBe(0);
     // Con el negocio encendido, sí cuenta: es dinero que se debe.
-    expect(buildFinancePlan(plan({ fixedPayments: [larrys] })).debts.overdueTotal).toBe(600);
+    expect(buildFinancePlan(plan({ fixedPayments: [permiso] })).debts.overdueTotal).toBe(500);
   });
 
   it('de un pago mixto, solo la parte personal de lo vencido', () => {
@@ -799,11 +799,11 @@ describe('personalOnlyInput', () => {
     // Lo que se pidió: lo del negocio es del negocio. Con saldo 0 la deuda ya no
     // entra en `creditOrder`, así que no suma ni sale listada.
     const soloNegocio = plan({
-      credits: [credit({ id: 'auto', balance: 35460, installment: 1097, monthlyInterest: 210, businessShare: 100 })],
+      credits: [credit({ id: 'auto', balance: 28750, installment: 845, monthlyInterest: 165, businessShare: 100 })],
     });
 
     const conNegocio = buildFinancePlan(soloNegocio).debts;
-    expect(conNegocio.creditPayments).toBe(1097);
+    expect(conNegocio.creditPayments).toBe(845);
     expect(conNegocio.creditOrder).toHaveLength(1);
 
     const sinNegocio = buildFinancePlan(personalOnlyInput(soloNegocio)).debts;
@@ -1414,57 +1414,58 @@ describe('meta vencida — no promete fechas sin ritmo', () => {
 });
 
 describe('cuota enlazada a un pago mensual — no se cuenta dos veces', () => {
-  // El bug real: la cuota del coche estaba en Pagos como «GMC» ($1,097, 100 %
-  // negocio) Y en Deudas como «Auto» (cuota $1,097, 100 % negocio). El plan
-  // restaba las dos, así que el negocio parecía gastar $3,411 en vez de $2,314.
-  const gmc = payment({ id: 'p-gmc', name: 'GMC', amount: 1097, businessShare: 100 });
-  const auto = credit({ id: 'd-auto', name: 'Auto', installment: 1097, businessShare: 100 });
+  // El bug: la cuota del coche estaba en Pagos como «Vexa» ($845, 100 %
+  // negocio) Y en Deudas como «Auto» (cuota $845, 100 % negocio). El plan
+  // restaba las dos, así que el negocio parecía gastar $2,980 en vez de $2,135.
+  // Importes inventados: el repo es público.
+  const vexa = payment({ id: 'p-vexa', name: 'Vexa', amount: 845, businessShare: 100 });
+  const auto = credit({ id: 'd-auto', name: 'Auto', installment: 845, businessShare: 100 });
 
   it('sin enlazar, resta las dos (el comportamiento roto que se documenta)', () => {
-    const p = buildFinancePlan(plan({ fixedPayments: [gmc], credits: [auto], goals: [] }));
-    expect(p.cashFlow.fixedPayments).toBe(1097);
-    expect(p.cashFlow.creditPayments).toBe(1097);
+    const p = buildFinancePlan(plan({ fixedPayments: [vexa], credits: [auto], goals: [] }));
+    expect(p.cashFlow.fixedPayments).toBe(845);
+    expect(p.cashFlow.creditPayments).toBe(845);
   });
 
   it('enlazada, la cuota deja de restarse', () => {
     const p = buildFinancePlan(plan({
-      fixedPayments: [gmc],
-      credits: [{ ...auto, linkedPaymentId: 'p-gmc' }],
+      fixedPayments: [vexa],
+      credits: [{ ...auto, linkedPaymentId: 'p-vexa' }],
       goals: [],
     }));
-    expect(p.cashFlow.fixedPayments).toBe(1097);
+    expect(p.cashFlow.fixedPayments).toBe(845);
     expect(p.cashFlow.creditPayments).toBe(0);
   });
 
   it('el dinero libre sube exactamente lo que se dejó de contar dos veces', () => {
-    const base = plan({ fixedPayments: [gmc], credits: [auto], goals: [] });
+    const base = plan({ fixedPayments: [vexa], credits: [auto], goals: [] });
     const roto = buildFinancePlan(base);
-    const bueno = buildFinancePlan({ ...base, credits: [{ ...auto, linkedPaymentId: 'p-gmc' }] });
-    expect(bueno.cashFlow.available - roto.cashFlow.available).toBe(1097);
+    const bueno = buildFinancePlan({ ...base, credits: [{ ...auto, linkedPaymentId: 'p-vexa' }] });
+    expect(bueno.cashFlow.available - roto.cashFlow.available).toBe(845);
   });
 
   it('el negocio deja de gastar el doble', () => {
     const p = buildFinancePlan(plan({
-      fixedPayments: [gmc, payment({ id: 'p2', name: 'Cable', amount: 917, businessShare: 100 })],
-      credits: [{ ...auto, linkedPaymentId: 'p-gmc' }],
+      fixedPayments: [vexa, payment({ id: 'p2', name: 'Seguro', amount: 760, businessShare: 100 })],
+      credits: [{ ...auto, linkedPaymentId: 'p-vexa' }],
       goals: [],
     }));
-    // 1097 + 917 de pagos fijos, y la cuota ya NO se suma encima.
-    expect(p.scopes.business.fixedPayments).toBe(2014);
+    // 845 + 760 de pagos fijos, y la cuota ya NO se suma encima.
+    expect(p.scopes.business.fixedPayments).toBe(1605);
     expect(p.scopes.business.creditPayments).toBe(0);
-    expect(p.scopes.business.expenses).toBe(2014);
+    expect(p.scopes.business.expenses).toBe(1605);
   });
 
   it('la fila del crédito se marca como ya contada, para que el total cuadre', () => {
     const p = buildFinancePlan(plan({
-      fixedPayments: [gmc],
-      credits: [{ ...auto, linkedPaymentId: 'p-gmc' }, credit({ id: 'c2', installment: 110 })],
+      fixedPayments: [vexa],
+      credits: [{ ...auto, linkedPaymentId: 'p-vexa' }, credit({ id: 'c2', installment: 110 })],
       goals: [],
     }));
     const fila = p.debts.creditOrder.find((c) => c.id === 'd-auto');
     expect(fila?.countedInPayments).toBe(true);
-    // La cuota real se sigue mostrando: es verdad que la cuota son $1,097.
-    expect(fila?.installment).toBe(1097);
+    // La cuota real se sigue mostrando: es verdad que la cuota son $845.
+    expect(fila?.installment).toBe(845);
     // Pero el comprometido solo cuenta la que no está en Pagos.
     expect(p.debts.creditPayments).toBe(110);
   });
@@ -1475,17 +1476,17 @@ describe('cuota enlazada a un pago mensual — no se cuenta dos veces', () => {
     // contrario, y mucho más difícil de notar.
     const p = buildFinancePlan(plan({
       fixedPayments: [],
-      credits: [{ ...auto, linkedPaymentId: 'p-gmc' }],
+      credits: [{ ...auto, linkedPaymentId: 'p-vexa' }],
       goals: [],
     }));
-    expect(p.cashFlow.creditPayments).toBe(1097);
+    expect(p.cashFlow.creditPayments).toBe(845);
     expect(p.debts.creditOrder[0].countedInPayments).toBe(false);
   });
 
   it('la vista solo-personal respeta el enlace', () => {
     const p = buildFinancePlan(personalOnlyInput(plan({
-      fixedPayments: [gmc],
-      credits: [{ ...auto, linkedPaymentId: 'p-gmc' }],
+      fixedPayments: [vexa],
+      credits: [{ ...auto, linkedPaymentId: 'p-vexa' }],
       goals: [],
     })));
     // El pago es 100 % negocio, así que en personal no queda ni el pago ni la
@@ -1496,8 +1497,8 @@ describe('cuota enlazada a un pago mensual — no se cuenta dos veces', () => {
 
   it('el interés del crédito enlazado se sigue contando: eso no lo cubre el recibo', () => {
     const p = buildFinancePlan(plan({
-      fixedPayments: [gmc],
-      credits: [{ ...auto, linkedPaymentId: 'p-gmc', monthlyInterest: 211 }],
+      fixedPayments: [vexa],
+      credits: [{ ...auto, linkedPaymentId: 'p-vexa', monthlyInterest: 211 }],
       goals: [],
     }));
     expect(p.debts.creditMonthlyInterest).toBe(211);

@@ -56,8 +56,8 @@ export default function PaymentsList({ initialPayments }: Props) {
    * El ámbito puede venir en la URL: `?scope=personal`.
    *
    * Lo usa el Plan financiero cuando «contar el negocio» está apagado. Antes
-   * los consejos decían «tus pagos fijos se llevan $2.027» y su enlace abría
-   * esta pantalla en «Todo» ($4.341, con el negocio dentro): el consejo y la
+   * los consejos decían «tus pagos fijos se llevan $1.840» y su enlace abría
+   * esta pantalla en «Todo» ($3.975, con el negocio dentro): el consejo y la
    * pantalla a la que llevaba no hablaban del mismo dinero.
    */
   const [scope, setScope] = useState<ScopeFilter>(() => readScope(scopeParam));
@@ -97,7 +97,7 @@ export default function PaymentsList({ initialPayments }: Props) {
   //
   // Los totales de las pestañas son los pagos MENSUALES de este mes, igual
   // que el tablero de debajo: sumaban el importe de la ficha de cada recibo, y
-  // un seguro de $515 cada seis meses subía «Personal» $515 todos los meses.
+  // un seguro de $480 cada seis meses subía «Personal» $480 todos los meses.
   const scopeSummary = summarizeByScope(
     allPayments.map((p) => ({
       id: p.id,
@@ -113,9 +113,9 @@ export default function PaymentsList({ initialPayments }: Props) {
    * mensuales, ni siquiera el mes en que vencen.
    *
    * Primero salían en «Pagados este mes» todos los meses (fuera de su mes se
-   * dan por «al día») y sumaban su importe entero: un seguro de $515 cada seis
+   * dan por «al día») y sumaban su importe entero: un seguro de $480 cada seis
    * meses inflaba los pagos de cada mes. Y contarlos solo en su mes tampoco
-   * era lo que pedía el dueño: ese mes saltaba $515. No son un gasto mensual;
+   * era lo que pedía el dueño: ese mes saltaba $480. No son un gasto mensual;
    * se preparan con tiempo, y por eso entran en la agenda un mes antes de
    * vencer (ver lib/agenda-pagos.ts).
    */
@@ -186,7 +186,7 @@ export default function PaymentsList({ initialPayments }: Props) {
 
   // Lo que sale en los próximos días, con la parte del ámbito que se mira.
   // La agenda enseña el importe de la ficha: lo que hay que tener listo. Para
-  // un seguro semestral que se acerca, $515 — no los $0 que cuenta este mes.
+  // un seguro semestral que se acerca, $480 — no los $0 que cuenta este mes.
   const agenda = agendaDePagos(payments, (p) => scopedSum([p], (x) => x.amount), now);
   const mes = new Intl.DateTimeFormat('es-MX', { month: 'long', timeZone: APP_TZ }).format(now);
   const iconoDe = (category: string | null) => CATEGORY_ICONS[category ?? 'other'] ?? '💰';

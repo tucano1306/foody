@@ -12,7 +12,7 @@ import { daysUntilNextDue } from './payment-cycle';
 const el = (y: number, m: number, d: number) => new Date(y, m - 1, d, 9, 0, 0);
 
 /**
- * Un seguro de $515 cada 6 meses, cobrado el 14, con los cobros en octubre y
+ * Un seguro de $480 cada 6 meses, cobrado el 14, con los cobros en octubre y
  * abril. Antes de esto, el cron lo habría registrado como pagado —y mandado a
  * Computo— el 14 de cada mes.
  */

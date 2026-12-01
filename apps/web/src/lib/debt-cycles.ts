@@ -267,7 +267,7 @@ function averageDailyBalance(
  *    no cobra nada hasta su último día y la tasa de después desde el
  *    siguiente. Con una sola tasa por ciclo, un 0 % caducado no cobraba nunca.
  * 2. El interés de cada día entra en el saldo del siguiente, que es lo que
- *    hace el banco. Comprobado contra la Unlimited Cash 3650: el tramo de
+ *    hace el banco. Comprobado contra la Unlimited Cash 2741: el tramo de
  *    compras cobró $23.93 en agosto y $23.24 en septiembre; sin capitalizar
  *    salen unos 23 centavos menos cada mes.
  *

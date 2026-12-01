@@ -71,8 +71,8 @@ function diaCorto(key: string | null | undefined): string {
 /**
  * Lo que dice cada fila, en palabras y sin símbolos.
  *
- * Antes eran claves: «Llevo este año ÷ 10 meses → $3,139.75/mes» o «Una sola
- * vez · 17/09/2026 · otro mes». Había que saber cómo calcula la app para
+ * Antes eran claves: «Llevo este año ÷ 10 meses → $2,754.00/mes» o «Una sola
+ * vez · 09/09/2026 · otro mes». Había que saber cómo calcula la app para
  * entenderlas. Ahora cada fila dice qué es el dinero y de cuándo; si cuenta o
  * no este mes lo dice la sección en la que está.
  */

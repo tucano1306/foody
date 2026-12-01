@@ -1039,12 +1039,12 @@ export interface CreditForPlan {
   linkedPaymentId: string | null;
   /** El usuario ya revisó el posible duplicado y dijo que son distintos. */
   duplicateDismissed: boolean;
-  /** Para poder emparejar por nombre con el recibo («Auto» / emisor «GMC»). */
+  /** Para poder emparejar por nombre con el recibo («Auto» / emisor «Vexa»). */
   issuer: string | null;
   /**
    * Lo que el plan necesita para pintar una tarjeta COMO en Deudas: sus tramos
    * juntos, la promoción de cada uno y su aviso. Sin esto el plan listaba
-   * «Compras 3650», «Unlimited Cash 3650» y «Saldo nuevo 3650» como tres
+   * «Compras 2741», «Unlimited Cash 2741» y «Saldo nuevo 2741» como tres
    * deudas sueltas, y las dos pantallas parecían hablar de cosas distintas.
    */
   cardGroup: string | null;

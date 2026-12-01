@@ -5,7 +5,7 @@
  * 0 %) se da de alta en Foody como dos deudas, y la app sabe abonar a la
  * tarjeta ENTERA repartiendo como el banco (card-payment.ts). Pero solo si las
  * dos deudas están unidas, y unirlas era un paso escondido en la ficha de cada
- * deuda que nadie encontraba: la Unlimited Cash 3650 se quedó como dos deudas
+ * deuda que nadie encontraba: la Unlimited Cash 2741 se quedó como dos deudas
  * sueltas, cada una con su botón «Abonar», y el usuario no sabía a cuál de las
  * dos le tocaba el mínimo.
  *

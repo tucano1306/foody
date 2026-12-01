@@ -44,8 +44,8 @@ afterEach(() => {
 });
 
 /**
- * El consejero decía «tus pagos fijos se llevan $2.027» —solo la parte
- * personal— y su enlace abría esta pantalla en «Todo» ($4.341, con el negocio
+ * El consejero decía «tus pagos fijos se llevan $1.840» —solo la parte
+ * personal— y su enlace abría esta pantalla en «Todo» ($3.975, con el negocio
  * dentro). El consejo y la pantalla a la que llevaba no hablaban del mismo
  * dinero, y parecía que la app metía el negocio en el plan personal.
  */

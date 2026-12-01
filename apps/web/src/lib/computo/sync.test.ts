@@ -138,7 +138,7 @@ beforeEach(() => {
   ingresos = [];
   lotes.length = 0;
   tramos = [{ trip_id: 'trip-1', kind: 'grocery', trip_kind: 'grocery', amount: '20.68', date: '2026-10-06T16:00:00.000Z', store_name: 'Publix' }];
-  pagos = [{ id: 'rec-1', paid_at: '2026-10-05T15:00:00.000Z', monto: '93.39', month: 10, year: 2026, name: 'FPL', category: 'utilities' }];
+  pagos = [{ id: 'rec-1', paid_at: '2026-10-05T15:00:00.000Z', monto: '81.27', month: 10, year: 2026, name: 'Luz', category: 'utilities' }];
   responder = (lote) => ({
     body: {
       ok: true,
@@ -212,22 +212,22 @@ describe('sincronizarComputo', () => {
   it('lo de negocio sale con su destino, y un gasto mixto se parte en dos', async () => {
     tramos = [];
     pagos = [
-      { id: 'rec-gmc', paid_at: '2026-10-14T13:00:00.000Z', monto: '1097', month: 10, year: 2026, name: 'GMC', category: 'other', business_share: '100' },
-      { id: 'rec-cel', paid_at: '2026-10-27T13:00:00.000Z', monto: '120.62', month: 10, year: 2026, name: 'Verizon', category: 'internet', business_share: '25' },
+      { id: 'rec-coche', paid_at: '2026-10-14T13:00:00.000Z', monto: '845', month: 10, year: 2026, name: 'Vexa', category: 'other', business_share: '100' },
+      { id: 'rec-cel', paid_at: '2026-10-27T13:00:00.000Z', monto: '134.38', month: 10, year: 2026, name: 'Celular', category: 'internet', business_share: '25' },
     ];
     await sincronizarComputo(DUENO, { config: CONFIG });
     const mandados = (lotes[0].upserts as unknown as { ref: string; monto: number; destino: string }[])
       .map((u) => [u.ref, u.monto, u.destino])
       .sort();
     expect(mandados).toEqual([
-      ['payment:rec-cel', 90.46, 'personal'],
-      ['payment:rec-cel:negocio', 30.16, 'negocio'],
-      ['payment:rec-gmc:negocio', 1097, 'negocio'],
+      ['payment:rec-cel', 100.78, 'personal'],
+      ['payment:rec-cel:negocio', 33.6, 'negocio'],
+      ['payment:rec-coche:negocio', 845, 'negocio'],
     ]);
   });
 
   it('lo que Computo omite se queda pendiente y se avisa', async () => {
-    pagos = [{ id: 'rec-gmc', paid_at: '2026-10-14T13:00:00.000Z', monto: '1097', month: 10, year: 2026, name: 'GMC', category: 'other', business_share: '100' }];
+    pagos = [{ id: 'rec-coche', paid_at: '2026-10-14T13:00:00.000Z', monto: '845', month: 10, year: 2026, name: 'Vexa', category: 'other', business_share: '100' }];
     tramos = [];
     responder = (lote) => ({
       body: {
@@ -322,7 +322,7 @@ describe('sincronizarComputo', () => {
     expect(lotes[0].simular).toBe(true);
     expect(r.estado).toBe('simulado');
     if (r.estado === 'simulado') {
-      expect(r.resultados.find((x) => x.ref === 'payment:rec-1')).toMatchObject({ accion: 'vinculado', gasto: { descripcion: 'FPL' } });
+      expect(r.resultados.find((x) => x.ref === 'payment:rec-1')).toMatchObject({ accion: 'vinculado', gasto: { descripcion: 'Luz' } });
     }
     expect(enviados).toEqual([]);
   });

@@ -16,28 +16,28 @@ import {
  */
 describe('ajustesDeCuadre', () => {
   const FOODY = [
-    { id: 'compras', balance: 851.01 },
-    { id: 'lp36', balance: 11286 },
+    { id: 'compras', balance: 757.49 },
+    { id: 'lp36', balance: 9747 },
   ];
 
   it('cada tramo se ajusta por la diferencia con el estado', () => {
     expect(
       ajustesDeCuadre(FOODY, [
-        { debtId: 'compras', saldo: 1177.04 },
-        { debtId: 'lp36', saldo: 11440 },
+        { debtId: 'compras', saldo: 1083.52 },
+        { debtId: 'lp36', saldo: 9880 },
       ]),
     ).toEqual([
       { debtId: 'compras', ajuste: 326.03 },
-      { debtId: 'lp36', ajuste: 154 },
+      { debtId: 'lp36', ajuste: 133 },
     ]);
   });
 
   it('un ajuste puede bajar la deuda', () => {
-    expect(ajustesDeCuadre(FOODY, [{ debtId: 'lp36', saldo: 11000 }])).toEqual([{ debtId: 'lp36', ajuste: -286 }]);
+    expect(ajustesDeCuadre(FOODY, [{ debtId: 'lp36', saldo: 9500 }])).toEqual([{ debtId: 'lp36', ajuste: -247 }]);
   });
 
   it('si ya cuadra, no se asienta nada', () => {
-    expect(ajustesDeCuadre(FOODY, [{ debtId: 'compras', saldo: 851.01 }, { debtId: 'lp36', saldo: 11286.004 }])).toEqual([]);
+    expect(ajustesDeCuadre(FOODY, [{ debtId: 'compras', saldo: 757.49 }, { debtId: 'lp36', saldo: 9747.004 }])).toEqual([]);
   });
 
   it('tramos ajenos a la tarjeta o saldos imposibles se ignoran', () => {
@@ -47,16 +47,16 @@ describe('ajustesDeCuadre', () => {
 
 describe('estadoDelMinimo', () => {
   it('sin abonos desde el cierre falta el mínimo entero', () => {
-    expect(estadoDelMinimo({ minimumDue: 154, paidSinceClosing: 0 })).toEqual({ cubierto: false, falta: 154 });
+    expect(estadoDelMinimo({ minimumDue: 133, paidSinceClosing: 0 })).toEqual({ cubierto: false, falta: 133 });
   });
 
   it('un abono parcial deja lo que falta', () => {
-    expect(estadoDelMinimo({ minimumDue: 154, paidSinceClosing: 100 })).toEqual({ cubierto: false, falta: 54 });
+    expect(estadoDelMinimo({ minimumDue: 133, paidSinceClosing: 100 })).toEqual({ cubierto: false, falta: 33 });
   });
 
   it('cubierto con el mínimo o con más', () => {
-    expect(estadoDelMinimo({ minimumDue: 154, paidSinceClosing: 154 })).toEqual({ cubierto: true, falta: 0 });
-    expect(estadoDelMinimo({ minimumDue: 154, paidSinceClosing: 2000 })).toEqual({ cubierto: true, falta: 0 });
+    expect(estadoDelMinimo({ minimumDue: 133, paidSinceClosing: 133 })).toEqual({ cubierto: true, falta: 0 });
+    expect(estadoDelMinimo({ minimumDue: 133, paidSinceClosing: 2000 })).toEqual({ cubierto: true, falta: 0 });
   });
 
   it('sin estado guardado no hay nada que decir', () => {
@@ -69,13 +69,13 @@ describe('leerCuadre', () => {
   const ID = '5b624994-e8d8-4e7f-926e-7f81447853f3';
   const BUENO = {
     closingDate: '2026-10-25',
-    minimumDue: 154,
+    minimumDue: 133,
     dueDate: '2026-11-22',
-    tramos: [{ debtId: ID, balance: 1177.04, apr: 23.99 }],
-    nuevos: [{ name: 'Adelanto LP27 3650', balance: 553.4, apr: 23.99, promoEndsOn: null }],
+    tramos: [{ debtId: ID, balance: 1083.52, apr: 23.99 }],
+    nuevos: [{ name: 'Adelanto LP27 2741', balance: 486.2, apr: 23.99, promoEndsOn: null }],
   };
 
-  it('acepta el estado de octubre de la 3650', () => {
+  it('acepta el estado de octubre de la 2741', () => {
     expect(leerCuadre(BUENO)).toEqual(BUENO);
   });
 
@@ -102,7 +102,7 @@ describe('leerCuadre', () => {
   // nombre, el servidor lo rechazaba y el aviso salía fuera de la vista. El
   // estado no le da nombre a esos saldos; ahora se lo pone el servidor.
   it('un saldo nuevo sin nombre pasa, con el nombre vacío', () => {
-    const cuadre = leerCuadre({ ...BUENO, nuevos: [{ name: '  ', balance: 553.4, apr: 23.99 }] });
+    const cuadre = leerCuadre({ ...BUENO, nuevos: [{ name: '  ', balance: 486.2, apr: 23.99 }] });
     expect(cuadre).not.toHaveProperty('error');
     expect((cuadre as { nuevos: { name: string }[] }).nuevos[0].name).toBe('');
   });
@@ -176,8 +176,8 @@ describe('momentoDelCuadre', () => {
 
 describe('nombreDeSaldoNuevo', () => {
   it('se llama como los otros tramos de la tarjeta', () => {
-    expect(nombreDeSaldoNuevo('3650', false)).toBe('Saldo nuevo 3650');
-    expect(nombreDeSaldoNuevo('3650', true)).toBe('Promoción 0 % 3650');
+    expect(nombreDeSaldoNuevo('2741', false)).toBe('Saldo nuevo 2741');
+    expect(nombreDeSaldoNuevo('2741', true)).toBe('Promoción 0 % 2741');
   });
 
   it('sin últimos dígitos, sin número', () => {

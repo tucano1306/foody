@@ -6,31 +6,32 @@ import {
   type ObligationPayment,
 } from './duplicate-obligations';
 
-// El caso real que destapó el bug: la cuota del coche anotada como pago
-// mensual («GMC») y como deuda («Auto», emisor GMC). El plan restaba las dos.
-const GMC: ObligationPayment = { id: 'p-gmc', name: 'GMC', amount: 1097 };
-const AUTO: ObligationDebt = { id: 'd-auto', name: 'Auto', issuer: 'GMC', installment: 1097 };
+// El caso que destapó el bug: la cuota del coche anotada como pago
+// mensual («Vexa») y como deuda («Auto», emisor Vexa). El plan restaba las dos.
+// Nombres e importes inventados: el repo es público.
+const VEXA: ObligationPayment = { id: 'p-vexa', name: 'Vexa', amount: 845 };
+const AUTO: ObligationDebt = { id: 'd-auto', name: 'Auto', issuer: 'Vexa', installment: 845 };
 
 const OTROS_PAGOS: ObligationPayment[] = [
-  { id: 'p-mort', name: 'Mortgage', amount: 917 },
-  { id: 'p-hoa', name: 'HOA Bucley tower', amount: 551 },
-  { id: 'p-oscar', name: 'Oscar', amount: 18.06 },
+  { id: 'p-mort', name: 'Mortgage', amount: 1240 },
+  { id: 'p-hoa', name: 'HOA Torre Norte', amount: 480 },
+  { id: 'p-dentista', name: 'Dentista', amount: 21.4 },
 ];
 
 describe('namesLookRelated', () => {
   it('reconoce el emisor dentro del nombre', () => {
-    expect(namesLookRelated('GMC', 'GMC')).toBe(true);
-    expect(namesLookRelated('Auto (GMC)', 'GMC')).toBe(true);
-    expect(namesLookRelated('gmc financiamiento', 'GMC')).toBe(true);
+    expect(namesLookRelated('Vexa', 'Vexa')).toBe(true);
+    expect(namesLookRelated('Auto (Vexa)', 'Vexa')).toBe(true);
+    expect(namesLookRelated('vexa financiamiento', 'Vexa')).toBe(true);
   });
 
   it('ignora acentos y puntuación', () => {
     expect(namesLookRelated('Préstamo Auto', 'prestamo auto')).toBe(true);
-    expect(namesLookRelated('VISA-6791', 'Visa 6791')).toBe(true);
+    expect(namesLookRelated('VISA-5386', 'Visa 5386')).toBe(true);
   });
 
   it('no empareja cosas distintas', () => {
-    expect(namesLookRelated('Oscar', 'Visa travel')).toBe(false);
+    expect(namesLookRelated('Dentista', 'Visa travel')).toBe(false);
     expect(namesLookRelated('Mortgage', 'Auto')).toBe(false);
   });
 
@@ -40,26 +41,26 @@ describe('namesLookRelated', () => {
   });
 
   it('tolera cadenas vacías', () => {
-    expect(namesLookRelated('', 'GMC')).toBe(false);
-    expect(namesLookRelated('GMC', '   ')).toBe(false);
+    expect(namesLookRelated('', 'Vexa')).toBe(false);
+    expect(namesLookRelated('Vexa', '   ')).toBe(false);
   });
 });
 
 describe('findDuplicateObligations', () => {
-  it('encuentra el caso real GMC / Auto', () => {
-    const found = findDuplicateObligations([GMC, ...OTROS_PAGOS], [AUTO]);
+  it('encuentra el caso Vexa / Auto', () => {
+    const found = findDuplicateObligations([VEXA, ...OTROS_PAGOS], [AUTO]);
     expect(found).toHaveLength(1);
     expect(found[0]).toMatchObject({
       debtId: 'd-auto',
-      paymentId: 'p-gmc',
-      amount: 1097,
+      paymentId: 'p-vexa',
+      amount: 845,
       reason: 'name',
     });
   });
 
   it('sospecha aunque los nombres no se parezcan, pero lo marca más flojo', () => {
     const found = findDuplicateObligations(
-      [{ id: 'p-x', name: 'Cuota carro', amount: 1097 }],
+      [{ id: 'p-x', name: 'Cuota carro', amount: 845 }],
       [AUTO],
     );
     expect(found[0].reason).toBe('amount');
@@ -72,36 +73,36 @@ describe('findDuplicateObligations', () => {
 
   it('tolera centavos de diferencia entre el recibo y la amortización', () => {
     const found = findDuplicateObligations(
-      [{ id: 'p-gmc', name: 'GMC', amount: 1097 }],
-      [{ ...AUTO, installment: 1097.4 }],
+      [{ id: 'p-vexa', name: 'Vexa', amount: 845 }],
+      [{ ...AUTO, installment: 845.4 }],
     );
     expect(found).toHaveLength(1);
   });
 
   it('pero no confunde importes de verdad distintos', () => {
     const found = findDuplicateObligations(
-      [{ id: 'p-gmc', name: 'GMC', amount: 1097 }],
-      [{ ...AUTO, installment: 1099 }],
+      [{ id: 'p-vexa', name: 'Vexa', amount: 845 }],
+      [{ ...AUTO, installment: 847 }],
     );
     expect(found).toEqual([]);
   });
 
   it('calla si el usuario ya lo enlazó', () => {
-    const found = findDuplicateObligations([GMC], [{ ...AUTO, linkedPaymentId: 'p-gmc' }]);
+    const found = findDuplicateObligations([VEXA], [{ ...AUTO, linkedPaymentId: 'p-vexa' }]);
     expect(found).toEqual([]);
   });
 
   it('calla si el usuario ya dijo que son distintos', () => {
     // Sin esto la app volvería a preguntar lo mismo cada vez que abre el plan.
-    const found = findDuplicateObligations([GMC], [{ ...AUTO, duplicateDismissed: true }]);
+    const found = findDuplicateObligations([VEXA], [{ ...AUTO, duplicateDismissed: true }]);
     expect(found).toEqual([]);
   });
 
   it('el nombre que se parece gana el pago frente a la mera coincidencia de cifra', () => {
     const found = findDuplicateObligations(
-      [GMC],
+      [VEXA],
       [
-        { id: 'd-otra', name: 'Tarjeta', issuer: 'BOFA', installment: 1097 },
+        { id: 'd-otra', name: 'Tarjeta', issuer: 'BOFA', installment: 845 },
         AUTO,
       ],
     );
@@ -111,10 +112,10 @@ describe('findDuplicateObligations', () => {
 
   it('un pago no puede cubrir dos deudas a la vez', () => {
     const found = findDuplicateObligations(
-      [GMC],
+      [VEXA],
       [
-        { id: 'd-1', name: 'Auto', issuer: 'GMC', installment: 1097 },
-        { id: 'd-2', name: 'Auto 2', issuer: 'GMC', installment: 1097 },
+        { id: 'd-1', name: 'Auto', issuer: 'Vexa', installment: 845 },
+        { id: 'd-2', name: 'Auto 2', issuer: 'Vexa', installment: 845 },
       ],
     );
     expect(found).toHaveLength(1);
@@ -144,7 +145,7 @@ describe('findDuplicateObligations', () => {
 
   it('sin datos no inventa nada', () => {
     expect(findDuplicateObligations([], [])).toEqual([]);
-    expect(findDuplicateObligations([GMC], [])).toEqual([]);
+    expect(findDuplicateObligations([VEXA], [])).toEqual([]);
     expect(findDuplicateObligations([], [AUTO])).toEqual([]);
   });
 });

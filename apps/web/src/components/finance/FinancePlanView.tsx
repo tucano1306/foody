@@ -442,7 +442,7 @@ export default function FinancePlanView({ initialData }: Props) {
       case 'add_goal':
         return setModal({ kind: 'goal', goal: null });
       case 'open_payments':
-        // El consejo dice «tus pagos fijos se llevan $2.027» —solo tu parte— y
+        // El consejo dice «tus pagos fijos se llevan $1.840» —solo tu parte— y
         // el enlace abría esta pantalla en «Todo», con el negocio dentro. Se
         // lleva el ámbito puesto para que el consejo y su destino hablen del
         // mismo dinero.
@@ -845,8 +845,8 @@ export default function FinancePlanView({ initialData }: Props) {
           monthlyAvailable={cash.goalsBudget}
           // Solo las que aun se deben: enganchar una meta a una tarjeta ya
           // liquidada la daria por cumplida en el mismo instante.
-          // Agrupadas por tarjeta, como en Deudas: con «Compras 3650»,
-          // «Unlimited Cash 3650» y «Saldo nuevo 3650» sueltos no se veía que
+          // Agrupadas por tarjeta, como en Deudas: con «Compras 2741»,
+          // «Unlimited Cash 2741» y «Saldo nuevo 2741» sueltos no se veía que
           // eran la misma tarjeta, ni cuál era el 0 % que la meta persigue.
           debts={agruparPorTarjeta(data.credits.filter((c) => c.balance > 0)).flatMap((fila) => {
             const tramos = fila.tipo === 'tarjeta' ? fila.tramos : [fila.credito];

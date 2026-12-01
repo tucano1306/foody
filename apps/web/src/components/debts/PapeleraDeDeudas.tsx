@@ -19,7 +19,7 @@ interface Props {
  *
  * Existe porque borrar era para siempre: el 7 nov 2026 el dueño borró sus
  * tarjetas desde el Plan y con ellas se fueron todos sus abonos. Ahora borrar
- * manda aquí, y aquí cada cuenta se ve como se recuerda —«BofA ···3650», no
+ * manda aquí, y aquí cada cuenta se ve como se recuerda —«BofA ···2741», no
  * sus tres tramos sueltos— con lo que debía y cuándo se borró.
  *
  * Plegada por defecto: es a donde se viene a buscar algo, no algo que mirar

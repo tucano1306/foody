@@ -7,7 +7,7 @@ import ChipDeCuenta from './ChipDeCuenta';
 
 /**
  * «Las tarjetas se ven muy unidas, cuesta saber cuál es cuál», en Deudas:
- * los tramos de la 3650 eran cajas sueltas del mismo tono que la tarjeta, y
+ * los tramos de la 2741 eran cajas sueltas del mismo tono que la tarjeta, y
  * en oscuro del MISMO color exacto. Aquí se prueba la forma nueva: la tarjeta
  * con su sello arriba, y sus saldos juntos en una bandeja, sin sello propio.
  */
@@ -34,9 +34,9 @@ function tramo(id: string, name: string, balance: number, extra: Partial<DebtWit
 }
 
 const tramos = [
-  tramo('compras', 'Compras 3650', 652.04),
-  tramo('unlimited', 'Unlimited Cash 3650', 11_286, { rate: 0, promoEndsOn: '2027-01-25', rateAfterPromo: 23.99 }),
-  tramo('nuevo', 'Saldo nuevo 3650', 553.4),
+  tramo('compras', 'Compras 2741', 573.77),
+  tramo('unlimited', 'Unlimited Cash 2741', 9_747, { rate: 0, promoEndsOn: '2027-01-25', rateAfterPromo: 23.99 }),
+  tramo('nuevo', 'Saldo nuevo 2741', 486.2),
 ];
 
 beforeEach(() => {
@@ -53,18 +53,18 @@ describe('la tarjeta de tramos en Deudas', () => {
     const { container } = render(<CardGroupCard tramos={tramos} onOpenTramo={vi.fn()} onPay={vi.fn()} />);
     const sellos = container.querySelectorAll('[data-chip-cuenta]');
     expect(sellos).toHaveLength(1);
-    expect(sellos[0]).toHaveAttribute('data-chip-cuenta', '3650');
+    expect(sellos[0]).toHaveAttribute('data-chip-cuenta', '2741');
     // Decorativo: el título ya lo dice y no se oye dos veces.
     expect(sellos[0]).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('sus saldos van juntos en una bandeja, del mayor al menor, y ninguno lleva sello', () => {
     render(<CardGroupCard tramos={tramos} onOpenTramo={vi.fn()} onPay={vi.fn()} />);
-    const bandeja = screen.getByRole('list', { name: 'Saldos de Bank of America ···3650' });
+    const bandeja = screen.getByRole('list', { name: 'Saldos de Bank of America ···2741' });
     expect(within(bandeja).getAllByRole('button').map((b) => b.textContent)).toEqual([
-      expect.stringContaining('Unlimited Cash 3650'),
-      expect.stringContaining('Compras 3650'),
-      expect.stringContaining('Saldo nuevo 3650'),
+      expect.stringContaining('Unlimited Cash 2741'),
+      expect.stringContaining('Compras 2741'),
+      expect.stringContaining('Saldo nuevo 2741'),
     ]);
     expect(bandeja.querySelector('[data-chip-cuenta]')).toBeNull();
     // Cada fila dice su tasa o su 0 %, como antes.
@@ -75,7 +75,7 @@ describe('la tarjeta de tramos en Deudas', () => {
   it('tocar un saldo abre ESE tramo', () => {
     const onOpenTramo = vi.fn();
     render(<CardGroupCard tramos={tramos} onOpenTramo={onOpenTramo} onPay={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: /Compras 3650/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Compras 2741/ }));
     expect(onOpenTramo).toHaveBeenCalledWith('compras');
   });
 
@@ -89,8 +89,8 @@ describe('la tarjeta de tramos en Deudas', () => {
 
 describe('el sello de cada cuenta', () => {
   it('una tarjeta es un plástico con sus cuatro dígitos', () => {
-    const { container } = render(<ChipDeCuenta ultimos="8523" kind="credit_card" />);
-    expect(container.querySelector('[data-chip-cuenta]')).toHaveTextContent('8523');
+    const { container } = render(<ChipDeCuenta ultimos="9172" kind="credit_card" />);
+    expect(container.querySelector('[data-chip-cuenta]')).toHaveTextContent('9172');
   });
 
   it('una tarjeta de tienda también es plástico', () => {

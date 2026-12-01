@@ -148,7 +148,7 @@ describe('minimumPayment', () => {
 });
 
 describe('additiveMinimumPayment — el mínimo que SUMA el interés', () => {
-  it('reproduce el estado de la Cash Rewards 8523 al centavo', () => {
+  it('reproduce el estado de la Cash Rewards 9172 al centavo', () => {
     // 1 % de $2,106.91 = $21.07 + $32.66 de interés = $53.73 → $53.00.
     expect(additiveMinimumPayment(2106.91, 32.66, 1, 35)).toBe(53);
   });

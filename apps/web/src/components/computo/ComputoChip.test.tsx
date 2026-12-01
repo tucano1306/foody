@@ -18,7 +18,7 @@ const base: EstadoComputo = {
     quitar: 0,
     muestra: [
       { ref: 'trip:t1:grocery', fecha: '2026-10-06', monto: 20.68, categoria: 'Supermercado', descripcion: 'Publix', destino: 'personal' },
-      { ref: 'payment:p1', fecha: '2026-10-05', monto: 93.39, categoria: 'Servicios Públicos', descripcion: 'FPL', destino: 'personal' },
+      { ref: 'payment:p1', fecha: '2026-10-05', monto: 81.27, categoria: 'Servicios Públicos', descripcion: 'Luz', destino: 'personal' },
     ],
   },
   categorias: { tickets: [{ foody: '🛒 Súper', computo: 'Supermercado' }], pagos: ['Servicios Públicos'] },
@@ -90,14 +90,14 @@ describe('ComputoChip', () => {
         nuevos: 1,
         quitar: 0,
         muestra: [
-          { ref: 'payment:gmc:negocio', fecha: '2026-10-14', monto: 1097, categoria: 'Otros gastos', descripcion: 'GMC', destino: 'negocio' },
+          { ref: 'payment:coche:negocio', fecha: '2026-10-14', monto: 845, categoria: 'Otros gastos', descripcion: 'Vexa', destino: 'negocio' },
         ],
       },
     };
     const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
       if (init?.method === 'POST') {
         return new Response(
-          JSON.stringify({ estado: 'simulado', resultados: [{ ref: 'payment:gmc:negocio', accion: 'creado', categoria: 'Vehiculo' }] }),
+          JSON.stringify({ estado: 'simulado', resultados: [{ ref: 'payment:coche:negocio', accion: 'creado', categoria: 'Vehiculo' }] }),
         );
       }
       return new Response(JSON.stringify(conNegocio));

@@ -26,7 +26,7 @@ function deuda(id: string, name: string, balance: number, extra: Partial<DebtWit
     name,
     kind: 'credit_card' as const,
     issuer: 'Bank of America',
-    accountLast4: '3650',
+    accountLast4: '2741',
     currency: 'USD',
     originalAmount: balance,
     currentBalance: balance,
@@ -74,15 +74,15 @@ function deuda(id: string, name: string, balance: number, extra: Partial<DebtWit
   };
 }
 
-const unlimited = deuda('a0000000-0000-4000-8000-000000000001', 'Unlimited Cash 3650', 11_286, {
-  originalAmount: 11_440, rate: 0, promoEndsOn: '2099-01-25', rateAfterPromo: 23.99,
+const unlimited = deuda('a0000000-0000-4000-8000-000000000001', 'Unlimited Cash 2741', 9_747, {
+  originalAmount: 9_880, rate: 0, promoEndsOn: '2099-01-25', rateAfterPromo: 23.99,
 });
-const compras = deuda('a0000000-0000-4000-8000-000000000002', 'Compras 3650', 652.04, { originalAmount: 1026.54 });
-const nuevo = deuda('a0000000-0000-4000-8000-000000000003', 'Saldo nuevo 3650', 553.4);
+const compras = deuda('a0000000-0000-4000-8000-000000000002', 'Compras 2741', 573.77, { originalAmount: 948.27 });
+const nuevo = deuda('a0000000-0000-4000-8000-000000000003', 'Saldo nuevo 2741', 486.2);
 const TARJETA = [unlimited, compras, nuevo];
 
-const auto = deuda('b0000000-0000-4000-8000-000000000001', 'Auto GMC', 9000, {
-  kind: 'auto', issuer: 'GMC', accountLast4: null, cardGroup: null, rate: 6.5,
+const auto = deuda('b0000000-0000-4000-8000-000000000001', 'Auto Vexa', 9000, {
+  kind: 'auto', issuer: 'Vexa', accountLast4: null, cardGroup: null, rate: 6.5,
 });
 
 function snapshot(debts: DebtWithProjection[], extra: Partial<DebtsSnapshot> = {}): DebtsSnapshot {
@@ -91,8 +91,8 @@ function snapshot(debts: DebtWithProjection[], extra: Partial<DebtsSnapshot> = {
     portfolio: buildPortfolio([]),
     cardStatements: {
       [GRUPO]: {
-        cardGroup: GRUPO, closingDate: '2026-10-27', minimumDue: 154, dueDate: '2026-11-22',
-        newBalance: 12_491.44, paidSinceClosing: 154,
+        cardGroup: GRUPO, closingDate: '2026-10-27', minimumDue: 133, dueDate: '2026-11-22',
+        newBalance: 10_806.97, paidSinceClosing: 133,
       },
     },
     ...extra,
@@ -128,12 +128,12 @@ describe('el menú «⋯» de una tarjeta con tramos', () => {
     expect(screen.getByRole('button', { name: /Abonar a la tarjeta/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Cuadrar/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /Condiciones del banco/ })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Más acciones de Bank of America ···3650' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Más acciones de Bank of America ···2741' })).toBeInTheDocument();
   });
 
   it('las cinco acciones, siempre en el mismo orden', () => {
     render(<DebtsView initial={snapshot(TARJETA)} />);
-    menuDe('Bank of America ···3650');
+    menuDe('Bank of America ···2741');
     expect(accionesVisibles()).toEqual([
       'Abonar a la tarjeta',
       'Cuadrar con el estado de cuenta',
@@ -145,9 +145,9 @@ describe('el menú «⋯» de una tarjeta con tramos', () => {
 
   it('cada acción dice el dato que importa: el mínimo cubierto, el último cierre, cuántos tramos', () => {
     render(<DebtsView initial={snapshot(TARJETA)} />);
-    menuDe('Bank of America ···3650');
+    menuDe('Bank of America ···2741');
     const hoja = within(screen.getByRole('dialog'));
-    expect(hoja.getByText('Mínimo $154.00 · ✓ cubierto')).toBeInTheDocument();
+    expect(hoja.getByText('Mínimo $133.00 · ✓ cubierto')).toBeInTheDocument();
     expect(hoja.getByText('El último cerró el 27 oct 2026')).toBeInTheDocument();
     expect(hoja.getByText('3 tramos · sin teclear nada')).toBeInTheDocument();
     expect(hoja.getByText('Va a la papelera con sus 3 tramos')).toBeInTheDocument();
@@ -155,21 +155,21 @@ describe('el menú «⋯» de una tarjeta con tramos', () => {
 
   it('«Abonar» del menú abre el mismo abono que el botón de la tarjeta', async () => {
     render(<DebtsView initial={snapshot(TARJETA)} />);
-    menuDe('Bank of America ···3650');
+    menuDe('Bank of America ···2741');
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Abonar a la tarjeta/ }));
     expect(await screen.findByRole('heading', { name: 'Abonar a la tarjeta' })).toBeInTheDocument();
   });
 
   it('«Cuadrar» abre el cuadre con el estado de cuenta', async () => {
     render(<DebtsView initial={snapshot(TARJETA)} />);
-    menuDe('Bank of America ···3650');
+    menuDe('Bank of America ···2741');
     fireEvent.click(screen.getByRole('button', { name: /Cuadrar con el estado de cuenta/ }));
     expect(await screen.findByRole('heading', { name: 'Cuadrar la tarjeta' })).toBeInTheDocument();
   });
 
   it('elegir una acción cierra el menú', () => {
     render(<DebtsView initial={snapshot(TARJETA)} />);
-    menuDe('Bank of America ···3650');
+    menuDe('Bank of America ···2741');
     fireEvent.click(screen.getByRole('button', { name: /Cuadrar con el estado de cuenta/ }));
     expect(screen.queryByRole('button', { name: /Borrar tarjeta/ })).toBeNull();
   });
@@ -178,16 +178,16 @@ describe('el menú «⋯» de una tarjeta con tramos', () => {
 describe('pasar la tarjeta a Metas, de un toque', () => {
   it('propone una meta por tramo, ya rellena y marcada, la del 0 % primero', async () => {
     render(<DebtsView initial={snapshot(TARJETA)} />);
-    menuDe('Bank of America ···3650');
+    menuDe('Bank of America ···2741');
     fireEvent.click(screen.getByRole('button', { name: /Pasar a Metas/ }));
     await screen.findByRole('heading', { name: 'Pasar a Metas' });
 
     const filas = screen.getAllByRole('button', { pressed: true });
     expect(filas).toHaveLength(3);
-    expect(filas[0]).toHaveTextContent('Unlimited Cash 3650');
+    expect(filas[0]).toHaveTextContent('Unlimited Cash 2741');
     expect(filas[0]).toHaveTextContent('Antes del 25 ene 2099 · fin del 0 %');
-    expect(filas[0]).toHaveTextContent('Meta $11,440.00');
-    expect(filas[0]).toHaveTextContent('$11,286.00');
+    expect(filas[0]).toHaveTextContent('Meta $9,880.00');
+    expect(filas[0]).toHaveTextContent('$9,747.00');
     expect(screen.getByRole('button', { name: /Crear 3 metas/ })).toBeEnabled();
   });
 
@@ -195,20 +195,20 @@ describe('pasar la tarjeta a Metas, de un toque', () => {
     const fetchMock = vi.fn().mockResolvedValue(
       respuesta({
         creadas: [
-          { id: 'g1', name: 'Unlimited Cash 3650', debtId: unlimited.id },
-          { id: 'g2', name: 'Compras 3650', debtId: compras.id },
+          { id: 'g1', name: 'Unlimited Cash 2741', debtId: unlimited.id },
+          { id: 'g2', name: 'Compras 2741', debtId: compras.id },
         ],
         omitidas: [],
       }, 201),
     );
     vi.stubGlobal('fetch', fetchMock);
     render(<DebtsView initial={snapshot(TARJETA)} />);
-    menuDe('Bank of America ···3650');
+    menuDe('Bank of America ···2741');
     fireEvent.click(screen.getByRole('button', { name: /Pasar a Metas/ }));
     await screen.findByRole('heading', { name: 'Pasar a Metas' });
 
-    fireEvent.click(screen.getByRole('button', { name: /Saldo nuevo 3650/, pressed: true }));
-    expect(screen.getByRole('button', { name: /Saldo nuevo 3650/, pressed: false })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Saldo nuevo 2741/, pressed: true }));
+    expect(screen.getByRole('button', { name: /Saldo nuevo 2741/, pressed: false })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Crear 2 metas/ }));
 
     await screen.findByText('2 metas nuevas');
@@ -223,23 +223,23 @@ describe('pasar la tarjeta a Metas, de un toque', () => {
     vi.stubGlobal('fetch', vi.fn()
       .mockResolvedValueOnce(respuesta({
         creadas: [
-          { id: 'g1', name: 'Unlimited Cash 3650', debtId: unlimited.id },
-          { id: 'g2', name: 'Compras 3650', debtId: compras.id },
+          { id: 'g1', name: 'Unlimited Cash 2741', debtId: unlimited.id },
+          { id: 'g2', name: 'Compras 2741', debtId: compras.id },
         ],
         omitidas: [],
       }, 201))
-      .mockResolvedValueOnce(respuesta({ creadas: [{ id: 'g3', name: 'Saldo nuevo 3650', debtId: nuevo.id }], omitidas: [] }, 201)));
+      .mockResolvedValueOnce(respuesta({ creadas: [{ id: 'g3', name: 'Saldo nuevo 2741', debtId: nuevo.id }], omitidas: [] }, 201)));
     render(<DebtsView initial={snapshot(TARJETA)} />);
 
-    menuDe('Bank of America ···3650');
+    menuDe('Bank of America ···2741');
     fireEvent.click(screen.getByRole('button', { name: /Pasar a Metas/ }));
-    fireEvent.click(await screen.findByRole('button', { name: /Saldo nuevo 3650/, pressed: true }));
+    fireEvent.click(await screen.findByRole('button', { name: /Saldo nuevo 2741/, pressed: true }));
     fireEvent.click(screen.getByRole('button', { name: /Crear 2 metas/ }));
     await screen.findByText('2 metas nuevas');
     fireEvent.click(screen.getByRole('button', { name: 'Listo' }));
     await waitFor(() => expect(screen.queryByText('2 metas nuevas')).toBeNull());
 
-    menuDe('Bank of America ···3650');
+    menuDe('Bank of America ···2741');
     expect(within(screen.getByRole('dialog')).getByText('1 tramo · sin teclear nada')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Pasar a Metas/ }));
     await screen.findByRole('heading', { name: 'Pasar a Metas' });
@@ -249,7 +249,7 @@ describe('pasar la tarjeta a Metas, de un toque', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Listo' }));
     await waitFor(() => expect(screen.queryByText('1 meta nueva')).toBeNull());
 
-    menuDe('Bank of America ···3650');
+    menuDe('Bank of America ···2741');
     expect(screen.queryByRole('button', { name: /Pasar a Metas/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Ver en Metas/ }));
     expect(push).toHaveBeenCalledWith('/plan#metas');
@@ -257,7 +257,7 @@ describe('pasar la tarjeta a Metas, de un toque', () => {
 
   it('lo que ya venía enganchado desde el Plan no se ofrece otra vez', () => {
     render(<DebtsView initial={snapshot(TARJETA, { enMetas: TARJETA.map((d) => d.id) })} />);
-    menuDe('Bank of America ···3650');
+    menuDe('Bank of America ···2741');
     expect(screen.queryByRole('button', { name: /Pasar a Metas/ })).toBeNull();
     expect(screen.getByRole('button', { name: /Ver en Metas/ })).toBeInTheDocument();
   });
@@ -265,7 +265,7 @@ describe('pasar la tarjeta a Metas, de un toque', () => {
   it('si el servidor dice que no, la hoja se queda con el motivo y se puede reintentar', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(respuesta({ error: 'No se pudo pasar a Metas' }, 500)));
     render(<DebtsView initial={snapshot(TARJETA)} />);
-    menuDe('Bank of America ···3650');
+    menuDe('Bank of America ···2741');
     fireEvent.click(screen.getByRole('button', { name: /Pasar a Metas/ }));
     fireEvent.click(await screen.findByRole('button', { name: /Crear 3 metas/ }));
     expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo pasar a Metas');
@@ -278,47 +278,47 @@ describe('borrar la tarjeta: nunca a un toque', () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
     render(<DebtsView initial={snapshot(TARJETA)} />);
-    menuDe('Bank of America ···3650');
+    menuDe('Bank of America ···2741');
     fireEvent.click(screen.getByRole('button', { name: /Borrar tarjeta/ }));
 
-    const dialogo = await screen.findByRole('alertdialog', { name: '¿Borrar Bank of America ···3650?' });
+    const dialogo = await screen.findByRole('alertdialog', { name: '¿Borrar Bank of America ···2741?' });
     expect(dialogo).toHaveTextContent('Va a la papelera con sus 3 tramos y todo su historial. La recuperas cuando quieras.');
     fireEvent.click(within(dialogo).getByRole('button', { name: 'Mejor no' }));
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(screen.getByText('Unlimited Cash 3650')).toBeInTheDocument();
+    expect(screen.getByText('Unlimited Cash 2741')).toBeInTheDocument();
   });
 
   it('confirmado, manda la tarjeta entera a la papelera y desaparece de la lista', async () => {
     const fetchMock = vi.fn().mockResolvedValue(respuesta({ borrados: 3 }));
     vi.stubGlobal('fetch', fetchMock);
     render(<DebtsView initial={snapshot([...TARJETA, auto])} />);
-    menuDe('Bank of America ···3650');
+    menuDe('Bank of America ···2741');
     fireEvent.click(screen.getByRole('button', { name: /Borrar tarjeta/ }));
     fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Sí, borrar' }));
 
-    await waitFor(() => expect(screen.queryByText('Unlimited Cash 3650')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Unlimited Cash 2741')).toBeNull());
     expect(fetchMock).toHaveBeenCalledWith(`/api/debts/cards/${GRUPO}`, expect.objectContaining({ method: 'DELETE' }));
-    expect(screen.getAllByText('Auto GMC').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Auto Vexa').length).toBeGreaterThan(0);
   });
 
   it('si tenía metas, avisa de que se quedan en el Plan', async () => {
     render(<DebtsView initial={snapshot(TARJETA, { enMetas: [unlimited.id] })} />);
-    menuDe('Bank of America ···3650');
+    menuDe('Bank of America ···2741');
     fireEvent.click(screen.getByRole('button', { name: /Borrar tarjeta/ }));
     expect(await screen.findByRole('alertdialog')).toHaveTextContent('Su meta se queda en el Plan.');
   });
 
   it('con varias metas, lo dice en plural', async () => {
     render(<DebtsView initial={snapshot(TARJETA, { enMetas: [unlimited.id, compras.id] })} />);
-    menuDe('Bank of America ···3650');
+    menuDe('Bank of America ···2741');
     fireEvent.click(screen.getByRole('button', { name: /Borrar tarjeta/ }));
     expect(await screen.findByRole('alertdialog')).toHaveTextContent('Sus 2 metas se quedan en el Plan.');
   });
 
   it('sin metas, no menciona el Plan', async () => {
     render(<DebtsView initial={snapshot(TARJETA)} />);
-    menuDe('Bank of America ···3650');
+    menuDe('Bank of America ···2741');
     fireEvent.click(screen.getByRole('button', { name: /Borrar tarjeta/ }));
     expect(await screen.findByRole('alertdialog')).not.toHaveTextContent('Plan');
   });
@@ -326,31 +326,31 @@ describe('borrar la tarjeta: nunca a un toque', () => {
   it('si el servidor falla, la tarjeta sigue ahí', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(respuesta({ message: 'No se pudo borrar la tarjeta' }, 500)));
     render(<DebtsView initial={snapshot(TARJETA)} />);
-    menuDe('Bank of America ···3650');
+    menuDe('Bank of America ···2741');
     fireEvent.click(screen.getByRole('button', { name: /Borrar tarjeta/ }));
     fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Sí, borrar' }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Sí, borrar' })).toBeEnabled());
-    expect(screen.getByText('Unlimited Cash 3650')).toBeInTheDocument();
+    expect(screen.getByText('Unlimited Cash 2741')).toBeInTheDocument();
   });
 });
 
 describe('una deuda suelta también tiene su «⋯»', () => {
   it('abonar, editar, condiciones, pasar a Metas y borrar', () => {
     render(<DebtsView initial={snapshot([auto])} />);
-    menuDe('Auto GMC');
+    menuDe('Auto Vexa');
     expect(accionesVisibles()).toEqual(['Abonar', 'Editar datos', 'Condiciones del banco', 'Pasar a Metas', 'Borrar deuda']);
   });
 
   it('«Editar datos» abre la edición', async () => {
     render(<DebtsView initial={snapshot([auto])} />);
-    menuDe('Auto GMC');
+    menuDe('Auto Vexa');
     fireEvent.click(screen.getByRole('button', { name: /Editar datos/ }));
     expect(await screen.findByRole('heading', { name: 'Editar deuda' })).toBeInTheDocument();
   });
 
   it('pasar a Metas propone esa sola deuda', async () => {
     render(<DebtsView initial={snapshot([auto])} />);
-    menuDe('Auto GMC');
+    menuDe('Auto Vexa');
     fireEvent.click(screen.getByRole('button', { name: /Pasar a Metas/ }));
     await screen.findByRole('heading', { name: 'Pasar a Metas' });
     expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(1);
@@ -361,9 +361,9 @@ describe('una deuda suelta también tiene su «⋯»', () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
     vi.stubGlobal('fetch', fetchMock);
     render(<DebtsView initial={snapshot([auto])} />);
-    menuDe('Auto GMC');
+    menuDe('Auto Vexa');
     fireEvent.click(screen.getByRole('button', { name: /Borrar deuda/ }));
-    const dialogo = await screen.findByRole('alertdialog', { name: '¿Borrar Auto GMC?' });
+    const dialogo = await screen.findByRole('alertdialog', { name: '¿Borrar Auto Vexa?' });
     expect(dialogo).toHaveTextContent('Va a la papelera con todo su historial. La recuperas cuando quieras.');
     fireEvent.click(within(dialogo).getByRole('button', { name: 'Sí, borrar' }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(`/api/debts/${auto.id}`, expect.objectContaining({ method: 'DELETE' })));

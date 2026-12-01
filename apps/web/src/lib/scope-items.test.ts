@@ -5,7 +5,7 @@ import type { CreditInput, FixedPaymentInput, IncomeSource } from './finance-eng
 
 function payment(over: Partial<FixedPaymentInput> = {}): FixedPaymentInput {
   return {
-    id: 'p1', name: 'Mortgage', amount: 917, dueDay: 3,
+    id: 'p1', name: 'Mortgage', amount: 1240, dueDay: 3,
     isPaidThisMonth: false, missedMonths: 0, accumulatedDebt: 0, businessShare: 0,
     ...over,
   };
@@ -23,23 +23,26 @@ function income(over: Partial<IncomeSource> = {}): IncomeSource {
   return { id: 'i1', name: 'Sueldo', amount: 3000, frequency: 'monthly', isActive: true, note: null, ...over };
 }
 
-/** La foto real del usuario, simplificada: lo que producía el «$4,444». */
+/**
+ * La foto del usuario, simplificada y con importes inventados (el repo es
+ * público): lo que producía el «$3,180» que nadie sabía de dónde salía.
+ */
 function input(over: Partial<ScopeItemsInput> = {}): ScopeItemsInput {
   return {
     incomes: [],
     fixedPayments: [
-      payment({ id: 'p-mort', name: 'Mortgage', amount: 917, businessShare: 0 }),
-      payment({ id: 'p-hoa', name: 'HOA Bucley tower', amount: 551, businessShare: 0 }),
-      payment({ id: 'p-gmc', name: 'GMC', amount: 1097, businessShare: 100 }),
-      payment({ id: 'p-cable', name: 'Cable insurance', amount: 917, businessShare: 100 }),
+      payment({ id: 'p-mort', name: 'Mortgage', amount: 1240, businessShare: 0 }),
+      payment({ id: 'p-hoa', name: 'HOA Torre Norte', amount: 480, businessShare: 0 }),
+      payment({ id: 'p-vexa', name: 'Vexa', amount: 845, businessShare: 100 }),
+      payment({ id: 'p-seguro', name: 'Seguro comercial', amount: 760, businessShare: 100 }),
     ],
     credits: [
-      credit({ id: 'c-auto', name: 'Auto', installment: 1097, businessShare: 100, linkedPaymentId: 'p-gmc' }),
-      credit({ id: 'c-visa', name: 'Visa travel', installment: 200, businessShare: 0 }),
+      credit({ id: 'c-auto', name: 'Auto', installment: 845, businessShare: 100, linkedPaymentId: 'p-vexa' }),
+      credit({ id: 'c-visa', name: 'Visa travel', installment: 180, businessShare: 0 }),
     ],
-    groceriesMonthly: 245,
+    groceriesMonthly: 310,
     groceriesBusinessShare: 0,
-    otherExpensesMonthly: 43,
+    otherExpensesMonthly: 57,
     otherBusinessShare: 0,
     ...over,
   };
@@ -50,21 +53,21 @@ describe('itemizeScope — de dónde sale la cifra', () => {
     const r = itemizeScope(input(), 'personal');
     const suma = r.expenseGroups.flatMap((g) => g.items).reduce((s, i) => s + i.amount, 0);
     expect(r.expenses).toBeCloseTo(suma, 2);
-    // 917 + 551 (recibos) + 200 (visa) + 245 (super) + 43 (otros)
-    expect(r.expenses).toBe(1956);
+    // 1240 + 480 (recibos) + 180 (visa) + 310 (super) + 57 (otros)
+    expect(r.expenses).toBe(2267);
   });
 
   it('el total del negocio también', () => {
     const r = itemizeScope(input(), 'business');
-    // 1097 (GMC) + 917 (cable). La cuota del Auto NO: ya la cobra el recibo GMC.
-    expect(r.expenses).toBe(2014);
+    // 845 (Vexa) + 760 (seguro). La cuota del Auto NO: ya la cobra el recibo Vexa.
+    expect(r.expenses).toBe(1605);
   });
 
   it('excluye la cuota que ya cobra un recibo de Pagos', () => {
     const r = itemizeScope(input(), 'business');
     const ids = r.expenseGroups.flatMap((g) => g.items).map((i) => i.id);
     expect(ids).not.toContain('credit-c-auto');
-    expect(ids).toContain('payment-p-gmc');
+    expect(ids).toContain('payment-p-vexa');
   });
 
   it('pero la vuelve a contar si el recibo enlazado ya no existe', () => {
@@ -120,7 +123,7 @@ describe('itemizeScope — de dónde sale la cifra', () => {
   it('dentro de cada bloque, la línea más cara primero', () => {
     const r = itemizeScope(input(), 'personal');
     const pagos = r.expenseGroups.find((g) => g.key === 'payment')!;
-    expect(pagos.items.map((i) => i.label)).toEqual(['Mortgage', 'HOA Bucley tower']);
+    expect(pagos.items.map((i) => i.label)).toEqual(['Mortgage', 'HOA Torre Norte']);
   });
 
   it('reparte los ingresos con su propio porcentaje y su frecuencia', () => {
@@ -159,8 +162,8 @@ describe('itemizeScope — de dónde sale la cifra', () => {
     const base = input({ groceriesBusinessShare: 30, otherBusinessShare: 70 });
     const p = itemizeScope(base, 'personal').expenses;
     const b = itemizeScope(base, 'business').expenses;
-    // 917 + 551 + 1097 + 917 (recibos) + 200 (visa) + 245 + 43
-    expect(p + b).toBeCloseTo(3970, 2);
+    // 1240 + 480 + 845 + 760 (recibos) + 180 (visa) + 310 + 57
+    expect(p + b).toBeCloseTo(3872, 2);
   });
 
   it('trata los importes negativos como cero', () => {

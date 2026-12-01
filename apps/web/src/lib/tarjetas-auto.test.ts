@@ -6,7 +6,7 @@ function d(over: Partial<DeudaParaAgrupar> & { id: string }): DeudaParaAgrupar {
     kind: 'credit_card',
     status: 'active',
     issuer: 'Bank of America',
-    accountLast4: '3650',
+    accountLast4: '2741',
     cardGroup: null,
     cardGroupManual: false,
     currentBalance: 100,
@@ -17,8 +17,8 @@ function d(over: Partial<DeudaParaAgrupar> & { id: string }): DeudaParaAgrupar {
 describe('agrupacionesAutomaticas', () => {
   it('dos tramos de la misma tarjeta se unen, con el id del de más saldo', () => {
     const r = agrupacionesAutomaticas([
-      d({ id: 'compras', currentBalance: 851 }),
-      d({ id: 'promo', currentBalance: 11286 }),
+      d({ id: 'compras', currentBalance: 757 }),
+      d({ id: 'promo', currentBalance: 9747 }),
     ]);
     expect(r).toEqual([
       { id: 'compras', cardGroup: 'promo' },
@@ -50,7 +50,7 @@ describe('agrupacionesAutomaticas', () => {
   });
 
   it('otros dígitos, otro banco, una pagada o un préstamo no se mezclan', () => {
-    expect(agrupacionesAutomaticas([d({ id: 'a' }), d({ id: 'b', accountLast4: '6791' })])).toEqual([]);
+    expect(agrupacionesAutomaticas([d({ id: 'a' }), d({ id: 'b', accountLast4: '5386' })])).toEqual([]);
     expect(agrupacionesAutomaticas([d({ id: 'a' }), d({ id: 'b', issuer: 'Chase' })])).toEqual([]);
     expect(agrupacionesAutomaticas([d({ id: 'a' }), d({ id: 'b', status: 'paid_off' })])).toEqual([]);
     expect(agrupacionesAutomaticas([d({ id: 'a' }), d({ id: 'b', kind: 'loan' })])).toEqual([]);
