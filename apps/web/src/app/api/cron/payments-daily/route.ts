@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { rechazoCron } from '@/lib/cron-auth';
 import { sql } from '@/lib/db';
 import { sendWebPush } from '@/lib/web-push';
-import { decisionCron } from '@/lib/cron-pagos';
+import { claveDelCobro, decisionCron } from '@/lib/cron-pagos';
+import { cobrosYaPagados } from '@/lib/cron-pagos-data';
 import type { PushSubscription } from 'web-push';
 
 export const runtime = 'nodejs';
@@ -31,20 +32,26 @@ function buildBody(name: string, days: number, currency: string, amount: string)
 
 type Outcome = 'sent' | 'auto_paid' | 'skipped' | 'gone' | 'fail';
 
-async function processRow(row: PaymentRow, now: Date): Promise<Outcome> {
+async function processRow(row: PaymentRow, now: Date, pagados: ReadonlySet<string>): Promise<Outcome> {
   // La frecuencia manda: un recibo semestral se cobra y se avisa solo en sus
   // dos meses del año, no cada mes en su día (ver lib/cron-pagos.ts).
   const decision = decisionCron(row, now);
 
-  // Auto-pay: mark as paid on the exact due day and send a confirmation notification
+  // Pago automático: el día de cobro —el 31 cae el 30 en noviembre y el 28 en
+  // febrero, como en la pantalla— se registra como pagado y se avisa.
   if (row.is_auto_pay && decision.tocaCobrarHoy) {
     const month = now.getMonth() + 1;
     const year = now.getFullYear();
-    await sql`
+    const registrado = await sql`
       INSERT INTO payment_records (id, payment_id, month, year, paid_at, amount, status, user_id, created_at)
       VALUES (gen_random_uuid(), ${row.id}, ${month}, ${year}, NOW(), ${row.amount}, 'paid', ${row.user_id}, NOW())
       ON CONFLICT (payment_id, month, year) DO NOTHING
+      RETURNING id
     `;
+    // Si el mes ya tenía su registro (lo marcó a mano antes de su día), el
+    // cron no ha hecho nada: «marcado automáticamente hoy» sería falso. Y
+    // tampoco hace falta recordatorio, porque ya está pagado.
+    if (registrado.length === 0) return 'skipped';
     if (row.push_subscription) {
       await sendWebPush(row.push_subscription, {
         title: '✅ Pago automático registrado',
@@ -60,6 +67,10 @@ async function processRow(row: PaymentRow, now: Date): Promise<Outcome> {
   const days = decision.dias;
   if (!decision.vencimientoReal) return 'skipped';
   if (days > row.notification_days_before || days < 0) return 'skipped';
+  // Ese cobro ya tiene su pago (a mano antes de su día, o por adelantado en un
+  // recibo de cada varios meses): «vence en N días» sería falso. El aviso solo
+  // miraba la fecha y lo mandaba igual.
+  if (pagados.has(claveDelCobro(row.id, decision.cobro))) return 'skipped';
   if (!row.push_subscription) return 'skipped';
 
   const result = await sendWebPush(row.push_subscription, {
@@ -88,6 +99,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     JOIN users u ON u.id = mp.user_id
     WHERE mp.is_active = true
   ` as PaymentRow[];
+  const pagados = await cobrosYaPagados(rows.map((r) => r.id), now);
 
   let sent = 0;
   let skipped = 0;
@@ -95,7 +107,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const goneUserIds: string[] = [];
 
   for (const row of rows) {
-    const outcome = await processRow(row, now);
+    const outcome = await processRow(row, now, pagados);
     if (outcome === 'sent') sent++;
     else if (outcome === 'auto_paid') autoPaid++;
     else if (outcome === 'gone') goneUserIds.push(row.user_id);
