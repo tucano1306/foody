@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { MonthlyPayment } from '@foody/types';
 import PaymentsList from './PaymentsList';
@@ -80,3 +80,27 @@ describe('PaymentsList — el ámbito viene en la URL', () => {
     expect(screen.getAllByText('$2,000.00').length).toBeGreaterThan(0);
   });
 })
+
+/**
+ * «Al día» suma con la vista de la pantalla: si la pantalla mira el negocio,
+ * la suma también, y cambiar de pestaña arriba la cambia.
+ */
+describe('PaymentsList — «Al día» sigue a las pestañas', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('suma lo de la vista elegida, entre los días del mes', async () => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 15, 12), toFake: ['Date'] });
+    params = new URLSearchParams('scope=business');
+    render(<PaymentsList initialPayments={PAGOS} />);
+    const alDia = () => screen.getByRole('button', { name: /^Al día/ });
+    // Local, $1.500 del negocio: 150000 ¢ ÷ 31 = 4838.7 → $48.39.
+    expect(alDia()).toHaveTextContent('÷ 31 días de diciembre');
+    expect(alDia()).toHaveTextContent('$48.39');
+
+    // Renta, $2.000 personales: 200000 ¢ ÷ 31 = 6451.6 → $64.52.
+    fireEvent.click(screen.getAllByRole('button').find((b) => b.getAttribute('aria-pressed') != null && /Personal/.test(b.textContent ?? ''))!);
+    expect(await screen.findByRole('button', { name: /^Al día.*\$64\.52/ })).toBeInTheDocument();
+  });
+});

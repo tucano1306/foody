@@ -118,10 +118,9 @@ describe('PaymentCard — un recibo de cada varios meses fuera de su mes', () =>
     expect(llamadas.filter((l) => l.method === 'POST').map((l) => l.url)).toEqual(['/api/payments/p1/mark-paid']);
     expect(await screen.findByText('Abril 2027 pagado por adelantado')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '↩ Desmarcar como pagado' })).toBeInTheDocument();
-    // Lo que viene es el cobro siguiente, y para él se aparta: abril ya está.
+    // Lo que viene es el cobro siguiente: abril ya está.
     expect(queda.daysUntilDue).toBe(315);
     expect(screen.getByText('🗓️ Vence el 12 oct 2027')).toBeInTheDocument();
-    expect(screen.getByText('🎯 USD 0.13 al día')).toBeInTheDocument(); // 4000 ¢ / 315 días
   });
 
   it('ya pagado por adelantado: lo dice, y «Desmarcar» manda el DELETE sin abrir el pago', async () => {

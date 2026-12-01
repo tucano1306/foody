@@ -151,14 +151,11 @@ describe('PaymentCard — los atrasos se ven aunque el mes esté pagado', () => 
     expect(screen.queryByText('🚨 Ya llevas acumulado')).not.toBeInTheDocument();
   });
 
-  it('fuera de su mes, el atraso se ve y entra en lo que hay que juntar al día', () => {
+  it('fuera de su mes, el atraso también se ve', () => {
     vi.setSystemTime(new Date(2026, 11, 1, 12));
     montar(seguro({ unpaidMonths: [{ month: 10, year: 2026 }], missedMonths: 1, accumulatedDebt: 40 }));
     expect(screen.getByText('🚨 Ya llevas acumulado')).toBeInTheDocument();
     expect(screen.getByText('1 mes sin pagar: oct')).toBeInTheDocument();
-    // $40 de octubre + $40 de abril en 132 días: 8000 ¢ / 132 = 60.6 → 61 ¢.
-    const cifra = screen.getByText('🎯 USD 0.61 al día');
-    expect(cifra).toHaveAttribute('title', 'USD 80.00 en 132 días');
   });
 });
 

@@ -16,7 +16,8 @@ interface Props {
 }
 
 /**
- * Hoja inferior de Tiendas y del selector de tienda del Súper.
+ * Hoja inferior de Tiendas, del selector de tienda del Súper y de «Al día»
+ * en Pagos.
  *
  * La misma mecánica que `ModalShell` de finanzas —se arrastra hacia abajo para
  * cerrar, Escape, bloqueo del scroll del fondo contado, colgada del `body`—

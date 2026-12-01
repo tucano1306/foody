@@ -7,6 +7,7 @@ import type { MonthlyPayment } from '@foody/types';
 import { ChevronDownIcon, ExclamationTriangleIcon } from '@heroicons/react/24/solid';
 import PaymentCard from '@/components/payments/PaymentCard';
 import MesDePagos from '@/components/payments/MesDePagos';
+import SumaAlDia from '@/components/payments/SumaAlDia';
 import ScopeTabs from '@/components/ui/ScopeTabs';
 import { agendaDePagos } from '@/lib/agenda-pagos';
 import { esMensual, importeDelMes } from '@/lib/importe-del-mes';
@@ -239,6 +240,17 @@ export default function PaymentsList({ initialPayments }: Props) {
           iconoDe={iconoDe}
         />
       )}
+
+      {/* ─── Al día: la suma de lo que cuesta cada pago por día ────────── */}
+      <SumaAlDia
+        pagos={allPayments}
+        ambito={scope}
+        onAmbito={setScope}
+        mes={mes}
+        ahora={now}
+        formato={formatTotal}
+        iconoDe={iconoDe}
+      />
 
       {/* ─── All-time paid history ────────────────────────────────────────── */}
       {payments.length > 0 && (

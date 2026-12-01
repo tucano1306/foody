@@ -11,7 +11,7 @@ import { scopeOf } from '@/lib/expense-scope';
 import { formatMonthShort, mesDelCiclo } from '@/lib/payment-aggregates';
 import { FREQUENCY_LABEL, isDueInMonth, monthlyCost, normalizeFrequency } from '@/lib/payment-frequency';
 import { tocaEsteMes } from '@/lib/importe-del-mes';
-import { apartarAlDia } from '@/lib/apartar-al-dia';
+import { alDia, diasDelMes } from '@/lib/apartar-al-dia';
 interface Props {
   readonly payment: MonthlyPayment;
   readonly autoOpen?: boolean;
@@ -170,24 +170,12 @@ export default function PaymentCard({ payment, autoOpen, onDeleted, onUpdated, o
   const unpaidMonths = currentPayment.unpaidMonths ?? [];
   const venceOtroMes = !tocaEsteMes(currentPayment, new Date());
   /**
-   * Cuánto juntar cada día para llegar al próximo cobro (lib/apartar-al-dia.ts).
-   *
-   * Solo va junto a un plazo que se ve en la tarjeta:
-   * - la cuenta atrás de lo pendiente («En 2 días»);
-   * - la fecha de un recibo de cada varios meses en un mes que no le toca
-   *   («Vence el 3 abr»), que es justo el que se prepara con tiempo.
-   *
-   * No va en lo pagado, que ya llegó a su meta. Tampoco en lo pospuesto: allí
-   * la tarjeta dice «Pospuesto 3 días», y una cifra al día al lado se leería
-   * como repartida en esos tres días.
-   *
-   * Lo atrasado cuenta siempre, porque la tarjeta siempre lo enseña («Ya
-   * llevas acumulado»): la cifra no puede dejar fuera dinero que la tarjeta
-   * dice que se debe.
+   * Lo que este recibo cuesta por día: lo que cuesta al mes entre los días
+   * del mes (lib/apartar-al-dia.ts). Es un dato fijo del recibo, como su
+   * importe, así que sale igual pendiente, pagado o pospuesto; y es la misma
+   * cifra que se suma en «Al día», arriba de la lista.
    */
-  const apartar = venceOtroMes || (!isPaid && !isSnoozed)
-    ? apartarAlDia(currentPayment.amount, unpaidMonths.length, currentPayment.daysUntilDue)
-    : null;
+  const diario = alDia(currentPayment.amount, currentPayment.frequency, diasDelMes());
 
   const togglePaid = useCallback(() => {
     // Con atrasos, el botón paga: el servidor salda el más antiguo
@@ -403,14 +391,13 @@ export default function PaymentCard({ payment, autoOpen, onDeleted, onUpdated, o
             currentPayment.daysUntilDue,
             venceOtroMes ? fechaCorta(currentPayment.nextDueDate) : null,
           )}
-          {/* Va pegada al plazo: «En 2 días · 🎯 USD 150.05 al día» se lee
-              como una sola idea. El título da la cuenta entera. */}
-          {apartar && (
+          {/* El título da la cuenta: «USD 310.00 ÷ 31 días». */}
+          {diario && (
             <span
               className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/70 text-slate-700"
-              title={`${currentPayment.currency} ${apartar.meta.toFixed(2)} en ${dayLabel(apartar.dias)}`}
+              title={`${currentPayment.currency} ${diario.alMes.toFixed(2)} ÷ ${diario.dias} días`}
             >
-              🎯 {currentPayment.isVariableAmount && '≈'}{currentPayment.currency} {apartar.porDia.toFixed(2)} al día
+              🎯 {currentPayment.isVariableAmount && '≈'}{currentPayment.currency} {diario.porDia.toFixed(2)} al día
             </span>
           )}
           <span
