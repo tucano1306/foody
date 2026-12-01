@@ -9,7 +9,7 @@ import {
 import { additiveMinimumPayment, projectDebt } from './debt-engine';
 
 /**
- * El estado de cuenta real de la Cash Rewards 8523 (Bank of America), del
+ * El estado de cuenta real de la Cash Rewards 9172 (Bank of America), del
  * 11 de agosto al 10 de septiembre de 2026.
  *
  * Es la prueba contra el papel del banco, no contra otra función de la app:
@@ -130,7 +130,7 @@ const LIBRO_SIN_INTERES: DebtMovement[] = (() => {
 
 const HOY = new Date(2026, 8, 20, 12); // 20 sep: el ciclo del estado ya cerró
 
-describe('Cash Rewards 8523 — contra el estado de cuenta de Bank of America', () => {
+describe('Cash Rewards 9172 — contra el estado de cuenta de Bank of America', () => {
   const periodo = periodContaining(new Date(2026, 8, 1), 10, HOY);
 
   it('el ciclo que calcula la app es el que imprime el banco', () => {

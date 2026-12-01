@@ -35,8 +35,8 @@ export interface EntradaDePapelera {
 }
 
 /**
- * Agrupa la papelera como el usuario la recuerda: «borré la BofA ···3650», no
- * «borré Compras 3650, Unlimited Cash 3650 y Saldo nuevo 3650».
+ * Agrupa la papelera como el usuario la recuerda: «borré la BofA ···2741», no
+ * «borré Compras 2741, Unlimited Cash 2741 y Saldo nuevo 2741».
  *
  * Se agrupa por tarjeta Y por fecha de borrado, la misma regla que usa
  * `restaurarDeLaPapelera`: si un tramo se borró el lunes y el resto de la
@@ -57,8 +57,8 @@ export function agruparPapelera(filas: readonly DeudaEnPapelera[]): EntradaDePap
     return {
       id: primera.id,
       ids: tramos.map((t) => t.id),
-      // Un tramo solo se llama por su nombre: «Compras 3650» dice más que
-      // «BofA ···3650» cuando la tarjeta sigue viva y solo se fue ese saldo.
+      // Un tramo solo se llama por su nombre: «Compras 2741» dice más que
+      // «BofA ···2741» cuando la tarjeta sigue viva y solo se fue ese saldo.
       titulo: esTarjeta ? cardTitle(tramos) : primera.name,
       kind: primera.kind,
       ultimos: ultimosDeLaTarjeta(tramos),

@@ -3,21 +3,22 @@ import { goalWithDebt, type FinanceGoal } from './finance-engine';
 
 /**
  * Las metas y las deudas eran DOS COPIAS del mismo dinero, cada una con su
- * numero escrito a mano. En datos reales ya habian derivado:
+ * numero escrito a mano. En datos reales ya habian derivado (importes
+ * cambiados: el repo es publico):
  *
- *   meta  «tarjeta 3650 cash rewards»  objetivo $11,440.00  llevas $157.00
- *   deuda «Unlimited Cash 3650»        original $11,440.00  abonado $0.00
+ *   meta  «tarjeta 2741 cash rewards»  objetivo  $9,880.00  llevas $138.00
+ *   deuda «Unlimited Cash 2741»        original  $9,880.00  abonado $0.00
  *
- *   meta  «tarjeta 3650 cash rewards»  objetivo  $1,014.00  llevas  $41.00
- *   deuda «Compras 3650»               original  $1,026.54  abonado $53.06
+ *   meta  «tarjeta 2741 cash rewards»  objetivo    $935.00  llevas  $38.00
+ *   deuda «Compras 2741»               original    $948.27  abonado $48.90
  *
  * Ninguna cifra era falsa cuando se escribio: faltaba que una siguiera a la
  * otra.
  */
 function meta(over: Partial<FinanceGoal> = {}): FinanceGoal {
   return {
-    id: 'g1', name: 'tarjeta 3650 cash rewards', emoji: '💳', kind: 'debt',
-    targetAmount: 11_440, savedAmount: 157, targetDate: '2027-01-25',
+    id: 'g1', name: 'tarjeta 2741 cash rewards', emoji: '💳', kind: 'debt',
+    targetAmount: 9_880, savedAmount: 138, targetDate: '2027-01-25',
     priority: 1, monthlyOverride: null, status: 'active', note: null,
     createdAt: '2026-08-01T00:00:00.000Z', ...over,
   };
@@ -34,21 +35,21 @@ describe('goalWithDebt — la meta lee sus cifras de la tarjeta', () => {
     expect(goalWithDebt(g, null)).toBe(g);
   });
 
-  it('el caso real: la meta decia $157 abonados sobre una tarjeta intacta', () => {
+  it('el caso real: la meta decia $138 abonados sobre una tarjeta intacta', () => {
     const g = goalWithDebt(meta({ debtId: 'd1' }), {
-      originalAmount: 11_440, currentBalance: 11_440,
+      originalAmount: 9_880, currentBalance: 9_880,
     });
-    expect(g.targetAmount).toBe(11_440);
+    expect(g.targetAmount).toBe(9_880);
     expect(g.savedAmount).toBe(0);
   });
 
   it('el otro caso real: objetivo y abonado cuadran con la deuda', () => {
-    const g = goalWithDebt(meta({ debtId: 'd2', targetAmount: 1014, savedAmount: 41 }), {
-      originalAmount: 1026.54, currentBalance: 973.48,
+    const g = goalWithDebt(meta({ debtId: 'd2', targetAmount: 935, savedAmount: 38 }), {
+      originalAmount: 948.27, currentBalance: 899.37,
     });
-    expect(g.targetAmount).toBe(1026.54);
-    expect(g.savedAmount).toBe(53.06);
-    expect(g.targetAmount - g.savedAmount).toBeCloseTo(973.48, 2);
+    expect(g.targetAmount).toBe(948.27);
+    expect(g.savedAmount).toBe(48.9);
+    expect(g.targetAmount - g.savedAmount).toBeCloseTo(899.37, 2);
   });
 
   it('abonar la tarjeta mueve la meta sin tocarla', () => {
@@ -67,9 +68,9 @@ describe('goalWithDebt — la meta lee sus cifras de la tarjeta', () => {
   });
 
   it('una tarjeta liquidada deja la meta cumplida', () => {
-    const g = goalWithDebt(meta({ debtId: 'd1' }), { originalAmount: 2301.42, currentBalance: 0 });
-    expect(g.savedAmount).toBe(2301.42);
-    expect(g.targetAmount).toBe(2301.42);
+    const g = goalWithDebt(meta({ debtId: 'd1' }), { originalAmount: 1984.98, currentBalance: 0 });
+    expect(g.savedAmount).toBe(1984.98);
+    expect(g.targetAmount).toBe(1984.98);
   });
 
   it('cifras corruptas no propagan basura', () => {

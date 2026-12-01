@@ -55,7 +55,7 @@ describe('nextDueDate', () => {
 });
 
 /**
- * Geico: cobertura del 14/04/2026 al 14/10/2026, o sea cobros en abril y
+ * Seguro del carro: cobertura del 14/04/2026 al 14/10/2026, o sea cobros en abril y
  * octubre. Antes la cuenta atrás saltaba de mes en mes, así que un seguro
  * pagado en abril anunciaba su próximo cargo para mayo.
  */

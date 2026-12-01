@@ -4,19 +4,20 @@ import { KIND_META } from '@/components/debts/debt-ui';
 import { buildFinancePlan, goalWithDebt, type FinanceGoal } from './finance-engine';
 
 /**
- * Los tres tramos reales de la Bank of America ···3650 el 7 nov 2026, como los
+ * Los tres tramos de la Bank of America ···2741 el 7 nov 2026, como los
  * enseña Deudas: el 0 % hasta el 25 ene 2027 y dos saldos al 23.99 %.
+ * Importes cambiados: el repo es público.
  */
 const HOY = '2026-11-07';
 
 function deuda(over: Partial<DeudaParaMeta> = {}): DeudaParaMeta {
   return {
     id: '11111111-1111-4111-8111-111111111111',
-    name: 'Unlimited Cash 3650',
+    name: 'Unlimited Cash 2741',
     kind: 'credit_card',
     status: 'active',
-    currentBalance: 11_286,
-    originalAmount: 11_440,
+    currentBalance: 9_747,
+    originalAmount: 9_880,
     promoEndsOn: '2027-01-25',
     promoKind: 'cero',
     projection: { payoffDate: '2028-03-01', neverPaysOff: false },
@@ -26,17 +27,17 @@ function deuda(over: Partial<DeudaParaMeta> = {}): DeudaParaMeta {
 
 const compras = deuda({
   id: '22222222-2222-4222-8222-222222222222',
-  name: 'Compras 3650',
-  currentBalance: 652.04,
-  originalAmount: 1026.54,
+  name: 'Compras 2741',
+  currentBalance: 573.77,
+  originalAmount: 948.27,
   promoEndsOn: null,
   projection: { payoffDate: '2027-06-01', neverPaysOff: false },
 });
 
 const saldoNuevo = deuda({
   id: '33333333-3333-4333-8333-333333333333',
-  name: 'Saldo nuevo 3650',
-  currentBalance: 553.4,
+  name: 'Saldo nuevo 2741',
+  currentBalance: 486.2,
   originalAmount: 0,
   promoEndsOn: null,
   projection: { payoffDate: null, neverPaysOff: true },
@@ -58,13 +59,13 @@ describe('metaDesdeDeuda — la deuda propone su propia meta', () => {
     if (!p.ok) throw new Error('debía proponer');
     const plan = goalWithDebt(
       { ...metaBase(), debtId: p.meta.debtId },
-      { originalAmount: 11_440, currentBalance: 11_286 },
+      { originalAmount: 9_880, currentBalance: 9_747 },
     );
     expect(p.meta.targetAmount).toBe(plan.targetAmount);
     expect(p.meta.savedAmount).toBe(plan.savedAmount);
-    expect(p.meta.targetAmount).toBe(11_440);
-    expect(p.meta.savedAmount).toBe(154);
-    expect(p.meta.falta).toBe(11_286);
+    expect(p.meta.targetAmount).toBe(9_880);
+    expect(p.meta.savedAmount).toBe(133);
+    expect(p.meta.falta).toBe(9_747);
   });
 
   it('el último día del 0 % todavía es promoción', () => {
@@ -89,7 +90,7 @@ describe('metaDesdeDeuda — la deuda propone su propia meta', () => {
     if (!p.ok) throw new Error('debía proponer');
     expect(p.meta.porQue).toBe('ritmo');
     expect(p.meta.targetDate).toBe('2027-06-01');
-    expect(p.meta.targetAmount).toBe(1026.54);
+    expect(p.meta.targetAmount).toBe(948.27);
     expect(p.meta.savedAmount).toBe(374.5);
   });
 
@@ -103,7 +104,7 @@ describe('metaDesdeDeuda — la deuda propone su propia meta', () => {
 
   it('sin lo que se debía al abrirla, el objetivo es el saldo y no se inventa lo pagado', () => {
     const p = metaDesdeDeuda(saldoNuevo, HOY);
-    expect(p.ok && p.meta.targetAmount).toBe(553.4);
+    expect(p.ok && p.meta.targetAmount).toBe(486.2);
     expect(p.ok && p.meta.savedAmount).toBe(0);
   });
 
@@ -154,14 +155,14 @@ describe('metaDesdeDeuda — la deuda propone su propia meta', () => {
 });
 
 describe('proponerMetas — la tarjeta entera, tramo a tramo', () => {
-  it('la 3650: el 0 % primero, luego por fecha, la que nunca termina al final', () => {
+  it('la 2741: el 0 % primero, luego por fecha, la que nunca termina al final', () => {
     const { metas, omitidas } = proponerMetas(
       [saldoNuevo.id, compras.id, deuda().id],
       [deuda(), compras, saldoNuevo],
       HOY,
     );
     expect(omitidas).toEqual([]);
-    expect(metas.map((m) => m.name)).toEqual(['Unlimited Cash 3650', 'Compras 3650', 'Saldo nuevo 3650']);
+    expect(metas.map((m) => m.name)).toEqual(['Unlimited Cash 2741', 'Compras 2741', 'Saldo nuevo 2741']);
   });
 
   it('un id repetido cuenta una vez', () => {
@@ -213,8 +214,8 @@ describe('la meta creada entra en el Plan sin pedir dinero que ya tiene dueño',
       goals: [goal],
       fixedPayments: [],
       credits: [{
-        id: compras.id, name: compras.name, balance: 652.04, installment: 110,
-        monthlyInterest: 13, monthsToPayoff: 7, neverPaysOff: false,
+        id: compras.id, name: compras.name, balance: 573.77, installment: 110,
+        monthlyInterest: 11, monthsToPayoff: 7, neverPaysOff: false,
       }],
       groceriesMonthly: 0,
       groceriesSource: 'limit',

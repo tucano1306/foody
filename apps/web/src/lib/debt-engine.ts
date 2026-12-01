@@ -198,7 +198,7 @@ export function cycleInterestOf(balance: number, annualRate: number, cycleDays: 
  *
  * Con `dueDay` se cuentan los VENCIMIENTOS que quedan, que es lo que de verdad
  * son esas cuotas. Contando meses completos desde hoy, el resultado dependía
- * del día en que uno mirase la pantalla: la 6791 vence el 24 y su promo muere
+ * del día en que uno mirase la pantalla: la 5386 vence el 24 y su promo muere
  * el 27/09/2027, así que caben trece pagos —el último, tres días antes— pero
  * mirándola un 30 de agosto salían doce, y la app avisaba de un descubierto de
  * $480 que no existe. Sin `dueDay` no hay nada mejor que los meses completos.
@@ -224,8 +224,8 @@ export function promoVigente(promoEndsOn: string | null | undefined, dia: string
  * como «Después, tasa anual» y la manda copiar de «Cálculo del Cargo por
  * Intereses», que imprime el APR. No sigue a `rate_period`, que en una deuda
  * al 0 % es un dato sin uso. Leerla en ese período convertía el 23.74 % anual
- * de la Unlimited Cash 3650 —guardada como «mensual»— en un 23.74 % MENSUAL:
- * $2,715 de interés al mes sobre $11,440 en vez de ~$226.
+ * de la Unlimited Cash 2741 —guardada como «mensual»— en un 23.74 % MENSUAL:
+ * $2,345 de interés al mes sobre $9,880 en vez de ~$195.
  */
 export function monthlyRateAfterPromo(rateAfterPromo: number): number {
   return toMonthlyRate(rateAfterPromo, 'annual_nominal');
@@ -426,7 +426,7 @@ export function minimumPayment(
  *
  * Bank of America no cobra «el mayor entre el 1 % y el interés»: cobra el 1 %
  * del saldo MÁS el interés del ciclo MÁS las comisiones, y lo trunca al dólar,
- * con un piso de $35. Comprobado contra el estado de la Cash Rewards 8523 del
+ * con un piso de $35. Comprobado contra el estado de la Cash Rewards 9172 del
  * 11 ago – 10 sep 2026:
  *
  *   1 % de $2,106.91 (el saldo antes del interés)  =  $21.07

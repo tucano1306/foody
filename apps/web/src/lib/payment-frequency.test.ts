@@ -23,7 +23,7 @@ describe('monthlyCost — lo que un recibo cuesta al mes', () => {
   });
 
   it('lo mensual se queda igual', () => {
-    expect(monthlyCost(551, 'monthly')).toBe(551);
+    expect(monthlyCost(480, 'monthly')).toBe(480);
   });
 
   it('reparte el resto de frecuencias', () => {
@@ -133,7 +133,7 @@ describe('monthsPerCycle', () => {
 })
 
 /**
- * El caso de Geico, tal como lo cuenta su dueño: «la cobertura empezó el
+ * El caso de un seguro semestral, tal como lo cuenta su dueño: «la cobertura empezó el
  * 14/04/2026 y vence el 14/10/2026».
  *
  * Pedir «día del mes» y «mes» por separado dejó el día en 1 y el mes en agosto

@@ -33,7 +33,7 @@ interface Props {
  * Una tarjeta con varios tramos: el plástico arriba, sus saldos dentro.
  *
  * Antes cada tramo era una tarjeta suelta en la lista, y nada decía que
- * «Compras 3650» y «Unlimited Cash 3650» se pagan con el mismo mínimo. Ahora
+ * «Compras 2741» y «Unlimited Cash 2741» se pagan con el mismo mínimo. Ahora
  * se ven juntas, cada una con su tasa, y el abono se hace a la tarjeta.
  *
  * Se toca por cualquier sitio para entrar, como una deuda suelta. Antes solo

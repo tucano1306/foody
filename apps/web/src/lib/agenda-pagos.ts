@@ -10,10 +10,10 @@
  * La agenda junta lo vencido y lo que vence en los próximos días, en orden de
  * fecha, con el total de cada grupo.
  *
- * Los recibos que no son mensuales (un seguro de $515 cada seis meses) van en
+ * Los recibos que no son mensuales (un seguro de $480 cada seis meses) van en
  * su propio grupo, «Se acercan», y con más antelación: entran UN MES antes de
  * vencer. No son un gasto del mes —no suman en los pagos mensuales— pero tener
- * $515 listos para el 19 de abril se prepara desde marzo, no la semana antes.
+ * $480 listos para el 19 de abril se prepara desde marzo, no la semana antes.
  *
  * Módulo PURO: sin React y sin SQL. Se prueba en agenda-pagos.test.ts.
  */

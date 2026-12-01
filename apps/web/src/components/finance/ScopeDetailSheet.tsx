@@ -18,7 +18,7 @@ const SIDE_META: Record<ScopeSideKey, { emoji: string; title: string; header: st
 /**
  * De dónde sale la cifra: la cuenta entera, línea por línea.
  *
- * «Gasto personal $4,444» no se podía reconstruir mirando: es la suma de
+ * «Gasto personal $3,180» no se podía reconstruir mirando: es la suma de
  * cuatro bloques repartidos por porcentaje, y un pago mixto al 60 % aporta a
  * los dos lados a la vez. Sin poder abrirlo, el número había que creérselo.
  *
@@ -66,7 +66,7 @@ export default function ScopeDetailSheet({ side, data, onClose }: Props) {
                     </span>
                     {/* Solo los mixtos necesitan explicación: en los demás el
                         importe repartido ES el importe, y decir «100 % de
-                        $917» sería ruido en cada fila. */}
+                        $760» sería ruido en cada fila. */}
                     {item.isSplit && (
                       <span className="block text-[11px] text-slate-500">
                         {Math.round(item.sharePct)} % de {fmtMoney(item.fullAmount)} — el resto es {otroLado}

@@ -81,7 +81,7 @@ export function momentoDelCuadre(closingDate: string, now: Date): Date {
 
 /**
  * El nombre de un saldo nuevo que se dejó sin nombre, al estilo de los que ya
- * tiene la tarjeta («Compras 3650»).
+ * tiene la tarjeta («Compras 2741»).
  *
  * El nombre era obligatorio y el servidor lo rechazaba vacío, pero el error
  * salía arriba del formulario, fuera de la vista: «Cuadrar la tarjeta» parecía

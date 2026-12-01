@@ -2,23 +2,24 @@ import { describe, expect, it } from 'vitest';
 import { buildFinancePlan, type CreditInput, type FinanceGoal, type IncomeSource, type PlanInput } from './finance-engine';
 
 /**
- * El Plan del dueño el 24–25 oct 2026, con sus dos metas de la tarjeta 3650:
+ * El Plan del dueño el 24–25 oct 2026, con sus dos metas de la tarjeta 2741
+ * (importes cambiados: el repo es público):
  *
- * - «$24,867.44 al mes» para $817 que faltaban al día siguiente: se dividía
+ * - «$22,919.44 al mes» para $753 que faltaban al día siguiente: se dividía
  *   entre 1/30 de mes.
- * - La meta de $11,440 pedía $3,642 al mes, y la MISMA deuda ya restaba
- *   $2,860 de cuota en «Libre al mes»: unos $6,500 al mes por una deuda.
+ * - La meta de $9,880 pedía $3,144 al mes, y la MISMA deuda ya restaba
+ *   $2,470 de cuota en «Libre al mes»: unos $5,600 al mes por una deuda.
  */
 const HOY = new Date(2026, 9, 24, 12); // 24 oct 2026
 
 function meta(over: Partial<FinanceGoal>): FinanceGoal {
   return {
     id: 'g',
-    name: 'tarjeta 3650 cash rewards',
+    name: 'tarjeta 2741 cash rewards',
     emoji: '💳',
     kind: 'debt',
-    targetAmount: 1014,
-    savedAmount: 197,
+    targetAmount: 935,
+    savedAmount: 182,
     targetDate: '2026-10-25',
     priority: 1,
     monthlyOverride: null,
@@ -30,10 +31,10 @@ function meta(over: Partial<FinanceGoal>): FinanceGoal {
 }
 
 const unlimited: CreditInput = {
-  id: 'unlimited-3650',
-  name: 'Unlimited Cash 3650',
-  balance: 11440,
-  installment: 2860,
+  id: 'unlimited-2741',
+  name: 'Unlimited Cash 2741',
+  balance: 9880,
+  installment: 2470,
   monthlyInterest: 0,
   monthsToPayoff: 4,
   neverPaysOff: false,
@@ -58,14 +59,14 @@ describe('menos de un mes por delante', () => {
   it('lo que falta se necesita entero, no multiplicado por 30', () => {
     const [g] = buildFinancePlan(plan({ goals: [meta({})] })).goals;
     expect(g.daysLeft).toBe(1);
-    expect(g.requiredMonthly).toBe(817);
+    expect(g.requiredMonthly).toBe(753);
   });
 
   it('el mismo día de la fecha todavía no está vencida', () => {
     const [g] = buildFinancePlan(plan({ goals: [meta({})], now: new Date(2026, 9, 25, 9) })).goals;
     expect(g.daysLeft).toBe(0);
     expect(g.feasibility).not.toBe('overdue');
-    expect(g.requiredMonthly).toBe(817);
+    expect(g.requiredMonthly).toBe(753);
   });
 
   it('al día siguiente, sí', () => {
@@ -74,45 +75,45 @@ describe('menos de un mes por delante', () => {
   });
 
   it('con más de un mes, sigue repartiéndose por meses', () => {
-    const [g] = buildFinancePlan(plan({ goals: [meta({ targetAmount: 11440, savedAmount: 313, targetDate: '2027-01-25' })] })).goals;
+    const [g] = buildFinancePlan(plan({ goals: [meta({ targetAmount: 9880, savedAmount: 275, targetDate: '2027-01-25' })] })).goals;
     expect(g.requiredMonthly).toBeGreaterThan(3000);
     expect(g.requiredMonthly).toBeLessThan(4000);
   });
 });
 
 describe('una meta enlazada a una tarjeta se paga con la cuota de la tarjeta', () => {
-  const enlazada = meta({ id: 'ene', debtId: 'unlimited-3650', targetAmount: 11440, savedAmount: 0, targetDate: '2027-02-28' });
+  const enlazada = meta({ id: 'ene', debtId: 'unlimited-2741', targetAmount: 9880, savedAmount: 0, targetDate: '2027-02-28' });
   const viaje = meta({ id: 'viaje', name: 'Viaje', kind: 'trip', debtId: null, targetAmount: 1200, savedAmount: 0, targetDate: '2027-04-30', priority: 2 });
 
   it('la cuota es su aporte y no come del dinero libre', () => {
     const p = buildFinancePlan(plan({ goals: [enlazada, viaje], credits: [unlimited] }));
     const ene = p.goals.find((g) => g.goalId === 'ene')!;
-    expect(ene.cuotaTarjeta).toBe(2860);
-    expect(ene.allocatedMonthly).toBe(2860);
+    expect(ene.cuotaTarjeta).toBe(2470);
+    expect(ene.allocatedMonthly).toBe(2470);
     // El viaje recibe lo suyo: el dinero libre no se lo llevó la tarjeta otra vez.
     const v = p.goals.find((g) => g.goalId === 'viaje')!;
     expect(v.allocatedMonthly).toBe(v.requiredMonthly);
     // Lo que va a metas desde el dinero libre no cuenta la cuota, que ya restó el crédito.
     expect(p.cashFlow.allocatedToGoals).toBe(v.allocatedMonthly);
-    expect(p.cashFlow.creditPayments).toBe(2860);
+    expect(p.cashFlow.creditPayments).toBe(2470);
   });
 
   it('si la cuota alcanza para la fecha, va a tiempo', () => {
     const [g] = buildFinancePlan(plan({ goals: [enlazada], credits: [unlimited] })).goals;
-    expect(g.requiredMonthly).toBeLessThanOrEqual(2860);
+    expect(g.requiredMonthly).toBeLessThanOrEqual(2470);
     expect(g.feasibility).toBe('on_track');
     expect(g.shortfallMonthly).toBe(0);
   });
 
   it('si no alcanza, lo dice con la cuota de la tarjeta, no con «el plan le aparta»', () => {
-    // Hasta el 25 de diciembre caben tres cuotas: a $2,860 no llegan.
+    // Hasta el 25 de diciembre caben tres cuotas: a $2,470 no llegan.
     const corta = { ...enlazada, targetDate: '2026-12-25' };
     const p = buildFinancePlan(plan({ goals: [corta], credits: [unlimited] }));
     const [g] = p.goals;
     expect(g.feasibility).toBe('at_risk');
     expect(g.shortfallMonthly).toBeGreaterThan(0);
     const consejo = p.advice.find((a) => a.title.includes('la cuota no llega'));
-    expect(consejo?.figures).toContainEqual({ label: 'Cuota de la tarjeta', value: '$2,860 al mes' });
+    expect(consejo?.figures).toContainEqual({ label: 'Cuota de la tarjeta', value: '$2,470 al mes' });
     expect(`${consejo?.title} ${consejo?.body}`).not.toMatch(/aparta/);
     // La cuota se cambia en Deudas: a la meta no se le aporta.
     expect(consejo?.action?.kind).toBe('open_debts');
@@ -122,13 +123,13 @@ describe('una meta enlazada a una tarjeta se paga con la cuota de la tarjeta', (
     // Sin día de pago, del 24 de octubre al 25 de enero caben cuatro cuotas
     // (oct, nov, dic y ene), que es como cuenta la estrategia «antes de una
     // fecha» de Deudas.
-    // Con meses de 30.44 días eran 3.06 meses y «hacían falta» $3,740: el
+    // Con meses de 30.44 días eran 3.06 meses y «hacían falta» $3,230: el
     // consejero decía que no llegaba la misma cuota que Deudas calculó para
     // llegar.
     const justa = { ...enlazada, targetDate: '2027-01-25' };
     const p = buildFinancePlan(plan({ goals: [justa], credits: [unlimited] }));
     const [g] = p.goals;
-    expect(g.requiredMonthly).toBe(2860);
+    expect(g.requiredMonthly).toBe(2470);
     expect(g.feasibility).toBe('on_track');
     expect(p.advice.some((a) => a.title.includes('la cuota no llega'))).toBe(false);
   });

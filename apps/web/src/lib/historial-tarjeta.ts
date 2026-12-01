@@ -30,7 +30,7 @@ export interface LineaDelHistorial {
 
 /**
  * La nota que `registerCardPayment` le pone a cada parte de un abono a la
- * tarjeta: «Abono de $156.00 a la tarjeta: $100.00 del mínimo · nota».
+ * tarjeta: «Abono de $148.00 a la tarjeta: $100.00 del mínimo · nota».
  */
 const ABONO_A_TARJETA = /^Abono de \$(\d+(?:\.\d+)?) a la tarjeta:[^·]*(?:·\s*(.*))?$/;
 
@@ -47,8 +47,8 @@ const centavos = (n: number) => Math.round(n * 100) / 100;
  * El historial de una tarjeta con tramos, en una sola lista.
  *
  * Cada tramo tiene su libro mayor y un abono a la tarjeta se asienta en
- * trozos, uno por tramo. Leídos tal cual, un pago de $156 salía como dos
- * líneas de $100 y $56 que no se parecían a nada del estado de cuenta. Aquí
+ * trozos, uno por tramo. Leídos tal cual, un pago de $148 salía como dos
+ * líneas de $100 y $48 que no se parecían a nada del estado de cuenta. Aquí
  * esos trozos vuelven a ser UN abono por el total, y debajo se ve a qué saldo
  * fue cada parte. Lo demás (consumos, intereses, abonos hechos a un tramo
  * concreto) va suelto, con el nombre de su tramo.

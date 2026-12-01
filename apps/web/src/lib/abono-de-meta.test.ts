@@ -15,7 +15,7 @@ function snap(debts: DebtWithProjection[], extra: Partial<DebtsSnapshot> = {}): 
 
 describe('destinoDelAbono — el abono de una meta va a Deudas', () => {
   it('un tramo de una tarjeta de varios saldos abona la TARJETA, con su estado y sus condiciones', () => {
-    const estado = { cardGroup: GRUPO, closingDate: '2026-10-25', minimumDue: 154, dueDate: '2026-11-22', newBalance: 300, paidSinceClosing: 0 };
+    const estado = { cardGroup: GRUPO, closingDate: '2026-10-25', minimumDue: 133, dueDate: '2026-11-22', newBalance: 300, paidSinceClosing: 0 };
     const r = destinoDelAbono(
       snap([d('a'), d('b'), d('otra', { cardGroup: null })], { cardStatements: { [GRUPO]: estado } }),
       'a',

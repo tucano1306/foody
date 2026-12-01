@@ -19,12 +19,12 @@ function overview(over: Partial<DebtOverview> = {}): DebtOverview {
     monthlyCatchUp: 0,
     monthsToClear: null,
     goalDebtTotal: 0,
-    creditBalance: 19_068.44,
-    creditMonthlyInterest: 34.59,
-    creditPayments: 4_486.6,
+    creditBalance: 16_486.72,
+    creditMonthlyInterest: 31.38,
+    creditPayments: 4_003.6,
     creditOrder: [
-      { id: 'compras', name: 'Compras 3650', balance: 1177.04, installment: 158, monthlyInterest: 23.53, monthsToPayoff: 9, neverPaysOff: false, countedInPayments: false },
-      { id: '6791', name: 'Adelanto 0 % 6791', balance: 6052, installment: 550, monthlyInterest: 0, monthsToPayoff: 11, neverPaysOff: false, countedInPayments: false },
+      { id: 'compras', name: 'Compras 2741', balance: 1083.52, installment: 145, monthlyInterest: 21.66, monthsToPayoff: 9, neverPaysOff: false, countedInPayments: false },
+      { id: '5386', name: 'Adelanto 0 % 5386', balance: 5170, installment: 470, monthlyInterest: 0, monthsToPayoff: 11, neverPaysOff: false, countedInPayments: false },
     ],
     creditsStuck: [],
     ...over,
@@ -57,8 +57,8 @@ describe('el Plan ya no repite las tarjetas de Deudas', () => {
     expect(screen.getByText('Libre de atrasos en 2 meses')).toBeInTheDocument();
 
     expect(screen.queryByRole('heading', { name: /Tarjetas y créditos/ })).toBeNull();
-    expect(screen.queryByText('Compras 3650')).toBeNull();
-    expect(screen.queryByText('Adelanto 0 % 6791')).toBeNull();
+    expect(screen.queryByText('Compras 2741')).toBeNull();
+    expect(screen.queryByText('Adelanto 0 % 5386')).toBeNull();
     expect(screen.queryByRole('button', { name: /Abonar a la tarjeta|Agregar/ })).toBeNull();
   });
 });

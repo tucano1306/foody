@@ -18,11 +18,11 @@ import DebtsView from './DebtsView';
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 
 const GRUPO = '55555555-5555-4555-8555-555555555555';
-const TITULO = 'Bank of America ···3650';
+const TITULO = 'Bank of America ···2741';
 
 function deuda(id: string, name: string, balance: number, extra: Partial<DebtWithProjection> = {}): DebtWithProjection {
   const base = {
-    id, userId: 'user-1', name, kind: 'credit_card' as const, issuer: 'Bank of America', accountLast4: '3650',
+    id, userId: 'user-1', name, kind: 'credit_card' as const, issuer: 'Bank of America', accountLast4: '2741',
     currency: 'USD', originalAmount: balance, currentBalance: balance, rate: 23.99,
     ratePeriod: 'annual_nominal' as RatePeriod, strategy: 'minimum' as const, termMonths: null, payoffDate: null,
     customPayment: null, minPercent: 1, minFloor: 35, minIncludesInterest: true, extraMonthly: 0, businessShare: 0,
@@ -39,16 +39,16 @@ function deuda(id: string, name: string, balance: number, extra: Partial<DebtWit
   };
 }
 
-const compras = deuda('d0000000-0000-4000-8000-000000000001', 'Compras 3650', 1000);
-const adelanto = deuda('d0000000-0000-4000-8000-000000000002', 'Adelanto 3650', 500, { rate: 0, promoEndsOn: '2099-01-25', rateAfterPromo: 23.99 });
-const suelta = deuda('d0000000-0000-4000-8000-000000000003', 'Cash Rewards 8523', 800, { cardGroup: null, accountLast4: '8523' });
+const compras = deuda('d0000000-0000-4000-8000-000000000001', 'Compras 2741', 1000);
+const adelanto = deuda('d0000000-0000-4000-8000-000000000002', 'Adelanto 2741', 500, { rate: 0, promoEndsOn: '2099-01-25', rateAfterPromo: 23.99 });
+const suelta = deuda('d0000000-0000-4000-8000-000000000003', 'Cash Rewards 9172', 800, { cardGroup: null, accountLast4: '9172' });
 
 function snapshot(): DebtsSnapshot {
   return {
     debts: [compras, adelanto, suelta],
     portfolio: buildPortfolio([]),
     cardStatements: {
-      [GRUPO]: { cardGroup: GRUPO, closingDate: '2026-10-25', minimumDue: 154, dueDate: '2026-11-22', newBalance: 1654, paidSinceClosing: 0 },
+      [GRUPO]: { cardGroup: GRUPO, closingDate: '2026-10-25', minimumDue: 133, dueDate: '2026-11-22', newBalance: 1633, paidSinceClosing: 0 },
     },
   };
 }
@@ -60,14 +60,14 @@ function mov(id: string, debtId: string, over: Partial<DebtMovement>): DebtMovem
   };
 }
 
-/** Un abono de $156 a la tarjeta, asentado en dos trozos, y un consumo suelto. */
+/** Un abono de $148 a la tarjeta, asentado en dos trozos, y un consumo suelto. */
 const LIBROS: Record<string, DebtMovement[]> = {
   [compras.id]: [
-    mov('m1', compras.id, { kind: 'payment', amount: 100, occurredAt: '2026-11-05T15:00:00.100Z', note: 'Abono de $156.00 a la tarjeta: $100.00 del mínimo' }),
+    mov('m1', compras.id, { kind: 'payment', amount: 100, occurredAt: '2026-11-05T15:00:00.100Z', note: 'Abono de $148.00 a la tarjeta: $100.00 del mínimo' }),
     mov('m2', compras.id, { kind: 'charge', amount: 42.5, occurredAt: '2026-11-02T15:00:00Z' }),
   ],
   [adelanto.id]: [
-    mov('m3', adelanto.id, { kind: 'payment', amount: 56, occurredAt: '2026-11-05T15:00:00.300Z', note: 'Abono de $156.00 a la tarjeta: $56.00 del mínimo' }),
+    mov('m3', adelanto.id, { kind: 'payment', amount: 48, occurredAt: '2026-11-05T15:00:00.300Z', note: 'Abono de $148.00 a la tarjeta: $48.00 del mínimo' }),
   ],
 };
 
@@ -123,8 +123,8 @@ describe('la tarjeta de tramos se toca por cualquier sitio', () => {
 
   it('un tramo abre SU hoja, no la de la tarjeta', async () => {
     render(<DebtsView initial={snapshot()} />);
-    fireEvent.click(within(tarjeta()).getByRole('button', { name: /Compras 3650/ }));
-    expect(await screen.findByRole('heading', { name: /Compras 3650/ })).toBeInTheDocument();
+    fireEvent.click(within(tarjeta()).getByRole('button', { name: /Compras 2741/ }));
+    expect(await screen.findByRole('heading', { name: /Compras 2741/ })).toBeInTheDocument();
     expect(hojaAbierta()).toBeNull();
   });
 
@@ -144,8 +144,8 @@ describe('la tarjeta de tramos se toca por cualquier sitio', () => {
 
   it('la deuda suelta de al lado sigue abriéndose como siempre', async () => {
     render(<DebtsView initial={snapshot()} />);
-    fireEvent.click(screen.getAllByText('Cash Rewards 8523')[0]);
-    expect(await screen.findByRole('heading', { name: /Cash Rewards 8523/ })).toBeInTheDocument();
+    fireEvent.click(screen.getAllByText('Cash Rewards 9172')[0]);
+    expect(await screen.findByRole('heading', { name: /Cash Rewards 9172/ })).toBeInTheDocument();
     expect(hojaAbierta()).toBeNull();
   });
 });
@@ -173,14 +173,14 @@ describe('dentro de la tarjeta', () => {
     expect(pedidos.some((u) => u.includes(suelta.id))).toBe(false);
   });
 
-  it('el abono de $156 sale UNA vez, con lo que fue a cada saldo', async () => {
+  it('el abono de $148 sale UNA vez, con lo que fue a cada saldo', async () => {
     const region = await entrar();
     const abono = await within(region).findByText('Abono a la tarjeta');
     const linea = abono.closest('li') as HTMLElement;
-    expect(linea).toHaveTextContent('−$156.00');
-    expect(within(linea).getByText('Compras 3650').nextElementSibling).toHaveTextContent('$100.00');
-    expect(within(linea).getByText('Adelanto 3650').nextElementSibling).toHaveTextContent('$56.00');
-    expect(within(region).getByText('Consumo · Compras 3650')).toBeInTheDocument();
+    expect(linea).toHaveTextContent('−$148.00');
+    expect(within(linea).getByText('Compras 2741').nextElementSibling).toHaveTextContent('$100.00');
+    expect(within(linea).getByText('Adelanto 2741').nextElementSibling).toHaveTextContent('$48.00');
+    expect(within(region).getByText('Consumo · Compras 2741')).toBeInTheDocument();
     expect(within(region).queryByText(/^Abono · /)).toBeNull();
   });
 
@@ -194,8 +194,8 @@ describe('dentro de la tarjeta', () => {
   it('tocar un saldo cierra la tarjeta y abre ese tramo', async () => {
     const region = await entrar();
     const hoja = region.parentElement as HTMLElement;
-    fireEvent.click(within(hoja).getByRole('button', { name: /Adelanto 3650/ }));
-    expect(await screen.findByRole('heading', { name: /Adelanto 3650/ })).toBeInTheDocument();
+    fireEvent.click(within(hoja).getByRole('button', { name: /Adelanto 2741/ }));
+    expect(await screen.findByRole('heading', { name: /Adelanto 2741/ })).toBeInTheDocument();
     // La hoja se va con su animación de salida: se espera a que termine.
     await waitFor(() => expect(hojaAbierta()).toBeNull());
   });

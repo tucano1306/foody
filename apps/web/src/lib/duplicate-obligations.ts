@@ -6,8 +6,8 @@
  * interés y la fecha de liquidación. La cuota del coche merece estar en las dos.
  *
  * El problema es que el Plan Financiero resta las dos por separado, así que ese
- * dinero sale de la cuenta dos veces. Con la cuota del GMC a $1.097 el plan
- * creía que el negocio gasta $3.411 al mes cuando gasta $2.314, y nada en la
+ * dinero sale de la cuenta dos veces. Con una cuota de coche de $845 el plan
+ * creía que el negocio gasta $2.980 al mes cuando gasta $2.135, y nada en la
  * pantalla explicaba de dónde salía la diferencia.
  *
  * Este módulo solo SOSPECHA. Emparejar en silencio dos obligaciones distintas
@@ -67,8 +67,8 @@ function normalize(value: string): string {
  * ¿Se parecen los nombres lo bastante como para reforzar la sospecha?
  *
  * No es difuso a propósito: basta con que uno contenga al otro, o que
- * compartan una palabra de 3+ letras. «GMC» contra «Auto (GMC)» tiene que dar
- * true; «Oscar» contra «Visa» tiene que dar false.
+ * compartan una palabra de 3+ letras. «Vexa» contra «Auto (Vexa)» tiene que dar
+ * true; «Dentista» contra «Visa» tiene que dar false.
  */
 export function namesLookRelated(a: string, b: string): boolean {
   const x = normalize(a);
@@ -83,7 +83,7 @@ export function namesLookRelated(a: string, b: string): boolean {
 /**
  * Cuotas de deuda que ya podrían estar cobradas como pago mensual.
  *
- * Cada pago se empareja como mucho con UNA deuda: dos recibos de $1.097 no
+ * Cada pago se empareja como mucho con UNA deuda: dos recibos de $845 no
  * cubren la misma cuota, y al revés tampoco. Gana el candidato cuyo nombre se
  * parece más, y a igualdad, el primero.
  */

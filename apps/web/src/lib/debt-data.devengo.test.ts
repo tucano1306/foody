@@ -33,7 +33,7 @@ const { devengarPendiente } = await import('./debt-data');
 
 function deuda(over: Record<string, unknown> = {}): Record<string, unknown> {
   return {
-    id: D, user_id: U, name: 'Saldo nuevo 3650', kind: 'credit_card', status: 'active',
+    id: D, user_id: U, name: 'Saldo nuevo 2741', kind: 'credit_card', status: 'active',
     original_amount: 1000, current_balance: 1000, rate: 24, rate_period: 'annual_nominal',
     strategy: 'minimum', due_day: 22, statement_day: null, promo_ends_on: null,
     opened_at: '2026-06-01T12:00:00.000Z', last_accrual_at: '2026-10-01T12:00:00.000Z',

@@ -36,33 +36,33 @@ beforeEach(() => {
 
 describe('POST /api/debts/cards/[group]/payments', () => {
   it('un grupo que no es un uuid es 404, sin tocar la base', async () => {
-    const res = await abonar("x' OR 1=1", { amount: 156, minimumDue: 156 });
+    const res = await abonar("x' OR 1=1", { amount: 148, minimumDue: 148 });
     expect(res.status).toBe(404);
     expect(registerCardPayment).not.toHaveBeenCalled();
   });
 
   it('sin mínimo no hay reparto: 422', async () => {
-    const res = await abonar(GRUPO, { amount: 156 });
+    const res = await abonar(GRUPO, { amount: 148 });
     expect(res.status).toBe(422);
     expect(registerCardPayment).not.toHaveBeenCalled();
   });
 
   it('un monto de cero es 422', async () => {
-    const res = await abonar(GRUPO, { amount: 0, minimumDue: 156 });
+    const res = await abonar(GRUPO, { amount: 0, minimumDue: 148 });
     expect(res.status).toBe(422);
   });
 
   it('pasa monto y mínimo al reparto, y devuelve lo que se asentó', async () => {
-    registerCardPayment.mockResolvedValue({ ok: true, allocation: { applied: 156 }, debts: [{ id: 'd1' }] });
-    const res = await abonar(GRUPO, { amount: 156, minimumDue: 156, paymentMethod: 'transfer' });
+    registerCardPayment.mockResolvedValue({ ok: true, allocation: { applied: 148 }, debts: [{ id: 'd1' }] });
+    const res = await abonar(GRUPO, { amount: 148, minimumDue: 148, paymentMethod: 'transfer' });
     expect(res.status).toBe(201);
-    expect(registerCardPayment).toHaveBeenCalledWith('u1', GRUPO, expect.objectContaining({ amount: 156, minimumDue: 156 }));
-    expect(await res.json()).toEqual({ allocation: { applied: 156 }, debts: [{ id: 'd1' }] });
+    expect(registerCardPayment).toHaveBeenCalledWith('u1', GRUPO, expect.objectContaining({ amount: 148, minimumDue: 148 }));
+    expect(await res.json()).toEqual({ allocation: { applied: 148 }, debts: [{ id: 'd1' }] });
   });
 
   it('pagar más de lo que debe la tarjeta llega como 422 con el motivo', async () => {
     registerCardPayment.mockResolvedValue({ ok: false, status: 422, message: 'Eso es más de lo que debe la tarjeta' });
-    const res = await abonar(GRUPO, { amount: 99999, minimumDue: 156 });
+    const res = await abonar(GRUPO, { amount: 99999, minimumDue: 148 });
     expect(res.status).toBe(422);
     expect((await res.json()).message).toMatch(/más de lo que debe/);
   });

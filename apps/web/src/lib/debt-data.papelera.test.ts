@@ -91,14 +91,14 @@ describe('la lista de la papelera', () => {
   it('solo lo archivado del usuario, lo más reciente primero, con las cifras ya normalizadas', async () => {
     devolver = [
       {
-        id: D, name: 'Compras 3650', kind: 'credit_card', issuer: 'Bank of America', account_last4: '3650',
-        card_group: G, current_balance: '652.04', currency: 'USD', deleted_at: new Date('2026-11-07T21:40:00Z'),
+        id: D, name: 'Compras 2741', kind: 'credit_card', issuer: 'Bank of America', account_last4: '2741',
+        card_group: G, current_balance: '573.77', currency: 'USD', deleted_at: new Date('2026-11-07T21:40:00Z'),
       },
     ];
     expect(await listarPapelera(U)).toEqual([
       {
-        id: D, name: 'Compras 3650', kind: 'credit_card', issuer: 'Bank of America', accountLast4: '3650',
-        cardGroup: G, balance: 652.04, currency: 'USD', deletedAt: '2026-11-07T21:40:00.000Z',
+        id: D, name: 'Compras 2741', kind: 'credit_card', issuer: 'Bank of America', accountLast4: '2741',
+        cardGroup: G, balance: 573.77, currency: 'USD', deletedAt: '2026-11-07T21:40:00.000Z',
       },
     ]);
     expect(sentencias[0].q).toContain("status = 'archived'");

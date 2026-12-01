@@ -4,7 +4,7 @@
  * El cron de las 9:00 nació cuando todo era mensual: «si tiene pago automático
  * y hoy es su día, se registra como pagado; si vence pronto, se avisa». Cuando
  * llegaron los recibos cada 2, 3, 6 o 12 meses, el cron no se enteró: un
- * seguro semestral de $515 con pago automático se habría registrado como
+ * seguro semestral de $480 con pago automático se habría registrado como
  * pagado —y mandado a Computo como gasto— el día 14 de CADA mes, y su aviso
  * habría saltado todos los meses.
  *

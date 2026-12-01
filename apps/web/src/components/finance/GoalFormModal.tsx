@@ -32,7 +32,7 @@ interface Props {
  /**
   * Las deudas vivas, para poder enganchar la meta a una de ellas. `tarjeta`
   * es el nombre de la tarjeta cuando la deuda es un tramo de ella: así la
-  * lista enseña «Bank of America ···3650» y sus saldos debajo, como Deudas.
+  * lista enseña «Bank of America ···2741» y sus saldos debajo, como Deudas.
   */
  readonly debts: readonly {
   id: string;
@@ -241,7 +241,7 @@ export default function GoalFormModal({ goal, preset, monthlyAvailable, debts, o
 
             Con enganche, las dos cifras de abajo dejan de escribirse a mano:
             se leen de la tarjeta. Eran dos copias del mismo dinero y derivaban
-            solas — una meta llegó a decir «llevas $157» sobre una tarjeta que
+            solas — una meta llegó a decir «llevas $138» sobre una tarjeta que
             no había bajado un centavo. */}
         {kind === 'debt' && debts.length > 0 && (
           <div>

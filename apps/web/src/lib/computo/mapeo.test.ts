@@ -87,8 +87,8 @@ describe('gastoDePago', () => {
       gastoDePago({
         recordId: 'rec-1',
         paidAt: '2026-10-05T15:00:00.000Z',
-        monto: 93.39,
-        nombre: 'FPL',
+        monto: 81.27,
+        nombre: 'Luz',
         category: 'utilities',
         month: 10,
         year: 2026,
@@ -96,9 +96,9 @@ describe('gastoDePago', () => {
     ).toEqual({
       ref: 'payment:rec-1',
       fecha: '2026-10-05',
-      monto: 93.39,
+      monto: 81.27,
       categoria: 'Servicios Públicos',
-      descripcion: 'FPL',
+      descripcion: 'Luz',
       notas: 'Desde Foody · Pagos · octubre 2026',
       destino: 'personal',
     });
@@ -106,38 +106,39 @@ describe('gastoDePago', () => {
 });
 
 /**
- * Lo de negocio no entra en la empresa personal. Los tres pagos de Venecoro
- * (GMC, Cable insurance, Permiso Larry's) están al 100 % de negocio en Foody.
+ * Lo de negocio no entra en la empresa personal. Los tres pagos del negocio
+ * (la cuota del coche, el seguro comercial y el permiso del local) están al
+ * 100 % de negocio en Foody. Importes inventados: el repo es público.
  */
 describe('reparto entre lo personal y lo de negocio', () => {
-  const gmc = {
-    recordId: 'rec-gmc',
+  const coche = {
+    recordId: 'rec-coche',
     paidAt: '2026-10-14T13:00:00.000Z',
-    monto: 1097,
-    nombre: 'GMC',
+    monto: 845,
+    nombre: 'Vexa',
     category: 'other',
     month: 10,
     year: 2026,
   };
 
   it('sin parte de negocio es el mismo gasto, personal y con su ref de siempre', () => {
-    expect(gastosDePago(gmc)).toEqual([gastoDePago(gmc)]);
-    expect(gastosDePago({ ...gmc, businessShare: 0 })).toEqual([gastoDePago(gmc)]);
+    expect(gastosDePago(coche)).toEqual([gastoDePago(coche)]);
+    expect(gastosDePago({ ...coche, businessShare: 0 })).toEqual([gastoDePago(coche)]);
   });
 
   it('al 100 % va entero a negocio, con «:negocio» en la ref', () => {
-    expect(gastosDePago({ ...gmc, businessShare: 100 })).toEqual([
-      { ...gastoDePago(gmc), ref: 'payment:rec-gmc:negocio', destino: 'negocio' },
+    expect(gastosDePago({ ...coche, businessShare: 100 })).toEqual([
+      { ...gastoDePago(coche), ref: 'payment:rec-coche:negocio', destino: 'negocio' },
     ]);
   });
 
   it('un gasto mixto son dos que suman exactamente el original', () => {
-    const partes = gastosDePago({ ...gmc, nombre: 'Verizon', monto: 120.62, businessShare: 25 });
+    const partes = gastosDePago({ ...coche, nombre: 'Celular', monto: 134.38, businessShare: 25 });
     expect(partes.map((p) => [p.ref, p.monto, p.destino])).toEqual([
-      ['payment:rec-gmc', 90.46, 'personal'],
-      ['payment:rec-gmc:negocio', 30.16, 'negocio'],
+      ['payment:rec-coche', 100.78, 'personal'],
+      ['payment:rec-coche:negocio', 33.6, 'negocio'],
     ]);
-    expect(partes[0].monto + partes[1].monto).toBeCloseTo(120.62, 10);
+    expect(partes[0].monto + partes[1].monto).toBeCloseTo(134.38, 10);
     expect(partes[0].notas).toBe('Desde Foody · Pagos · octubre 2026 · parte personal (75 %)');
     expect(partes[1].notas).toBe('Desde Foody · Pagos · octubre 2026 · parte de negocio (25 %)');
   });
@@ -148,13 +149,13 @@ describe('reparto entre lo personal y lo de negocio', () => {
   });
 
   it('un porcentaje fuera de rango no inventa dinero', () => {
-    expect(repartirPorNegocio(gastoDePago(gmc), 140).map((g) => [g.monto, g.destino])).toEqual([[1097, 'negocio']]);
-    expect(repartirPorNegocio(gastoDePago(gmc), -5).map((g) => [g.monto, g.destino])).toEqual([[1097, 'personal']]);
-    expect(repartirPorNegocio(gastoDePago(gmc), Number.NaN).map((g) => g.destino)).toEqual(['personal']);
+    expect(repartirPorNegocio(gastoDePago(coche), 140).map((g) => [g.monto, g.destino])).toEqual([[845, 'negocio']]);
+    expect(repartirPorNegocio(gastoDePago(coche), -5).map((g) => [g.monto, g.destino])).toEqual([[845, 'personal']]);
+    expect(repartirPorNegocio(gastoDePago(coche), Number.NaN).map((g) => g.destino)).toEqual(['personal']);
   });
 
   it('el destino se lee de la ref', () => {
-    expect(destinoDeRef('payment:rec-gmc:negocio')).toBe('negocio');
+    expect(destinoDeRef('payment:rec-coche:negocio')).toBe('negocio');
     expect(destinoDeRef('trip:t1:grocery')).toBe('personal');
   });
 });

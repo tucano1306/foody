@@ -84,9 +84,9 @@ function tramo(
   };
 }
 
-const compras = tramo('compras', 'Compras 3650', 1164.26, 23.74);
-const promoOct = tramo('promo-oct', 'Adelanto oct 3650', 699, 0, { promoEndsOn: '2099-10-25', rateAfterPromo: 23.74 });
-const promoEne = tramo('promo-ene', 'Adelanto ene 3650', 11440, 0, { promoEndsOn: '2099-12-25', rateAfterPromo: 23.74 });
+const compras = tramo('compras', 'Compras 2741', 1063.18, 23.74);
+const promoOct = tramo('promo-oct', 'Adelanto oct 2741', 612, 0, { promoEndsOn: '2099-10-25', rateAfterPromo: 23.74 });
+const promoEne = tramo('promo-ene', 'Adelanto ene 2741', 9880, 0, { promoEndsOn: '2099-12-25', rateAfterPromo: 23.74 });
 const TARJETA = [promoEne, compras, promoOct];
 
 const BOFA: CondicionesDeCredito = {
@@ -138,17 +138,17 @@ describe('la tarjeta dice de qué banco son sus reglas', () => {
 });
 
 describe('las condiciones, con el saldo de cada uno', () => {
-  it('con Bank of America el mínimo sale de su fórmula: 1 % de $13,303.26 → $133', async () => {
+  it('con Bank of America el mínimo sale de su fórmula: 1 % de $11,555.18 → $115', async () => {
     await abrirCondiciones();
-    expect(screen.getByText('Con tu saldo de hoy saldría').nextElementSibling).toHaveTextContent('$133.00');
+    expect(screen.getByText('Con tu saldo de hoy saldría').nextElementSibling).toHaveTextContent('$115.00');
   });
 
   it('otro banco: «un % del saldo» rellena el 5 % y el mínimo cambia al momento', async () => {
     await abrirCondiciones();
     fireEvent.click(screen.getByRole('button', { name: /^Un % del saldo/ }));
     expect(screen.getByLabelText('Porcentaje del saldo')).toHaveValue('5');
-    // 5 % de 13,303.26 = 665.163, redondeado al alza.
-    expect(screen.getByText('Con tu saldo de hoy saldría').nextElementSibling).toHaveTextContent('$665.17');
+    // 5 % de 11,555.18 = 577.759, redondeado al alza.
+    expect(screen.getByText('Con tu saldo de hoy saldría').nextElementSibling).toHaveTextContent('$577.76');
   });
 
   it('tocar el % ya no es Bank of America: es «a tu medida»', async () => {
@@ -160,14 +160,14 @@ describe('las condiciones, con el saldo de cada uno', () => {
   it('el ejemplo del reparto sigue la regla elegida', async () => {
     await abrirCondiciones();
     const ejemplo = () => within(screen.getByRole('list', { name: 'Ejemplo de reparto' }));
-    // Ley de EE. UU.: el mínimo ($133) al 0 % que caduca antes, el resto a compras.
-    expect(ejemplo().getByText('$133.00')).toBeInTheDocument();
-    expect(ejemplo().getByText('$367.00')).toBeInTheDocument();
+    // Ley de EE. UU.: el mínimo ($115) al 0 % que caduca antes, el resto a compras.
+    expect(ejemplo().getByText('$115.00')).toBeInTheDocument();
+    expect(ejemplo().getByText('$385.00')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('radio', { name: /Al más caro/ }));
     expect(ejemplo().getAllByRole('listitem')).toHaveLength(1);
     expect(ejemplo().getByText('$500.00')).toBeInTheDocument();
-    expect(ejemplo().getByText(/Compras 3650/)).toBeInTheDocument();
+    expect(ejemplo().getByText(/Compras 2741/)).toBeInTheDocument();
   });
 
   it('un interés diferido dice lo que cobrarían de golpe', async () => {
@@ -233,12 +233,12 @@ describe('el abono usa la regla de SU banco', () => {
     render(<DebtsView initial={snapshot(TARJETA, { [GRUPO]: { ...BOFA, plantilla: 'propia', abono: 'cara_primero' } })} />);
     fireEvent.click(screen.getByRole('button', { name: /Abonar a la tarjeta/ }));
     await screen.findByRole('heading', { name: 'Abonar a la tarjeta' });
-    fireEvent.change(screen.getByLabelText('Pago mínimo del estado de cuenta'), { target: { value: '156' } });
-    fireEvent.change(screen.getByLabelText('Monto a abonar'), { target: { value: '156' } });
+    fireEvent.change(screen.getByLabelText('Pago mínimo del estado de cuenta'), { target: { value: '148' } });
+    fireEvent.change(screen.getByLabelText('Monto a abonar'), { target: { value: '148' } });
 
     const reparto = within(screen.getByRole('list', { name: 'Reparto del abono' }));
     expect(reparto.getAllByRole('listitem')).toHaveLength(1);
-    expect(reparto.getByText('Compras 3650')).toBeInTheDocument();
+    expect(reparto.getByText('Compras 2741')).toBeInTheDocument();
     expect(screen.queryByText(/no baja/)).toBeNull();
   });
 
@@ -247,13 +247,13 @@ describe('el abono usa la regla de SU banco', () => {
     render(<DebtsView initial={snapshot(TARJETA, { [GRUPO]: cincoPorCiento })} />);
     fireEvent.click(screen.getByRole('button', { name: /Abonar a la tarjeta/ }));
     await screen.findByRole('heading', { name: 'Abonar a la tarjeta' });
-    expect(screen.getByLabelText('Pago mínimo del estado de cuenta')).toHaveValue('665.17');
+    expect(screen.getByLabelText('Pago mínimo del estado de cuenta')).toHaveValue('577.76');
   });
 });
 
 describe('un préstamo', () => {
   it('solo tiene lo del atraso: su cuota la fija el contrato', () => {
-    const coche = tramo('coche', 'Auto GMC', 18000, 6.9, { kind: 'auto', cardGroup: null, issuer: 'GM Financial' });
+    const coche = tramo('coche', 'Auto Vexa', 18000, 6.9, { kind: 'auto', cardGroup: null, issuer: 'Vexa Financial' });
     render(<CreditTermsSheet tramos={[coche]} condiciones={BOFA} onClose={() => {}} onSaved={() => {}} />);
     expect(screen.queryByRole('heading', { name: 'Pago mínimo' })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'A dónde va tu abono' })).toBeNull();

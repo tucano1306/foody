@@ -720,8 +720,8 @@ export default function PaymentDetailSheet({
         {/* Amount */}
         <div className="bg-white/5 rounded-2xl p-4 mb-4">
           <p className="text-slate-400 text-xs font-medium mb-1 flex items-center gap-2">
-            {/* «Monto mensual» sobre un seguro de $515 cada seis meses hacía creer
-                que salen $515 cada mes. Se dice cada cuánto. */}
+            {/* «Monto mensual» sobre un seguro de $480 cada seis meses hacía creer
+                que salen $480 cada mes. Se dice cada cuánto. */}
             {currentPayment.isVariableAmount
               ? 'Monto estimado'
               : frecuencia === 'monthly' ? 'Monto mensual' : `Monto · ${FREQUENCY_LABEL[frecuencia].toLowerCase()}`}

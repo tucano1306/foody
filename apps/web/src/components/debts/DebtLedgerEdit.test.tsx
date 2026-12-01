@@ -18,7 +18,7 @@ const MOVIMIENTOS = [
   {
     id: 'm1', debtId: 'd1', kind: 'charge' as const, amount: 128,
     interestPart: 0, principalPart: 128, feesPart: 0,
-    balanceBefore: 2046.4, balanceAfter: 2174.4,
+    balanceBefore: 1746.6, balanceAfter: 1874.6,
     paymentMethod: null, periodKey: null, note: null,
     occurredAt: '2026-09-06T12:00:00.000Z',
   },
@@ -26,14 +26,14 @@ const MOVIMIENTOS = [
 
 function tarjeta(): DebtWithProjection {
   const base = {
-    id: 'd1', userId: 'u1', name: 'Cash Rewards 8523', kind: 'credit_card' as const,
-    issuer: 'Bank of America', accountLast4: '8523', currency: 'USD',
-    originalAmount: 2301.42, currentBalance: 2174.4, rate: 18.49,
+    id: 'd1', userId: 'u1', name: 'Cash Rewards 9172', kind: 'credit_card' as const,
+    issuer: 'Bank of America', accountLast4: '9172', currency: 'USD',
+    originalAmount: 1984.98, currentBalance: 1874.6, rate: 18.49,
     ratePeriod: 'annual_nominal' as const, strategy: 'interest_only' as const,
     termMonths: null, payoffDate: null, customPayment: null, minPercent: null,
-    minFloor: 53, minIncludesInterest: false, extraMonthly: 0, businessShare: 0, linkedPaymentId: null,
+    minFloor: 47, minIncludesInterest: false, extraMonthly: 0, businessShare: 0, linkedPaymentId: null,
     duplicateDismissed: false, promoEndsOn: null, rateAfterPromo: null, promoKind: 'cero' as const, deferredInterest: null, cardGroup: null,
-    cycleDays: 31, statementDay: 10, creditLimit: 2200, dueDay: 7,
+    cycleDays: 31, statementDay: 10, creditLimit: 1900, dueDay: 7,
     openedAt: '2026-08-06', lastAccrualAt: '2026-09-06', status: 'active' as const,
     note: null, createdAt: '2026-08-06T00:00:00.000Z', updatedAt: '2026-09-06T00:00:00.000Z',
   };
@@ -45,8 +45,8 @@ function tarjeta(): DebtWithProjection {
       dueDay: base.dueDay, now: HOY,
     }),
     breakdown: {
-      principalOwed: 2174.4, interestOwed: 0, feesOwed: 0, totalPaid: 60,
-      totalInterestPaid: 0, totalPrincipalPaid: 127.02, progress: 6,
+      principalOwed: 1874.6, interestOwed: 0, feesOwed: 0, totalPaid: 60,
+      totalInterestPaid: 0, totalPrincipalPaid: 110.38, progress: 6,
     },
     advice: [], daysUntilDue: 1, isOverdue: false, utilization: 99,
   };

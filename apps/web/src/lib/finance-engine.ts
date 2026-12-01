@@ -39,9 +39,9 @@ export type IncomeFrequency =
   /**
    * Lo que se lleva cobrado del año en curso, de enero a hoy.
    *
-   * No es lo mismo que `yearly` y por eso no comparte botón: $31.397,50 de
-   * sueldo anual son $2.616,46 al mes, pero $31.397,50 cobrados entre enero y
-   * el 30 de agosto son $3.924,69 al mes. Dividir un acumulado entre 12
+   * No es lo mismo que `yearly` y por eso no comparte botón: $27.540,00 de
+   * sueldo anual son $2.295,00 al mes, pero $27.540,00 cobrados entre enero y
+   * el 30 de agosto son $3.442,50 al mes. Dividir un acumulado entre 12
    * inventa cuatro meses que todavía no han pasado.
    */
   | 'ytd'
@@ -73,11 +73,11 @@ export interface IncomeSource {
    * Día en que se apuntó (o se actualizó) la cifra, YYYY-MM-DD. Solo lo usa
    * `ytd`.
    *
-   * Un acumulado del año es una FOTO: «llevo $31.397,50 cobrados» es verdad
+   * Un acumulado del año es una FOTO: «llevo $27.540,00 cobrados» es verdad
    * el 30 de agosto, cubre enero–agosto y no dice nada de octubre. Antes se
    * dividía entre los meses que iban HOY y se sumaba a cada mes como si
-   * siguiera entrando: en octubre el Plan contaba $3.140 de un trabajo que ya
-   * no pagaba, y decía «entran $4.526» con $1.386 cobrados de verdad. Ahora la
+   * siguiera entrando: en octubre el Plan contaba $2.754 de un trabajo que ya
+   * no pagaba, y decía «entran $3.969» con $1.215 cobrados de verdad. Ahora la
    * media sale de los meses que la foto cubre, y solo cuenta el mes en que se
    * hizo; actualizarla la vuelve a contar.
    */
@@ -105,7 +105,7 @@ export interface FinanceGoal {
    *
    * Con esto puesto, el objetivo y lo abonado NO se escriben a mano: se leen
    * de la deuda. Eran dos copias del mismo dinero y derivaban solas — una meta
-   * decía «llevas $157» sobre una tarjeta que no había bajado un centavo.
+   * decía «llevas $138» sobre una tarjeta que no había bajado un centavo.
    */
   debtId?: string | null;
   /**
@@ -143,9 +143,9 @@ export interface GoalDebtLink {
  *
  * El problema que resuelve: la meta y la deuda eran dos copias del mismo
  * dinero, cada una con su número escrito a mano, y derivaban solas. En datos
- * reales una meta decía «llevas $157 de $11,440» sobre una tarjeta que no
- * había bajado un centavo, y otra apuntaba a $1,014 cuando la deuda era de
- * $1,026.54. Ninguna de las dos cifras era falsa cuando se escribió: lo que
+ * reales una meta decía «llevas $138 de $9,880» sobre una tarjeta que no
+ * había bajado un centavo, y otra apuntaba a $935 cuando la deuda era de
+ * $948.27 (importes cambiados: el repo es público). Ninguna de las dos cifras era falsa cuando se escribió: lo que
  * faltaba era que una siguiera a la otra.
  *
  * Con el enganche puesto, abonar en Deudas mueve la meta sin tocar nada más,
@@ -220,8 +220,8 @@ export interface CreditInput {
    *
    * La cuota del coche vive legítimamente en los dos sitios: en Pagos por el
    * recordatorio y el día de cobro, en Deudas por el saldo y el interés. Pero
-   * el dinero sale UNA vez, y el plan restaba las dos —$1.097 de «GMC» en
-   * pagos fijos y otros $1.097 de «Auto» en cuotas— inflando el gasto del mes
+   * el dinero sale UNA vez, y el plan restaba las dos —$845 de «Vexa» en
+   * pagos fijos y otros $845 de «Auto» en cuotas— inflando el gasto del mes
    * sin que nada lo explicara.
    *
    * Con el enlace puesto manda el pago mensual (es el que tiene día de cobro y
@@ -428,8 +428,8 @@ export interface GoalProjection {
    *
    * Esa cuota ya sale de «Libre al mes» como compromiso de la tarjeta, así que
    * ES el aporte de la meta. Antes la meta pedía además su propio aporte del
-   * dinero libre: la tarjeta 3650 restaba $2,860 de cuota y su meta pedía
-   * otros $3,642, unos $6,500 al mes por una deuda de $11,440.
+   * dinero libre: la tarjeta 2741 restaba $2,470 de cuota y su meta pedía
+   * otros $3,144, unos $5,600 al mes por una deuda de $9,880.
    */
   cuotaTarjeta: number | null;
   /** requiredMonthly − allocatedMonthly (0 si alcanza). */
@@ -782,8 +782,8 @@ function projectGoal(goal: FinanceGoal, now: Date): GoalProjection {
     requiredMonthly = remaining / DEFAULT_HORIZON_MONTHS;
   } else if (monthsLeft < 1) {
     // Menos de un mes, o la fecha ya pasó: hace falta TODO, ya. Dividir entre
-    // una fracción de mes daba cifras sin sentido: $817 que faltaban para
-    // mañana salían como «$24,867.44 al mes» (817 ÷ 1/30.4).
+    // una fracción de mes daba cifras sin sentido: $753 que faltaban para
+    // mañana salían como «$22,919.44 al mes» (753 ÷ 1/30.4).
     requiredMonthly = remaining;
   } else {
     requiredMonthly = remaining / monthsLeft;
@@ -1020,7 +1020,7 @@ function buildScopeBreakdown(input: PlanInput, groceries: number, otherExpenses:
     if (share > 0) anyBusiness = true;
     // Igual que en el flujo: la cuota que ya cobra un pago mensual no se
     // reparte otra vez, o el negocio parecería gastar el doble. Era justo lo
-    // que pasaba: $2.314 de pagos fijos + $1.097 de la misma cuota = $3.411.
+    // que pasaba: $2.135 de pagos fijos + $845 de la misma cuota = $2.980.
     if (isCoveredByPayment(c, input.fixedPayments)) continue;
     const split = splitAmount(Math.max(0, c.installment), share);
     personal.creditPayments += split.personal;
@@ -1071,8 +1071,8 @@ export function personalOnlyInput(input: PlanInput): PlanInput {
     })),
     // Lo VENCIDO se reparte igual que la cuota.
     //
-    // Antes solo se repartía la cuota: el permiso de Larry's, 100 % del
-    // negocio, quedaba en $0 al mes, pero sus $600 sin pagar seguían en «Ir al
+    // Antes solo se repartía la cuota: el permiso del local, 100 % del
+    // negocio, quedaba en $0 al mes, pero sus $500 sin pagar seguían en «Ir al
     // día con lo vencido» y le quitaban 13 puntos a la salud personal con el
     // negocio apagado. Sin deuda personal tampoco hay meses personales sin
     // pagar.

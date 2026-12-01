@@ -12,7 +12,7 @@ interface Action {
   /** Marca la acción como el estado actual del objeto (se ve palomeada). */
   readonly current?: boolean;
   /**
-   * Una línea corta debajo: el dato que decide si tocar o no —«Mínimo $154 ·
+   * Una línea corta debajo: el dato que decide si tocar o no —«Mínimo $133 ·
    * cubierto», «Ya está en tus Metas»—. Es un dato, nunca una instrucción.
    */
   readonly hint?: string;

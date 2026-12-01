@@ -29,7 +29,7 @@ function Row({ emoji, label, value }: { emoji: string; label: string; value: str
  * Lo tuyo y lo del negocio, lado a lado.
  *
  * La tarjeta se llamaba «Tu negocio» y dentro enseñaba «Gasto personal
- * $4,444». Se contradecía sola: o es la sección del negocio, o es el reparto
+ * $3,180». Se contradecía sola: o es la sección del negocio, o es el reparto
  * entre los dos. Es lo segundo —la gracia está en comparar—, así que ahora el
  * título lo dice y el resultado del negocio va en su propio bloque, rotulado.
  *

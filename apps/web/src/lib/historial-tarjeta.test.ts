@@ -10,18 +10,18 @@ describe('historialDeLaTarjeta — los libros de cada tramo en una sola lista', 
     const lineas = historialDeLaTarjeta([
       {
         tramo: 'Compras',
-        movimientos: [mov('a', { kind: 'payment', amount: 100, occurredAt: '2026-11-05T15:00:00.120Z', note: 'Abono de $156.00 a la tarjeta: $100.00 del mínimo' })],
+        movimientos: [mov('a', { kind: 'payment', amount: 100, occurredAt: '2026-11-05T15:00:00.120Z', note: 'Abono de $148.00 a la tarjeta: $100.00 del mínimo' })],
       },
       {
         tramo: 'Adelanto',
-        movimientos: [mov('b', { kind: 'payment', amount: 56, occurredAt: '2026-11-05T15:00:00.480Z', note: 'Abono de $156.00 a la tarjeta: $56.00 del mínimo' })],
+        movimientos: [mov('b', { kind: 'payment', amount: 48, occurredAt: '2026-11-05T15:00:00.480Z', note: 'Abono de $148.00 a la tarjeta: $48.00 del mínimo' })],
       },
     ]);
     expect(lineas).toHaveLength(1);
-    expect(lineas[0]).toMatchObject({ kind: 'payment', amount: 156, aLaTarjeta: true, note: null });
+    expect(lineas[0]).toMatchObject({ kind: 'payment', amount: 148, aLaTarjeta: true, note: null });
     expect(lineas[0].partes).toEqual([
       { tramo: 'Compras', amount: 100 },
-      { tramo: 'Adelanto', amount: 56 },
+      { tramo: 'Adelanto', amount: 48 },
     ]);
   });
 

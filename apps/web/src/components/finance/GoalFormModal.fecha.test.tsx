@@ -12,11 +12,11 @@ import GoalFormModal, { type GoalPayload } from './GoalFormModal';
 
 const DEUDA = 'd0000000-0000-4000-8000-000000000001';
 
-const DEUDAS = [{ id: DEUDA, name: 'Compras 3650', balance: 152.04, fechaPropuesta: '2026-12-13' }];
+const DEUDAS = [{ id: DEUDA, name: 'Compras 2741', balance: 73.77, fechaPropuesta: '2026-12-13' }];
 
 function meta(over: Partial<FinanceGoal> = {}): FinanceGoal {
   return {
-    id: 'g1', name: 'Compras 3650', emoji: '💳', kind: 'debt', targetAmount: 1026.54, savedAmount: 874.5,
+    id: 'g1', name: 'Compras 2741', emoji: '💳', kind: 'debt', targetAmount: 948.27, savedAmount: 874.5,
     targetDate: '2026-12-13', priority: 1, monthlyOverride: null, status: 'active', note: null,
     createdAt: '2026-11-08T00:00:00.000Z', debtId: DEUDA, dateFollowsDebt: true, ...over,
   };
@@ -43,7 +43,7 @@ describe('la fecha de una meta enganchada', () => {
     expect(boton()).toHaveAttribute('aria-pressed', 'true');
     expect(fecha().value).toBe('2026-12-13');
 
-    fireEvent.change(screen.getByDisplayValue('Compras 3650'), { target: { value: 'Liquidar compras' } });
+    fireEvent.change(screen.getByDisplayValue('Compras 2741'), { target: { value: 'Liquidar compras' } });
     const p = await guardar(onSave);
 
     expect(p.name).toBe('Liquidar compras');
@@ -75,7 +75,7 @@ describe('la fecha de una meta enganchada', () => {
 
   it('desenganchar la tarjeta deja la fecha en manos del usuario', async () => {
     const onSave = abrir(meta());
-    fireEvent.click(screen.getByRole('button', { name: /Compras 3650/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Compras 2741/ }));
     expect(screen.queryByRole('button', { name: /La fecha de la tarjeta/ })).toBeNull();
 
     const p = await guardar(onSave);

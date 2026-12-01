@@ -54,7 +54,7 @@ const pct = (mensual: number) => `${(mensual * 1200).toFixed(2).replace(/\.?0+$/
 /**
  * Abonar a una tarjeta con tramos.
  *
- * La pregunta que no tenía respuesta: «pagué $156, ¿a cuál de los saldos le
+ * La pregunta que no tenía respuesta: «pagué $148, ¿a cuál de los saldos le
  * cayó?». Aquí se ve antes de confirmar, tramo por tramo, con la misma regla
  * que aplica el banco —la de sus condiciones; en EE. UU., el mínimo a la tasa
  * más baja y lo que pasa del mínimo a la más alta—. El servidor lo vuelve a

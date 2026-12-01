@@ -14,22 +14,22 @@ const DIA_30 = new Date(2026, 8, 30); // 30 de septiembre
 
 describe('isDebtOverdue', () => {
   it('el dia paso y no hay abono: atrasada', () => {
-    expect(isDebtOverdue(deuda(973.48, 24), 0, DIA_30)).toBe(true);
+    expect(isDebtOverdue(deuda(899.37, 24), 0, DIA_30)).toBe(true);
   });
 
   it('el dia paso pero ya se abono: al dia', () => {
     // Sin esta condicion, las cinco tarjetas con saldo parpadearian el mes
     // entero, y un aviso siempre encendido no avisa de nada.
-    expect(isDebtOverdue(deuda(973.48, 24), 158, DIA_30)).toBe(false);
+    expect(isDebtOverdue(deuda(899.37, 24), 145, DIA_30)).toBe(false);
   });
 
   it('el dia todavia no llega: no es atraso, es futuro', () => {
-    expect(isDebtOverdue(deuda(973.48, 24), 0, new Date(2026, 8, 10))).toBe(false);
+    expect(isDebtOverdue(deuda(899.37, 24), 0, new Date(2026, 8, 10))).toBe(false);
   });
 
   it('justo EL dia de vencimiento no cuenta como atraso', () => {
-    expect(isDebtOverdue(deuda(973.48, 24), 0, new Date(2026, 8, 24))).toBe(false);
-    expect(isDebtOverdue(deuda(973.48, 24), 0, new Date(2026, 8, 25))).toBe(true);
+    expect(isDebtOverdue(deuda(899.37, 24), 0, new Date(2026, 8, 24))).toBe(false);
+    expect(isDebtOverdue(deuda(899.37, 24), 0, new Date(2026, 8, 25))).toBe(true);
   });
 
   it('una deuda liquidada nunca esta atrasada', () => {

@@ -24,7 +24,7 @@ vi.mock('@/lib/sound', () => ({ playSound: vi.fn() }));
 vi.mock('@/lib/fx', () => ({ confettiRain: vi.fn(), burstAt: vi.fn() }));
 
 const DEUDA = 'd0000000-0000-4000-8000-000000000001';
-const META = 'Liquidar la 8523';
+const META = 'Liquidar la 9172';
 
 /** El plan con la tarjeta debiendo `saldo`, calculado hace `haceMs`. */
 function plan(saldo: number, haceMs = 0): FinancePlanPayload {

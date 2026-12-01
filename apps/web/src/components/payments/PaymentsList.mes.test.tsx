@@ -28,8 +28,8 @@ function payment(over: Partial<MonthlyPayment>): MonthlyPayment {
 
 const PAGOS = [
   payment({ id: 'renta', name: 'Renta', amount: 2000, isPaidThisMonth: true, daysUntilDue: 30 }),
-  payment({ id: 'gmc', name: 'GMC', amount: 1097, daysUntilDue: 1 }),
-  payment({ id: 'permiso', name: 'Permiso', amount: 600, daysUntilDue: -12 }),
+  payment({ id: 'coche', name: 'Coche', amount: 845, daysUntilDue: 1 }),
+  payment({ id: 'permiso', name: 'Permiso', amount: 500, daysUntilDue: -12 }),
   payment({ id: 'luz', name: 'Luz', amount: 80, daysUntilDue: 20 }),
 ];
 
@@ -43,9 +43,9 @@ describe('PaymentsList — el mes de pagos', () => {
   it('lo pagado contra el total del mes', () => {
     render(<PaymentsList initialPayments={PAGOS} />);
     expect(tablero()).toHaveTextContent('$2,000.00');
-    expect(tablero()).toHaveTextContent('de $3,777.00');
+    expect(tablero()).toHaveTextContent('de $3,425.00');
     const porPagar = within(tablero()).getByRole('button', { name: /Por pagar/ });
-    expect(porPagar).toHaveTextContent('$1,777.00');
+    expect(porPagar).toHaveTextContent('$1,425.00');
     expect(porPagar).toHaveTextContent('3 pagos');
   });
 
@@ -62,8 +62,8 @@ describe('PaymentsList — el mes de pagos', () => {
 
   it('tocar un pago de la agenda lo abre', () => {
     render(<PaymentsList initialPayments={PAGOS} />);
-    fireEvent.click(within(tablero()).getByRole('button', { name: /GMC/ }));
-    expect(push).toHaveBeenCalledWith('/payments?payment=gmc', { scroll: false });
+    fireEvent.click(within(tablero()).getByRole('button', { name: /Coche/ }));
+    expect(push).toHaveBeenCalledWith('/payments?payment=coche', { scroll: false });
   });
 
   it('los chips filtran la lista, y tocar otra vez lo quita', () => {
@@ -81,15 +81,15 @@ describe('PaymentsList — el mes de pagos', () => {
 });
 
 /**
- * Un seguro de $515 cada seis meses (octubre y abril). No es un pago mensual:
+ * Un seguro de $480 cada seis meses (octubre y abril). No es un pago mensual:
  * primero se sumaba a los pagos de CADA mes, y contarlo en su mes tampoco era
- * lo pedido —ese mes saltaba $515—. Va aparte, en «Cada varios meses», y entra
+ * lo pedido —ese mes saltaba $480—. Va aparte, en «Cada varios meses», y entra
  * en la agenda un mes antes de vencer.
  */
 describe('PaymentsList — recibos que no son mensuales', () => {
   const seguro = (over: Partial<MonthlyPayment> = {}) =>
     payment({
-      id: 'geico', name: 'Geico', amount: 515, frequency: 'semiannual', anchorMonth: 10,
+      id: 'seguro', name: 'Seguro del carro', amount: 480, frequency: 'semiannual', anchorMonth: 10,
       isPaidThisMonth: true, daysUntilDue: 145, ...over,
     } as Partial<MonthlyPayment>);
   const renta = payment({ id: 'renta', name: 'Renta', amount: 1000, daysUntilDue: 10 });
@@ -105,7 +105,7 @@ describe('PaymentsList — recibos que no son mensuales', () => {
     expect(tablero()).toHaveTextContent('de $1,000.00');
     expect(within(tablero()).getByRole('button', { name: /Pagados/ })).toHaveTextContent('0 pagos');
     const aparte = screen.getByRole('heading', { name: 'Cada varios meses' }).closest('section')!;
-    expect(within(aparte).getAllByText('Geico').length).toBeGreaterThan(0);
+    expect(within(aparte).getAllByText('Seguro del carro').length).toBeGreaterThan(0);
     expect(screen.queryByRole('heading', { name: 'Pagados este mes' })).toBeNull();
   });
 
@@ -114,7 +114,7 @@ describe('PaymentsList — recibos que no son mensuales', () => {
     vi.setSystemTime(new Date(2026, 9, 20, 12)); // 20 de octubre
 
     const conRegistro = seguro({
-      currentRecord: { status: 'paid', amount: 515, actualAmount: null } as MonthlyPayment['currentRecord'],
+      currentRecord: { status: 'paid', amount: 480, actualAmount: null } as MonthlyPayment['currentRecord'],
     });
     render(<PaymentsList initialPayments={[conRegistro, renta]} />);
 
@@ -130,7 +130,7 @@ describe('PaymentsList — recibos que no son mensuales', () => {
 
     const t = within(tablero());
     expect(t.getByText('Se acercan · cada varios meses')).toBeInTheDocument();
-    expect(t.getByRole('button', { name: /Geico/ })).toHaveTextContent('$515.00');
+    expect(t.getByRole('button', { name: /Seguro del carro/ })).toHaveTextContent('$480.00');
     // Y el total del mes sigue sin él.
     expect(tablero()).toHaveTextContent('de $1,000.00');
   });
@@ -142,7 +142,7 @@ describe('PaymentsList — recibos que no son mensuales', () => {
     const local = payment({ id: 'local', name: 'Local', amount: 1500, businessShare: 100, daysUntilDue: 5 });
     render(<PaymentsList initialPayments={[seguro(), renta, local]} />);
 
-    // Personal: solo la renta. Antes sumaba también los 515 del seguro.
+    // Personal: solo la renta. Antes sumaba también los 480 del seguro.
     expect(screen.getByRole('button', { name: /Personal/ })).toHaveTextContent('$1,000.00');
     expect(screen.getByRole('button', { name: /Todo/ })).toHaveTextContent('$2,500.00');
   });

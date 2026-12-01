@@ -5,7 +5,7 @@ import { projectDebt } from '@/lib/debt-engine';
 import DebtDetailSheet from './DebtDetailSheet';
 
 /**
- * La Cash Rewards 8523 del 20 de septiembre: el caso que abrió esto.
+ * La Cash Rewards 9172 del 20 de septiembre: el caso que abrió esto.
  *
  * La pestaña «Historial» era una lista corrida de movimientos sin decir de
  * qué periodo hablaba. En una tarjeta eso no sirve: lo que se pregunta es
@@ -20,7 +20,7 @@ function iso(y: number, m: number, d: number): string {
 
 function mov(over: Partial<DebtMovement> & { id: string; occurredAt: string }): DebtMovement {
   return {
-    debtId: 'debt-8523',
+    debtId: 'debt-9172',
     kind: 'charge',
     amount: 0,
     interestPart: 0,
@@ -53,12 +53,12 @@ const MOVIMIENTOS: DebtMovement[] = [
 
 function tarjeta(statementDay: number | null): DebtWithProjection {
   const base = {
-    id: 'debt-8523',
+    id: 'debt-9172',
     userId: 'user-1',
-    name: 'Cash Rewards 8523',
+    name: 'Cash Rewards 9172',
     kind: 'credit_card' as const,
     issuer: 'Bank of America',
-    accountLast4: '8523',
+    accountLast4: '9172',
     currency: 'USD',
     originalAmount: 2500,
     currentBalance: 2009.38,

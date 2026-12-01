@@ -3,11 +3,12 @@ import { cycleInterestOf, projectDebt } from './debt-engine';
  import { promoMonthsLeft, promoRisk } from './debt-promo';
 
 /**
- * El caso real, sacado de un estado de Bank of America:
+ * El caso, sacado de un estado de Bank of America (importes cambiados: el
+ * repo es público):
  *
- *   Saldo promocional  $11,440.00 al 0 % hasta el 25/01/2027
+ *   Saldo promocional   $9,880.00 al 0 % hasta el 25/01/2027
  *   Tasa normal        23,74 % anual
- *   Cuota actual       $2,288.00
+ *   Cuota actual       $1,976.00
  *
  * La app decía «Libre en 5 meses, pagarás $0.00 de intereses» y no mencionaba
  * la fecha. Es cierto solo si se llega a cero antes del 25/01/2027.
@@ -38,7 +39,7 @@ describe('promoMonthsLeft', () => {
 
   /**
    * Con el dia de vencimiento se cuentan los PAGOS que caben, no los meses que
-   * caben. La diferencia no es teorica: la 6791 vence el 24 y su promo muere el
+   * caben. La diferencia no es teorica: la 5386 vence el 24 y su promo muere el
    * 27/09/2027, asi que caben trece cuotas —la ultima, tres dias antes—, pero
    * contando meses completos desde un 30 de agosto salian doce y la hoja
    * avisaba de un descubierto de $480 que no existe.
@@ -81,37 +82,37 @@ describe('promoMonthsLeft', () => {
   });
 });
 
-describe('promoRisk — el saldo de $11,440 al 0 %', () => {
+describe('promoRisk — el saldo de $9,880 al 0 %', () => {
   const base = {
-    balance: 11_440,
+    balance: 9_880,
     promoEndsOn: '2027-01-25',
     rateAfterPromo: 23.74,
     now: HOY,
   };
 
-  it('con la cuota actual NO llega: quedan $2,288 cuando caduca', () => {
-    // 4 ciclos × $2,288 = $9,152. Faltan $2,288.
-    const r = promoRisk({ ...base, installment: 2288 });
+  it('con la cuota actual NO llega: quedan $1,976 cuando caduca', () => {
+    // 4 ciclos × $1,976 = $7,904. Faltan $1,976.
+    const r = promoRisk({ ...base, installment: 1976 });
     expect(r.monthsLeft).toBe(4);
-    expect(r.balanceAtEnd).toBe(2288);
+    expect(r.balanceAtEnd).toBe(1976);
     expect(r.willMissDeadline).toBe(true);
   });
 
   it('dice lo que ese resto empezará a costar cada mes', () => {
-    const r = promoRisk({ ...base, installment: 2288 });
-    // $2,288 × 23,74 % / 12 = $45.26
-    expect(r.monthlyCostAfter).toBeCloseTo(45.26, 2);
+    const r = promoRisk({ ...base, installment: 1976 });
+    // $1,976 × 23,74 % / 12 = $39.09
+    expect(r.monthlyCostAfter).toBeCloseTo(39.09, 2);
   });
 
   it('dice la cuota con la que SÍ se llega', () => {
-    // El número accionable: $11,440 / 4 = $2,860 al mes.
-    const r = promoRisk({ ...base, installment: 2288 });
-    expect(r.installmentToClear).toBe(2860);
-    expect(r.extraNeeded).toBe(572);
+    // El número accionable: $9,880 / 4 = $2,470 al mes.
+    const r = promoRisk({ ...base, installment: 1976 });
+    expect(r.installmentToClear).toBe(2470);
+    expect(r.extraNeeded).toBe(494);
   });
 
   it('con la cuota suficiente no hay riesgo que avisar', () => {
-    const r = promoRisk({ ...base, installment: 2860 });
+    const r = promoRisk({ ...base, installment: 2470 });
     expect(r.balanceAtEnd).toBe(0);
     expect(r.monthlyCostAfter).toBe(0);
     expect(r.extraNeeded).toBe(0);
@@ -124,19 +125,19 @@ describe('promoRisk — el saldo de $11,440 al 0 %', () => {
   });
 });
 
-describe('promoRisk — el saldo de $973.48 que vence antes', () => {
+describe('promoRisk — el saldo de $899.37 que vence antes', () => {
   it('con un solo ciclo por delante, la cuota es el saldo entero', () => {
     const r = promoRisk({
-      balance: 973.48,
-      installment: 973,
+      balance: 899.37,
+      installment: 899,
       promoEndsOn: '2026-10-25',
       rateAfterPromo: 23.74,
       now: HOY,
     });
     expect(r.monthsLeft).toBe(1);
-    expect(r.installmentToClear).toBe(973.48);
-    // Se queda a 48 centavos: la app tiene que decirlo, no redondearlo a «vas bien».
-    expect(r.balanceAtEnd).toBe(0.48);
+    expect(r.installmentToClear).toBe(899.37);
+    // Se queda a 37 centavos: la app tiene que decirlo, no redondearlo a «vas bien».
+    expect(r.balanceAtEnd).toBe(0.37);
     expect(r.willMissDeadline).toBe(true);
   });
 });
@@ -190,16 +191,16 @@ describe('cycleInterestOf — la fórmula del banco', () => {
  * La proyección entera con la promoción dentro.
  *
  * Es lo que se veía mal en pantalla: «Libre en 5 meses, pagarás $0.00 de
- * intereses» para un saldo que, a esa cuota, llega al 25/01/2027 con $2,288
+ * intereses» para un saldo que, a esa cuota, llega al 25/01/2027 con $1,976
  * encima y empieza a costar 23,74 %.
  */
 describe('projectDebt — el saldo promocional de Bank of America', () => {
   const base = {
-    balance: 11_440,
+    balance: 9_880,
     rate: 0,
     ratePeriod: 'annual_nominal' as const,
     strategy: 'custom' as const,
-    customPayment: 2288,
+    customPayment: 1976,
     promoEndsOn: '2027-01-25',
     rateAfterPromo: 23.74,
     now: new Date(2026, 7, 26),
@@ -219,7 +220,7 @@ describe('projectDebt — el saldo promocional de Bank of America', () => {
   });
 
   it('subir la cuota a lo que hace falta lo devuelve a cero intereses', () => {
-    const p = projectDebt({ ...base, customPayment: 2860 });
+    const p = projectDebt({ ...base, customPayment: 2470 });
     expect(p.totalInterest).toBe(0);
     expect(p.monthsToPayoff).toBe(4);
   });

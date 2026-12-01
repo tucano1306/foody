@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { CondicionesDeCredito } from './condiciones-credito';
 import { agruparPorTarjeta, minimosDelBanco, sugerirDeudaParaMeta, type CreditoParaMinimo } from './plan-tarjetas';
 
-const G = 'grupo-3650';
+const G = 'grupo-2741';
 
 describe('agruparPorTarjeta', () => {
   const creditos = [
@@ -31,28 +31,29 @@ describe('agruparPorTarjeta', () => {
 });
 
 describe('sugerirDeudaParaMeta', () => {
-  // Las deudas y las dos metas del dueño el 31 oct 2026.
-  const unlimited = { id: 'unlimited', name: 'Unlimited  Cash 3650', balance: 11286, accountLast4: '3650', promoEndsOn: '2027-01-25' };
-  const compras = { id: 'compras', name: 'Compras 3650', balance: 1177.04, accountLast4: '3650', promoEndsOn: null };
-  const saldoNuevo = { id: 'saldo-nuevo', name: 'Saldo nuevo 3650', balance: 553.4, accountLast4: '3650', promoEndsOn: null };
-  const cashRewards = { id: '8523', name: 'Cash Rewards  8523', balance: 2153.22, accountLast4: '8523', promoEndsOn: null };
+  // Las deudas y las dos metas del dueño el 31 oct 2026, con importes
+  // cambiados (el repo es público).
+  const unlimited = { id: 'unlimited', name: 'Unlimited  Cash 2741', balance: 9747, accountLast4: '2741', promoEndsOn: '2027-01-25' };
+  const compras = { id: 'compras', name: 'Compras 2741', balance: 1083.52, accountLast4: '2741', promoEndsOn: null };
+  const saldoNuevo = { id: 'saldo-nuevo', name: 'Saldo nuevo 2741', balance: 486.2, accountLast4: '2741', promoEndsOn: null };
+  const cashRewards = { id: '9172', name: 'Cash Rewards  9172', balance: 1874.6, accountLast4: '9172', promoEndsOn: null };
   const deudas = [unlimited, compras, saldoNuevo, cashRewards];
 
   const meta = (over: Partial<Parameters<typeof sugerirDeudaParaMeta>[0]>) => ({
-    name: 'tarjeta 3650 cash rewards',
+    name: 'tarjeta 2741 cash rewards',
     kind: 'debt',
-    targetAmount: 11440,
+    targetAmount: 9880,
     targetDate: '2027-01-25',
     debtId: null,
     ...over,
   });
 
-  it('la meta de $11,440 al 25 ene es el 0 % que acaba ese día', () => {
+  it('la meta de $9,880 al 25 ene es el 0 % que acaba ese día', () => {
     expect(sugerirDeudaParaMeta(meta({}), deudas)).toBe(unlimited);
   });
 
-  it('la de $1,014 al 25 oct podría ser cualquiera de los tres tramos: no se adivina', () => {
-    expect(sugerirDeudaParaMeta(meta({ targetAmount: 1014, targetDate: '2026-10-25' }), deudas)).toBeNull();
+  it('la de $935 al 25 oct podría ser cualquiera de los tres tramos: no se adivina', () => {
+    expect(sugerirDeudaParaMeta(meta({ targetAmount: 935, targetDate: '2026-10-25' }), deudas)).toBeNull();
   });
 
   it('«cash rewards» en el nombre no basta: manda el número de la tarjeta', () => {
@@ -60,7 +61,7 @@ describe('sugerirDeudaParaMeta', () => {
   });
 
   it('número y saldo casi igual bastan', () => {
-    expect(sugerirDeudaParaMeta(meta({ name: 'Pagar la 8523', targetAmount: 2200, targetDate: null }), deudas)).toBe(cashRewards);
+    expect(sugerirDeudaParaMeta(meta({ name: 'Pagar la 9172', targetAmount: 1920, targetDate: null }), deudas)).toBe(cashRewards);
   });
 
   it('una meta que no es de deuda, o ya enlazada, no se toca', () => {

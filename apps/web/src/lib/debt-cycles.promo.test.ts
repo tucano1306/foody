@@ -19,8 +19,9 @@ import { promoRisk } from './debt-promo';
  * al caducar la promoción la app no cobraba NUNCA el saldo que quedaba, y el
  * banco sí: la tasa de después, desde el día siguiente al fin.
  *
- * Caso real, la Unlimited Cash 3650: un adelanto al 0 % hasta el 25 oct 2026
- * con ~$543 y otro hasta el 25 ene 2027 con $11,440. Pasadas esas fechas la
+ * El caso de la Unlimited Cash 2741 (importes cambiados: el repo es público):
+ * un adelanto al 0 % hasta el 25 oct 2026 con ~$480 y otro hasta el 25 ene
+ * 2027 con $9,880. Pasadas esas fechas la
  * app decía «$0 de interés» mientras el banco cobra el 23.74 %.
  */
 
@@ -62,7 +63,7 @@ function capitalizado(saldo: number, dias: number, dpr = DPR): number {
 /** Último devengo en el corte de `y-m-25`, a medianoche menos un milisegundo. */
 const corteDe = (y: number, m: number) => new Date(y, m - 1, CORTE, 23, 59, 59, 999);
 
-const ADELANTO = libro([[2026, 9, 1, 543]]);
+const ADELANTO = libro([[2026, 9, 1, 480]]);
 
 function devengar(movs: DebtMovement[], promoFin: string, desde: Date, hasta: Date, tasaPromo = 0) {
   return statementAccruals(movs, {
@@ -93,14 +94,14 @@ describe('promoVigente / tasaMensualDelDia — el último día aún es promoció
 /**
  * La tasa de después es un APR, diga lo que diga `rate_period`.
  *
- * El formulario la pide como «Después, tasa anual». La Unlimited Cash 3650 está
+ * El formulario la pide como «Después, tasa anual». La Unlimited Cash 2741 está
  * guardada con `rate = 0` y `rate_period = 'monthly'` —en una deuda al 0 % el
  * período no se usa para nada—, y leer el 23.74 % en ese período lo convertía
  * en un 23.74 % MENSUAL. Con este mismo arreglo del devengo, eso habría sido
- * $2,715 de interés asentado cada mes desde el 26 ene 2027.
+ * $2,345 de interés asentado cada mes desde el 26 ene 2027.
  */
 describe('la tasa de después siempre es anual', () => {
-  const TRES_SEIS_CINCO_CERO = {
+  const DOS_SIETE_CUATRO_UNO = {
     promoEndsOn: '2027-01-25',
     rateAfterPromo: APR,
   };
@@ -110,33 +111,33 @@ describe('la tasa de después siempre es anual', () => {
   });
 
   it('el devengo la toma anual aunque la deuda esté en «mensual»', () => {
-    expect(promoTerms(TRES_SEIS_CINCO_CERO)).toEqual({ endsOn: '2027-01-25', monthlyRateAfter: monthlyRateAfterPromo(APR) });
+    expect(promoTerms(DOS_SIETE_CUATRO_UNO)).toEqual({ endsOn: '2027-01-25', monthlyRateAfter: monthlyRateAfterPromo(APR) });
     expect(promoTerms({ promoEndsOn: null, rateAfterPromo: APR })).toBeNull();
   });
 
   it('la tasa del día tras el fin no depende del período de la deuda', () => {
-    const mensual = { rate: 0, ratePeriod: 'monthly' as const, ...TRES_SEIS_CINCO_CERO };
+    const mensual = { rate: 0, ratePeriod: 'monthly' as const, ...DOS_SIETE_CUATRO_UNO };
     expect(tasaMensualDelDia(mensual, '2027-01-26')).toBeCloseTo(0.2374 / 12, 12);
   });
 
-  it('la proyección de la 3650 tras el fin: ~$231 de interés al mes, no $2,715', () => {
+  it('la proyección de la 2741 tras el fin: ~$199 de interés al mes, no $2,345', () => {
     const p = projectDebt({
-      balance: 11440,
+      balance: 9880,
       rate: 0,
       ratePeriod: 'monthly',
       strategy: 'by_date',
       customPayment: 110,
       cycleDays: 31,
-      ...TRES_SEIS_CINCO_CERO,
+      ...DOS_SIETE_CUATRO_UNO,
       now: new Date(2027, 0, 26, 12),
     });
-    expect(p.monthlyInterest).toBe(Math.round(11440 * DPR * 31 * 100) / 100);
+    expect(p.monthlyInterest).toBe(Math.round(9880 * DPR * 31 * 100) / 100);
     expect(p.monthlyInterest).toBeLessThan(300);
   });
 
-  it('el aviso de la promoción: lo que costará al mes es ~$226, no $2,715', () => {
-    const r = promoRisk({ balance: 11440, installment: 0, now: new Date(2026, 8, 28), ...TRES_SEIS_CINCO_CERO });
-    expect(r.monthlyCostAfter).toBeCloseTo(11440 * 0.2374 / 12, 0);
+  it('el aviso de la promoción: lo que costará al mes es ~$195, no $2,345', () => {
+    const r = promoRisk({ balance: 9880, installment: 0, now: new Date(2026, 8, 28), ...DOS_SIETE_CUATRO_UNO });
+    expect(r.monthlyCostAfter).toBeCloseTo(9880 * 0.2374 / 12, 0);
   });
 });
 
@@ -151,37 +152,37 @@ describe('statementAccruals — un ciclo con promoción', () => {
     const [ciclo] = devengar(ADELANTO, '2026-10-10', corteDe(2026, 9), new Date(2026, 9, 26, 12));
     expect(ciclo.periodKey).toBe('2026-10');
     expect(ciclo.days).toBe(30);
-    expect(ciclo.interest).toBe(capitalizado(543, 15));
+    expect(ciclo.interest).toBe(capitalizado(480, 15));
     // Y no el ciclo entero: eso serían 30 días.
-    expect(ciclo.interest).toBeLessThan(capitalizado(543, 30));
+    expect(ciclo.interest).toBeLessThan(capitalizado(480, 30));
     expect(ciclo.interest).toBeGreaterThan(0);
   });
 
   it('un ciclo entero después del fin cobra como cualquier otro', () => {
     const [ciclo] = devengar(ADELANTO, '2026-09-01', corteDe(2026, 9), new Date(2026, 9, 26, 12));
-    expect(ciclo.interest).toBe(capitalizado(543, 30));
+    expect(ciclo.interest).toBe(capitalizado(480, 30));
   });
 
   it('si el fin cae en el día de corte, ese ciclo es gratis y el siguiente cobra entero', () => {
     const ciclos = devengar(ADELANTO, '2026-10-25', corteDe(2026, 9), new Date(2026, 10, 26, 12));
     expect(ciclos.map((c) => c.periodKey)).toEqual(['2026-11']);
     expect(ciclos[0].days).toBe(31);
-    expect(ciclos[0].interest).toBe(capitalizado(543, 31));
+    expect(ciclos[0].interest).toBe(capitalizado(480, 31));
   });
 
-  it('los $11,440 al 0 % hasta el 25 ene 2027: el 26 feb el banco ya ha cobrado un ciclo entero', () => {
-    const grande = libro([[2026, 8, 6, 11440]]);
+  it('los $9,880 al 0 % hasta el 25 ene 2027: el 26 feb el banco ya ha cobrado un ciclo entero', () => {
+    const grande = libro([[2026, 8, 6, 9880]]);
     const ciclos = devengar(grande, '2027-01-25', corteDe(2026, 8), new Date(2027, 1, 26, 12));
     // Hasta el corte del 25 ene, nada; el del 25 feb, 31 días al 23.74 %.
     expect(ciclos.map((c) => c.periodKey)).toEqual(['2027-02']);
-    expect(ciclos[0].interest).toBe(capitalizado(11440, 31));
-    expect(ciclos[0].interest).toBeGreaterThan(230);
+    expect(ciclos[0].interest).toBe(capitalizado(9880, 31));
+    expect(ciclos[0].interest).toBeGreaterThan(200);
   });
 
   it('una promoción con tasa propia cobra la suya hasta el fin y la de después desde el siguiente', () => {
     const [ciclo] = devengar(ADELANTO, '2026-10-10', corteDe(2026, 9), new Date(2026, 9, 26, 12), 6);
     let interes = 0;
-    for (let d = 0; d < 30; d++) interes += (543 + interes) * ((d < 15 ? 6 : APR) / 100 / 365);
+    for (let d = 0; d < 30; d++) interes += (480 + interes) * ((d < 15 ? 6 : APR) / 100 / 365);
     expect(ciclo.interest).toBe(Math.round(interes * 100) / 100);
   });
 
@@ -191,7 +192,7 @@ describe('statementAccruals — un ciclo con promoción', () => {
       annualRate: 0,
       from: corteDe(2026, 9),
       to: new Date(2026, 11, 26),
-      currentBalance: 543,
+      currentBalance: 480,
     });
     expect(ciclos).toEqual([]);
   });
@@ -200,7 +201,7 @@ describe('statementAccruals — un ciclo con promoción', () => {
 /**
  * Capitalizar a diario, comprobado contra el papel.
  *
- * El tramo de compras de la 3650: el estado de agosto cobró $23.93 sobre un
+ * El tramo de compras de la 2741: el estado de agosto cobró $23.93 sobre un
  * saldo promedio de $1,186.97, y el de septiembre $23.24 sobre $1,152.48. El
  * libro de abajo es ese tramo reconstruido de los dos estados. Con el interés
  * de cada día sumado al saldo del siguiente sale lo mismo que el papel; con la
@@ -243,7 +244,7 @@ describe('accrualCycles — el camino sin día de corte también respeta el fin'
 
   it('los ciclos dentro de la promoción no cobran, y los de después sí', () => {
     const ciclos = accrualCycles({
-      balance: 543,
+      balance: 480,
       monthlyRate: 0,
       from: new Date(2026, 8, 1),
       to: new Date(2026, 11, 2),
@@ -251,7 +252,7 @@ describe('accrualCycles — el camino sin día de corte también respeta el fin'
     });
     // 1 sep–1 oct y 1 oct–1 nov: dentro. 1 nov–1 dic: fuera entero.
     expect(ciclos.map((c) => c.periodKey)).toEqual(['2026-12']);
-    expect(ciclos[0].interest).toBe(Math.round(543 * mensual * 100) / 100);
+    expect(ciclos[0].interest).toBe(Math.round(480 * mensual * 100) / 100);
   });
 
   it('un ciclo partido cobra la parte proporcional de los días de después', () => {
@@ -269,7 +270,7 @@ describe('accrualCycles — el camino sin día de corte también respeta el fin'
 
 describe('projectDebt — una promoción caducada ya no es «$0 al mes»', () => {
   const base = {
-    balance: 543,
+    balance: 480,
     rate: 0,
     ratePeriod: 'annual_nominal' as const,
     strategy: 'minimum' as const,
@@ -286,7 +287,7 @@ describe('projectDebt — una promoción caducada ya no es «$0 al mes»', () =>
 
   it('desde el día siguiente al fin, cobra la tasa de después', () => {
     const p = projectDebt({ ...base, now: new Date(2026, 9, 26, 12) });
-    expect(p.monthlyInterest).toBe(Math.round(543 * DPR * 31 * 100) / 100);
+    expect(p.monthlyInterest).toBe(Math.round(480 * DPR * 31 * 100) / 100);
     expect(p.monthlyRate).toBeCloseTo(APR / 100 / 12, 10);
   });
 });

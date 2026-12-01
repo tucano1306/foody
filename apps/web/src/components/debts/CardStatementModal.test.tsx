@@ -82,8 +82,8 @@ function tramo(
 
 // Como la tarjeta real: el de compras vence los 22 y el de la promoción tiene
 // apuntado el 25, que no es el del estado.
-const compras = tramo('compras', 'Compras 3650', 1177.04, 23.99);
-const promo = tramo('promo', 'Unlimited Cash 3650', 11440, 0, {
+const compras = tramo('compras', 'Compras 2741', 1083.52, 23.99);
+const promo = tramo('promo', 'Unlimited Cash 2741', 9880, 0, {
   promoEndsOn: '2027-01-25',
   rateAfterPromo: 23.99,
   dueDay: 25,
@@ -138,11 +138,11 @@ describe('cuadrar la tarjeta', () => {
     vi.stubGlobal('fetch', fetchMock);
     render(<CardStatementModal tramos={[promo, compras]} estado={null} onClose={onClose} onSaved={onSaved} />);
 
-    fireEvent.change(screen.getByLabelText('Pago mínimo del estado de cuenta'), { target: { value: '154' } });
+    fireEvent.change(screen.getByLabelText('Pago mínimo del estado de cuenta'), { target: { value: '133' } });
     fireEvent.click(screen.getByRole('button', { name: /Un saldo del estado que no está aquí/ }));
     // El hueco del nombre enseña el que tendrá.
-    expect(screen.getByLabelText('Nombre del saldo nuevo')).toHaveAttribute('placeholder', 'Saldo nuevo 3650');
-    fireEvent.change(screen.getByLabelText('Saldo del saldo nuevo'), { target: { value: '553.40' } });
+    expect(screen.getByLabelText('Nombre del saldo nuevo')).toHaveAttribute('placeholder', 'Saldo nuevo 2741');
+    fireEvent.change(screen.getByLabelText('Saldo del saldo nuevo'), { target: { value: '486.20' } });
     fireEvent.change(screen.getByLabelText('Tasa anual del saldo nuevo'), { target: { value: '23.99' } });
     fireEvent.click(screen.getByRole('button', { name: 'Cuadrar la tarjeta' }));
 
@@ -151,9 +151,9 @@ describe('cuadrar la tarjeta', () => {
     expect(post[0]).toBe(`/api/debts/cards/${GRUPO}/statement`);
     expect(JSON.parse(String(post[1].body))).toMatchObject({
       closingDate: '2026-10-25',
-      minimumDue: 154,
+      minimumDue: 133,
       dueDate: '2026-11-22',
-      nuevos: [{ name: '', balance: 553.4, apr: 23.99, promoEndsOn: null }],
+      nuevos: [{ name: '', balance: 486.2, apr: 23.99, promoEndsOn: null }],
     });
     expect(onClose).toHaveBeenCalled();
   });
@@ -165,7 +165,7 @@ describe('cuadrar la tarjeta', () => {
     );
     render(<CardStatementModal tramos={[promo, compras]} estado={null} onClose={() => {}} onSaved={() => {}} />);
 
-    fireEvent.change(screen.getByLabelText('Pago mínimo del estado de cuenta'), { target: { value: '154' } });
+    fireEvent.change(screen.getByLabelText('Pago mínimo del estado de cuenta'), { target: { value: '133' } });
     fireEvent.click(screen.getByRole('button', { name: 'Cuadrar la tarjeta' }));
 
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('El saldo nuevo tiene que ser mayor que 0'));
