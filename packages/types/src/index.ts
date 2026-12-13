@@ -331,6 +331,13 @@ export interface MonthlyPayment {
   nextDueDate?: string;
   currentRecord?: PaymentRecord;
   snoozedUntil: string | null;
+  /**
+   * En pausa desde (ISO); `null` o ausente: el recibo cuenta. En pausa sigue
+   * en Pagos, pero sale de todas las cuentas del mes (ver lib/pausa-pagos.ts).
+   */
+  pausedAt?: string | null;
+  /** Pausas ya terminadas: sus cobros no cuentan como atrasos. */
+  pausas?: Array<{ desde: string; hasta: string }>;
   /** How many past months the due date passed without a paid record */
   missedMonths: number;
   /** missedMonths × amount (estimated accumulated debt) */

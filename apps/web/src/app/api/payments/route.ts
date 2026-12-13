@@ -8,6 +8,7 @@ import { daysUntilNextDue, nextDueDate } from '@/lib/payment-cycle';
 import { buildPaymentAggregates, EMPTY_AGGREGATES, type PaidRecordInput, type PaymentAggregates } from '@/lib/payment-aggregates';
 import { randomUUID } from 'node:crypto';
 import { normalizeAnchorMonth, normalizeFrequency } from '@/lib/payment-frequency';
+import { pausadoDesde, pausasDeFila, pausasGuardadas } from '@/lib/pausa-pagos';
 
 function asNumber(value: unknown, fallback = 0): number {
   if (typeof value === 'number') return value;
@@ -74,6 +75,8 @@ function mapPayment(
     daysUntilDue: daysUntilNextDue(dueDay, isPaidThisMonth, new Date(), frequency, anchorMonth, aggregates.cicloPagado),
     nextDueDate: nextDueDate(dueDay, isPaidThisMonth, new Date(), frequency, anchorMonth, aggregates.cicloPagado).toISOString(),
     snoozedUntil: row.snoozed_until == null ? null : new Date(row.snoozed_until as string).toISOString(),
+    pausedAt: pausadoDesde(row.paused_at),
+    pausas: pausasGuardadas(row.pausas),
     missedMonths: aggregates.missedMonths,
     accumulatedDebt: aggregates.accumulatedDebt,
     unpaidMonths: aggregates.unpaidMonths,
@@ -121,6 +124,7 @@ export async function GET(request: NextRequest) {
         paidRecords: paidByPayment.get(pid) ?? [],
         frequency: frecuencia,
         anchorMonth: normalizeAnchorMonth(row.anchor_month, frecuencia),
+        pausas: pausasDeFila(row),
       });
       return mapPayment(row as Record<string, unknown>, aggregates);
     }),

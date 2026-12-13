@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { sql } from '@/lib/db';
+import { ensureExpenseScopeSchema } from '@/lib/ensure-schema';
 import { getSession } from '@/lib/session';
 import { listDebts } from '@/lib/debt-data';
 import type { ObligationPayment } from '@/lib/duplicate-obligations';
@@ -16,9 +17,12 @@ export const metadata: Metadata = { title: 'Deudas y Créditos — Foody' };
  * el servidor ya está hablando con la base.
  */
 async function listPaymentsForDuplicateCheck(userId: string): Promise<ObligationPayment[]> {
+  // Un recibo en pausa no sale de la cuenta, así que no puede contar dos veces
+  // con una deuda (lib/pausa-pagos.ts).
+  await ensureExpenseScopeSchema();
   const rows = await sql`
     SELECT id, name, amount FROM monthly_payments
-    WHERE user_id = ${userId} AND is_active = true
+    WHERE user_id = ${userId} AND is_active = true AND paused_at IS NULL
   `;
   return (rows as Record<string, unknown>[]).map((r) => ({
     id: String(r.id),

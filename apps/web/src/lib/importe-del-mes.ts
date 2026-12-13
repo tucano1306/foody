@@ -18,11 +18,17 @@
  */
 
 import { isDueInMonth, normalizeFrequency } from './payment-frequency';
+import { finDelCobro } from './payment-aggregates';
+import { cobroEnPausa, pausasDe, type PausaGuardada } from './pausa-pagos';
 
 export interface ReciboDelMes {
   readonly amount: number;
   readonly frequency?: unknown;
   readonly anchorMonth?: number | null;
+  /** Con el día de cobro y las pausas se sabe si el cobro de este mes cayó en una. */
+  readonly dueDay?: number;
+  readonly pausedAt?: string | null;
+  readonly pausas?: readonly PausaGuardada[] | null;
   readonly currentRecord?: {
     readonly status: string;
     readonly amount: number;
@@ -47,10 +53,17 @@ function pagadoEsteMes(r: ReciboDelMes): boolean {
 /**
  * ¿Le toca a este recibo este mes? Sí si vence este mes, y también si se
  * registró un pago este mes aunque no tocara: ese dinero salió de verdad.
+ *
+ * No le toca si su cobro de este mes cayó en una pausa. Pasa al reanudar
+ * después del día de cobro: ese mes no se cobró, y la tarjeta lo daba por
+ * «Pagado este mes» con su importe sumado a lo pagado.
  */
 export function tocaEsteMes(r: ReciboDelMes, ahora: Date): boolean {
   if (pagadoEsteMes(r)) return true;
-  return isDueInMonth(normalizeFrequency(r.frequency), r.anchorMonth ?? null, ahora.getMonth() + 1);
+  const mes = ahora.getMonth() + 1;
+  if (!isDueInMonth(normalizeFrequency(r.frequency), r.anchorMonth ?? null, mes)) return false;
+  if (r.dueDay === undefined) return true;
+  return !cobroEnPausa(finDelCobro(ahora.getFullYear(), mes, r.dueDay), pausasDe(r));
 }
 
 export function importeDelMes(r: ReciboDelMes, ahora: Date): number {

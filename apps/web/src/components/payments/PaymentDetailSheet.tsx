@@ -2,11 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import type { MonthlyPayment, CreatePaymentDto, PaymentMethod, PaymentRecord } from '@foody/types';
-import { XMarkIcon, PencilSquareIcon, TrashIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
+import { XMarkIcon, PencilSquareIcon, TrashIcon, ArrowLeftIcon, PauseIcon, PlayIcon } from '@heroicons/react/24/outline';
 import { CheckCircleIcon } from '@heroicons/react/24/solid';
 import PaymentMethodPicker from '@/components/payments/PaymentMethodPicker';
 import { PAYMENT_METHOD_LABELS, maskLast4, methodNeedsBank } from '@/lib/payment-methods';
-import { formatMonthLong, formatMonthShort, mesDelCiclo } from '@/lib/payment-aggregates';
+import { finDelCobro, formatMonthLong, formatMonthShort, mesDelCiclo } from '@/lib/payment-aggregates';
+import { cobroEnPausa, estaPausado, pausasDe } from '@/lib/pausa-pagos';
+import { useToast } from '@/components/ui/Toast';
 import { tocaEsteMes } from '@/lib/importe-del-mes';
 import { daysUntilNextDue, nextDueDate } from '@/lib/payment-cycle';
 import { FREQUENCY_LABEL, isDueInMonth, normalizeFrequency } from '@/lib/payment-frequency';
@@ -187,6 +189,10 @@ export default function PaymentDetailSheet({
 
   // Auto/manual mode toggle (view mode)
   const [modeSaving, setModeSaving] = useState(false);
+
+  // Pausa (lib/pausa-pagos.ts)
+  const [pausaSaving, setPausaSaving] = useState(false);
+  const toast = useToast();
 
   // History
   const [history, setHistory] = useState<HistoryRecord[] | null>(null);
@@ -381,6 +387,50 @@ export default function PaymentDetailSheet({
   );
 
   /**
+   * Pausar o reanudar. Cierra la hoja al terminar: la tarjeta se muda de
+   * sección (a «En pausa» o de vuelta a las del mes), y el aviso dice qué
+   * pasó. Pausar trae «Deshacer», porque está al lado de «Eliminar» y un
+   * toque en falso sacaba el recibo de las cuentas sin que se notara.
+   */
+  const cambiarPausa = useCallback(
+    async (pausar: boolean) => {
+      if (pausaSaving) return;
+      setPausaSaving(true);
+      const nombre = currentPayment.name;
+      try {
+        const res = await fetch(`/api/payments/${currentPayment.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ paused: pausar }),
+        });
+        if (!res.ok) {
+          const data = (await res.json().catch(() => ({}))) as { message?: string };
+          throw new Error(data.message ?? (pausar ? 'No se pudo pausar' : 'No se pudo reanudar'));
+        }
+        const updated = (await res.json()) as MonthlyPayment;
+        setCurrentPayment(updated);
+        onUpdated(updated);
+        onClose();
+        if (pausar) {
+          toast.show(`${nombre} en pausa: ya no cuenta en los gastos del mes`, 'success', {
+            etiqueta: 'Deshacer',
+            alTocar: () => void cambiarPausa(false),
+          });
+        } else {
+          toast.show(`${nombre} vuelve a contar en los gastos del mes`, 'success');
+        }
+      } catch (err) {
+        const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+        toast.show(offline ? 'Sin conexión: no se cambió nada' : (err as Error).message, 'error');
+      } finally {
+        setPausaSaving(false);
+      }
+    },
+    [pausaSaving, currentPayment.id, currentPayment.name, onUpdated, onClose, toast],
+  );
+
+  /**
    * Apply a record mutation locally (no re-fetch: an immediate read-after-write
    * can return stale data on the serverless driver). Deltas are exact, so the
    * UI matches what the server will return on the next full load.
@@ -413,6 +463,8 @@ export default function PaymentDetailSheet({
   const adelantado = fueraDeSuMes && Boolean(currentPayment.cicloPagado);
   const cicloEnCurso = mesDelCiclo(new Date(), frecuencia, ancla);
   const atrasos = currentPayment.unpaidMonths ?? [];
+  const pausado = estaPausado(currentPayment);
+  const pausas = pausasDe(currentPayment);
   // Con atrasos, el botón siempre paga, aunque este mes ya esté pagado: lo que
   // se debe va primero, y es lo que salda el servidor (mesQueSalda).
   const tocaPagar = atrasos.length > 0 || (fueraDeSuMes ? !adelantado : !isPaid);
@@ -432,6 +484,8 @@ export default function PaymentDetailSheet({
     const recordKey = year * 12 + month;
     if (recordKey < createdKey) return false;
     if (!tocaEn(month)) return false;
+    // Un cobro que cayó en una pausa no se debe (lib/pausa-pagos.ts).
+    if (cobroEnPausa(finDelCobro(year, month, currentPayment.dueDay), pausas)) return false;
     if (isCurrentMonth(month, year)) return diasAlVencimiento(false) < 0;
     const now = new Date();
     return recordKey < now.getFullYear() * 12 + now.getMonth() + 1;
@@ -655,8 +709,19 @@ export default function PaymentDetailSheet({
     }
   }, [methodDraft, bankDraft, last4Draft, currentPayment.id, onUpdated]);
 
-  /** La etiqueta de estado: adelantado, al día (o sin cobro este mes), o pendiente. */
+  /** La etiqueta de estado: en pausa, adelantado, al día (o sin cobro este mes), o pendiente. */
   function renderEstado() {
+    if (pausado) {
+      return (
+        <>
+          <span className="inline-flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-full bg-white/10 text-slate-200">
+            <PauseIcon className="w-4 h-4" />
+            En pausa{formatShortDate(currentPayment.pausedAt ?? undefined) && ` desde ${formatShortDate(currentPayment.pausedAt ?? undefined)}`}
+          </span>
+          <span className="text-xs text-slate-400 px-1">No cuenta en los gastos del mes</span>
+        </>
+      );
+    }
     if (adelantado) {
       return (
         <span className="inline-flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-full bg-sky-500/20 text-sky-300">
@@ -939,18 +1004,33 @@ export default function PaymentDetailSheet({
 
         {/* Actions */}
         <div className="flex flex-col gap-2">
-          <button
-            type="button"
-            onClick={onPaidToggle}
-            className={`w-full py-3 rounded-2xl font-bold text-sm transition ${
-              tocaPagar
-                ? 'bg-sky-500 text-white hover:bg-sky-600'
-                : 'bg-white/10 text-slate-300 hover:bg-white/20'
-            }`}
-          >
-            {etiquetaDelBoton}
-          </button>
-          <div className="grid grid-cols-2 gap-2">
+          {/* En pausa lo primero es reanudar. Pagar solo queda si hay atrasos
+              de antes de pausar: esos se siguen debiendo. */}
+          {pausado && (
+            <button
+              type="button"
+              disabled={pausaSaving}
+              onClick={() => void cambiarPausa(false)}
+              className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl font-bold text-sm transition bg-sky-500 text-white hover:bg-sky-600 active:scale-[0.98] disabled:opacity-60"
+            >
+              <PlayIcon className="w-4 h-4" />
+              {pausaSaving ? 'Reanudando…' : 'Reanudar'}
+            </button>
+          )}
+          {(!pausado || atrasos.length > 0) && (
+            <button
+              type="button"
+              onClick={onPaidToggle}
+              className={`w-full py-3 rounded-2xl font-bold text-sm transition ${
+                tocaPagar && !pausado
+                  ? 'bg-sky-500 text-white hover:bg-sky-600'
+                  : 'bg-white/10 text-slate-300 hover:bg-white/20'
+              }`}
+            >
+              {etiquetaDelBoton}
+            </button>
+          )}
+          <div className={`grid gap-2 ${pausado ? 'grid-cols-2' : 'grid-cols-3'}`}>
             <button
               type="button"
               onClick={() => { setError(null); setMode('edit'); }}
@@ -959,6 +1039,17 @@ export default function PaymentDetailSheet({
               <PencilSquareIcon className="w-4 h-4" />
               Editar
             </button>
+            {!pausado && (
+              <button
+                type="button"
+                disabled={pausaSaving}
+                onClick={() => void cambiarPausa(true)}
+                className="flex items-center justify-center gap-2 py-3 rounded-2xl bg-white/10 text-slate-200 hover:bg-white/20 font-semibold text-sm transition disabled:opacity-60"
+              >
+                <PauseIcon className="w-4 h-4" />
+                {pausaSaving ? 'Pausando…' : 'Pausar'}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setMode('confirm-delete')}

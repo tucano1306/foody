@@ -35,6 +35,32 @@ const datos = vi.hoisted(() => ({
       created_at: '2026-01-05T00:00:00.000Z',
       business_share: '0',
     },
+    // En pausa desde marzo: no entra en el plan.
+    {
+      id: 'p-gimnasio',
+      name: 'Gimnasio',
+      amount: '45.00',
+      due_day: 10,
+      frequency: 'monthly',
+      anchor_month: null,
+      created_at: '2026-01-05T00:00:00.000Z',
+      business_share: '0',
+      paused_at: '2026-03-01T12:00:00.000Z',
+      pausas: [],
+    },
+    // Parado de febrero a abril y ya reanudado: solo enero estaba pagado.
+    {
+      id: 'p-agua',
+      name: 'Agua',
+      amount: '30.00',
+      due_day: 10,
+      frequency: 'monthly',
+      anchor_month: null,
+      created_at: '2026-01-05T00:00:00.000Z',
+      business_share: '0',
+      paused_at: null,
+      pausas: [{ desde: '2026-02-01T12:00:00.000Z', hasta: '2026-04-01T12:00:00.000Z' }],
+    },
   ] as Record<string, unknown>[],
   registros: [
     // El seguro, en su mes: marzo.
@@ -43,6 +69,7 @@ const datos = vi.hoisted(() => ({
     { payment_id: 'p-luz', month: 1, year: 2026, amount: '60.00', actual_amount: null, paid_at: '2026-01-09T00:00:00.000Z' },
     { payment_id: 'p-luz', month: 2, year: 2026, amount: '60.00', actual_amount: null, paid_at: '2026-02-09T00:00:00.000Z' },
     { payment_id: 'p-luz', month: 3, year: 2026, amount: '60.00', actual_amount: null, paid_at: '2026-03-09T00:00:00.000Z' },
+    { payment_id: 'p-agua', month: 1, year: 2026, amount: '30.00', actual_amount: null, paid_at: '2026-01-09T00:00:00.000Z' },
   ] as Record<string, unknown>[],
 }));
 
@@ -52,9 +79,11 @@ vi.mock('@/lib/db', () => {
     const select = texto.match(/SELECT\s+([\s\S]+?)\s+FROM\s+monthly_payments/i);
     if (select) {
       const columnas = select[1].split(',').map((c) => c.trim());
-      if (columnas.includes('*')) return Promise.resolve(datos.pagos);
+      // Y el WHERE de la pausa, también como Postgres.
+      const filas = /paused_at IS NULL/i.test(texto) ? datos.pagos.filter((f) => f.paused_at == null) : datos.pagos;
+      if (columnas.includes('*')) return Promise.resolve(filas);
       return Promise.resolve(
-        datos.pagos.map((fila) => Object.fromEntries(columnas.map((c) => [c, fila[c]]))),
+        filas.map((fila) => Object.fromEntries(columnas.map((c) => [c, fila[c]]))),
       );
     }
     if (/FROM\s+payment_records/i.test(texto)) return Promise.resolve(datos.registros);
@@ -98,5 +127,28 @@ describe('loadFixedPayments — los recibos cada varios meses', () => {
     expect(luz?.amount).toBe(60);
     expect(luz?.missedMonths).toBe(1);
     expect(luz?.accumulatedDebt).toBe(60);
+  });
+});
+
+describe('loadFixedPayments — recibos en pausa', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-04-15T12:00:00'));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('un recibo en pausa no entra en el plan', async () => {
+    const pagos = await loadFixedPayments('u1');
+    expect(pagos.find((p) => p.id === 'p-gimnasio')).toBeUndefined();
+  });
+
+  it('reanudado, los meses que estuvo parado no son atrasos; el de después, sí', async () => {
+    const pagos = await loadFixedPayments('u1');
+    const agua = pagos.find((p) => p.id === 'p-agua');
+    // Febrero y marzo, parados; abril, vencido el 10 y sin pagar.
+    expect(agua?.missedMonths).toBe(1);
+    expect(agua?.accumulatedDebt).toBe(30);
   });
 });

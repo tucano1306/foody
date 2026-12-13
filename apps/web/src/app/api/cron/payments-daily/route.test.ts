@@ -181,3 +181,11 @@ describe('GET /api/cron/payments-daily — no recuerda lo ya pagado', () => {
     expect(lecturas[0].v).toEqual([['p1', 'p2'], 2026, 12, 2027, 1]);
   });
 });
+
+describe('GET /api/cron/payments-daily — recibos en pausa', () => {
+  it('ni avisa ni registra el pago automático de un recibo en pausa: no los lee', async () => {
+    await correrEl(2026, 11, 30);
+    const consulta = llamadas.find((l) => l.q.startsWith('SELECT mp.id'))?.q ?? '';
+    expect(consulta).toContain('mp.paused_at IS NULL');
+  });
+});

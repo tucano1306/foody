@@ -262,3 +262,16 @@ describe('quedaPorPagar', () => {
     expect(quedaPorPagar(conDate, [...AGO_OCT, { month: 11, year: 2026 }], el(2026, 11, 20))).toBe(false);
   });
 });
+
+describe('quedaPorPagar — recibos que estuvieron en pausa', () => {
+  const ALQUILER = { due_day: 15, frequency: 'monthly', anchor_month: null, created_at: '2026-08-20T12:00:00.000Z' };
+  const PARADO_SEP_OCT = [{ desde: '2026-09-01T12:00:00.000Z', hasta: '2026-11-01T12:00:00.000Z' }];
+
+  it('los meses parados no quedan por pagar', () => {
+    expect(quedaPorPagar({ ...ALQUILER, pausas: PARADO_SEP_OCT }, [{ month: 8, year: 2026 }, { month: 11, year: 2026 }], el(2026, 11, 20))).toBe(false);
+  });
+
+  it('sin sus pausas, esos dos meses se daban por atrasados', () => {
+    expect(quedaPorPagar(ALQUILER, [{ month: 8, year: 2026 }, { month: 11, year: 2026 }], el(2026, 11, 20))).toBe(true);
+  });
+});

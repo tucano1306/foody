@@ -7,6 +7,7 @@ import ComputoChip from '@/components/computo/ComputoChip';
 import { computoDisponiblePara } from '@/lib/computo/config';
 import { getSession } from '@/lib/session';
 import { esMensual } from '@/lib/importe-del-mes';
+import { estaPausado } from '@/lib/pausa-pagos';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Pagos Mensuales' };
@@ -23,8 +24,9 @@ export const metadata: Metadata = { title: 'Pagos Mensuales' };
 export default async function PaymentsPage() {
   const payments = await api.payments.list().catch(() => []);
   // Solo los pagos mensuales: un seguro semestral no es un pago del mes (se
-  // ve aparte, en «Cada varios meses»), y contaba como «pagado este mes».
-  const delMes = payments.filter(esMensual);
+  // ve aparte, en «Cada varios meses»), y contaba como «pagado este mes». Y
+  // sin los que están en pausa, que no cuentan en el mes (lib/pausa-pagos.ts).
+  const delMes = payments.filter((p) => esMensual(p) && !estaPausado(p));
   const paid = delMes.filter((p) => p.isPaidThisMonth);
   // Solo el dueño ve el enlace con Computo (lib/computo/config.ts).
   const conComputo = computoDisponiblePara((await getSession()).userId);
