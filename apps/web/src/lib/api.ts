@@ -6,6 +6,7 @@ import { buildPaymentAggregates, EMPTY_AGGREGATES, type PaidRecordInput, type Pa
 import { ensureTripSplitsSchema, ensureExpenseKindSchema, ensureExpenseScopeSchema, ensureProductSharingSchema, ensureProductAliasSchema, ensureListSkipSchema } from './ensure-schema';
 import { normalizeShare } from './expense-scope';
 import { normalizeAnchorMonth, normalizeFrequency } from './payment-frequency';
+import { pausadoDesde, pausasDeFila, pausasGuardadas } from './pausa-pagos';
 import { normalizeExpenseKind } from './expense-kind';
 import { randomUUID } from 'node:crypto';
 import { ensureLastPurchaseFresh, refreshLastPurchase } from './last-purchase';
@@ -196,6 +197,8 @@ function mapMonthlyPayment(
     nextDueDate: nextDueDate(dueDay, isPaidThisMonth, new Date(), frequency, anchorMonth, aggr.cicloPagado).toISOString(),
     currentRecord,
     snoozedUntil: row.snoozed_until === null || row.snoozed_until === undefined ? null : new Date(row.snoozed_until as string | number | Date).toISOString(),
+    pausedAt: pausadoDesde(row.paused_at),
+    pausas: pausasGuardadas(row.pausas),
     missedMonths: aggr.missedMonths,
     accumulatedDebt: aggr.accumulatedDebt,
     unpaidMonths: aggr.unpaidMonths,
@@ -680,16 +683,19 @@ export const api = {
           paidRecords: paidByPayment.get(paymentId) ?? [],
           frequency: frecuencia,
           anchorMonth: normalizeAnchorMonth(paymentRow.anchor_month, frecuencia),
+          pausas: pausasDeFila(paymentRow),
         });
         return mapMonthlyPayment(paymentRow, recordMap.get(paymentId), aggregates);
       });
     },
     byCategory: async () => {
       const { userId } = await getAuthContext();
+      // Un recibo en pausa no es un gasto del mes (lib/pausa-pagos.ts).
+      await ensureExpenseScopeSchema();
       const rows = await sql`
         SELECT COALESCE(category, 'other') as category, SUM(amount) as total, COUNT(id) as count
         FROM monthly_payments
-        WHERE user_id = ${userId} AND is_active = true
+        WHERE user_id = ${userId} AND is_active = true AND paused_at IS NULL
         GROUP BY category
         ORDER BY total DESC
       `;

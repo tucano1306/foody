@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
 import { getRouteUser, notFound, unauthorized } from '@/lib/route-helpers';
-import { mesDelCiclo, mesQueSalda, monthKey } from '@/lib/payment-aggregates';
+import { listUnpaidMonths, mesDelCiclo, mesQueSalda, monthKey } from '@/lib/payment-aggregates';
+import { estaPausado, pausadoDesde, pausasDeFila } from '@/lib/pausa-pagos';
 import { normalizeAnchorMonth, normalizeFrequency } from '@/lib/payment-frequency';
 import { sendWebPush } from '@/lib/web-push';
 import type { PushSubscription } from 'web-push';
@@ -57,13 +58,29 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   // recibo como en la pantalla; sin atrasos, el mes del ciclo en curso.
   const paidKeys = new Set(allRecords.map((r) => monthKey(Number(r.year), Number(r.month))));
   const frecuencia = normalizeFrequency(payment.frequency);
+  const ancla = normalizeAnchorMonth(payment.anchor_month, frecuencia);
+  const pausas = pausasDeFila(payment);
+  const createdAt = new Date(payment.created_at as string);
+  const dueDay = Number(payment.due_day);
+
+  // En pausa no hay cobro que pagar: el mes del ciclo cae en la pausa, y su
+  // registro sería un pago de algo que no se cobra. Lo atrasado de antes de
+  // pausar sí se puede pagar: es dinero que se debe (lib/pausa-pagos.ts).
+  if (
+    estaPausado({ pausedAt: pausadoDesde(payment.paused_at) }) &&
+    listUnpaidMonths(createdAt, dueDay, paidKeys, now, frecuencia, ancla, pausas).length === 0
+  ) {
+    return NextResponse.json({ message: 'Este pago está en pausa. Reanúdalo para pagarlo.' }, { status: 409 });
+  }
+
   const { month, year } = mesQueSalda({
-    createdAt: new Date(payment.created_at as string),
-    dueDay: Number(payment.due_day),
+    createdAt,
+    dueDay,
     paidKeys,
     now,
     frequency: frecuencia,
-    anchorMonth: normalizeAnchorMonth(payment.anchor_month, frecuencia),
+    anchorMonth: ancla,
+    pausas,
   });
 
   const rows = await sql`

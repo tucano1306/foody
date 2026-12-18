@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { rechazoCron } from '@/lib/cron-auth';
 import { sql } from '@/lib/db';
+import { ensureExpenseScopeSchema } from '@/lib/ensure-schema';
 import { recibosPendientes } from '@/lib/cron-pagos-data';
 import { sendWebPush } from '@/lib/web-push';
 import type { PushSubscription } from 'web-push';
@@ -16,6 +17,7 @@ type PaymentRow = {
   due_day: number;
   frequency: string | null;
   anchor_month: number | null;
+  pausas: unknown;
   push_subscription: PushSubscription | null;
 };
 
@@ -24,14 +26,19 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const rechazo = rechazoCron(request);
   if (rechazo) return rechazo;
 
+  // Pausar borra el «posponer», pero un recibo en pausa tampoco se recuerda
+  // aunque le quede uno: está parado (lib/pausa-pagos.ts). `pausas` son las ya
+  // terminadas, para no contar sus meses como pendientes.
+  await ensureExpenseScopeSchema();
   const expired = await sql`
     SELECT mp.id, mp.name, mp.user_id, mp.created_at, mp.due_day,
-           mp.frequency, mp.anchor_month, u.push_subscription
+           mp.frequency, mp.anchor_month, mp.pausas, u.push_subscription
     FROM monthly_payments mp
     JOIN users u ON u.id = mp.user_id
     WHERE mp.snoozed_until IS NOT NULL
       AND mp.snoozed_until <= NOW()
       AND mp.is_active = true
+      AND mp.paused_at IS NULL
   ` as PaymentRow[];
 
   if (!expired.length) {

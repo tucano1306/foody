@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { rechazoCron } from '@/lib/cron-auth';
 import { sql } from '@/lib/db';
+import { ensureExpenseScopeSchema } from '@/lib/ensure-schema';
 import { sendWebPush } from '@/lib/web-push';
 import { claveDelCobro, decisionCron } from '@/lib/cron-pagos';
 import { cobrosYaPagados } from '@/lib/cron-pagos-data';
@@ -90,6 +91,10 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
   const now = new Date();
 
+  // Un recibo en pausa ni avisa ni se registra solo como pagado: no se cobra
+  // mientras esté parado (lib/pausa-pagos.ts). La columna puede no existir
+  // todavía si el cron es lo primero que corre tras desplegar.
+  await ensureExpenseScopeSchema();
   const rows = await sql`
     SELECT mp.id, mp.name, mp.amount, mp.currency, mp.due_day,
            mp.frequency, mp.anchor_month,
@@ -97,7 +102,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
            mp.is_auto_pay, mp.user_id, u.push_subscription
     FROM monthly_payments mp
     JOIN users u ON u.id = mp.user_id
-    WHERE mp.is_active = true
+    WHERE mp.is_active = true AND mp.paused_at IS NULL
   ` as PaymentRow[];
   const pagados = await cobrosYaPagados(rows.map((r) => r.id), now);
 

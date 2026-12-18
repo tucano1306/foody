@@ -7,6 +7,7 @@ import { buildPaymentAggregates, EMPTY_AGGREGATES, type PaymentAggregates } from
 import { normalizeShare } from '@/lib/expense-scope';
 import { ensureExpenseScopeSchema } from '@/lib/ensure-schema';
 import { normalizeAnchorMonth, normalizeFrequency } from '@/lib/payment-frequency';
+import { pausadoDesde, pausasDeFila, pausasGuardadas } from '@/lib/pausa-pagos';
 
 function asNumber(value: unknown, fallback = 0): number {
   if (typeof value === 'number') return value;
@@ -69,6 +70,8 @@ function mapPayment(row: Record<string, unknown>, aggregates: PaymentAggregates 
     daysUntilDue: daysUntilNextDue(dueDay, isPaidThisMonth, new Date(), frequency, anchorMonth, aggregates.cicloPagado),
     nextDueDate: nextDueDate(dueDay, isPaidThisMonth, new Date(), frequency, anchorMonth, aggregates.cicloPagado).toISOString(),
     snoozedUntil: row.snoozed_until == null ? null : new Date(row.snoozed_until as string).toISOString(),
+    pausedAt: pausadoDesde(row.paused_at),
+    pausas: pausasGuardadas(row.pausas),
     missedMonths: aggregates.missedMonths,
     accumulatedDebt: aggregates.accumulatedDebt,
     unpaidMonths: aggregates.unpaidMonths,
@@ -102,6 +105,7 @@ async function loadAggregates(row: Record<string, unknown>, userId: string): Pro
     })),
     frequency: frecuencia,
     anchorMonth: normalizeAnchorMonth(row.anchor_month, frecuencia),
+    pausas: pausasDeFila(row),
   });
 }
 
@@ -144,6 +148,9 @@ function validatePatchBody(body: Record<string, unknown>): { validated: Record<s
     }
     result = { ...result, amount };
   }
+  if (body.paused !== undefined && typeof body.paused !== 'boolean') {
+    return { error: 'paused debe ser true o false', status: 422 };
+  }
   return { validated: result };
 }
 
@@ -182,6 +189,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   // la menciona no puede convertir un semestral en mensual sin querer.
   const frequency = body.frequency === undefined ? null : normalizeFrequency(body.frequency);
   const anchorMonth = frequency === null ? null : normalizeAnchorMonth(body.anchorMonth, frequency);
+  // `paused`: true pausa, false reanuda, ausente no toca la pausa.
+  const pausar = typeof body.paused === 'boolean' ? body.paused : null;
 
   try {
     const rows = await sql`
@@ -203,6 +212,23 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         payment_method = CASE WHEN ${methodProvided} THEN ${newMethod} ELSE payment_method END,
         bank_name = CASE WHEN ${methodProvided} THEN ${newBankName} ELSE bank_name END,
         account_last4 = CASE WHEN ${methodProvided} THEN ${newLast4} ELSE account_last4 END,
+        -- Pausar guarda desde cuándo; reanudar pasa esa pausa a «pausas» para
+        -- que sus meses no vuelvan como atrasos (lib/pausa-pagos.ts). Todas las
+        -- expresiones leen la fila de ANTES del UPDATE: «pausas» ve el
+        -- paused_at que la línea de arriba está borrando.
+        paused_at = CASE
+          WHEN ${pausar}::boolean IS NULL THEN paused_at
+          WHEN ${pausar}::boolean THEN COALESCE(paused_at, NOW())
+          ELSE NULL
+        END,
+        pausas = CASE
+          WHEN ${pausar}::boolean IS FALSE AND paused_at IS NOT NULL
+            THEN COALESCE(pausas, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('desde', paused_at, 'hasta', NOW()))
+          ELSE pausas
+        END,
+        -- En pausa no hay nada que posponer, y el aviso pospuesto saltaría
+        -- al reanudar con un «¡No olvides pagarlo!» de algo que estaba parado.
+        snoozed_until = CASE WHEN ${pausar}::boolean IS TRUE THEN NULL ELSE snoozed_until END,
         updated_at = NOW()
       WHERE id = ${id} AND user_id = ${user.userId} RETURNING *
     `;
