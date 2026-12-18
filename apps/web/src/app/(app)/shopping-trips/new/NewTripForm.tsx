@@ -18,6 +18,7 @@ const ReceiptScanner = dynamic(
 );
 import { useToast } from '@/components/ui/Toast';
 import ScopePicker from '@/components/ui/ScopePicker';
+import ConTarjetaToggle from '@/components/ui/ConTarjetaToggle';
 import KindPicker from '@/components/ui/KindPicker';
 import {
   DEFAULT_EXPENSE_KIND,
@@ -95,6 +96,8 @@ export default function NewTripForm({
   const [itemsExpanded, setItemsExpanded] = useState(false);
   /** 0-100: qué parte de esta compra es del negocio. Empieza en personal. */
   const [businessShare, setBusinessShare] = useState(0);
+  /** Pagado con tarjeta de crédito (ver ConTarjetaToggle). Empieza apagado. */
+  const [paidWithCredit, setPaidWithCredit] = useState(false);
   /**
    * Súper o gasto de otro tipo. Empieza donde diga la tarjeta desde la que se
    * entró —súper si no lo dice nadie, que es el caso normal— y a partir de ahí
@@ -397,6 +400,7 @@ export default function NewTripForm({
         currency,
         businessShare,
         kind,
+        paidWithCredit,
         splits: normalizeSplits(splits),
         allocationStrategy: 'manual_partial',
         items: linkedItems.map((it) => {
@@ -579,6 +583,8 @@ export default function NewTripForm({
           currency={currency}
           label="¿De quién es este gasto?"
         />
+
+        <ConTarjetaToggle value={paidWithCredit} onChange={setPaidWithCredit} />
       </section>
 
       {/* Items — solo para el super: una cena no tiene productos que vincular */}

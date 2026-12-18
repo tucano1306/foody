@@ -8,7 +8,7 @@ import type { Allocation } from '@/lib/trip-allocation';
 import type { AllocationStrategy, CreateShoppingTripDto } from '@foody/types';
 import { normalizeShare } from '@/lib/expense-scope';
 import { normalizeExpenseKind } from '@/lib/expense-kind';
-import { ensureExpenseKindSchema, ensureExpenseScopeSchema, ensureTripSplitsSchema } from '@/lib/ensure-schema';
+import { ensureExpenseKindSchema, ensureExpenseScopeSchema, ensureTripCreditSchema, ensureTripSplitsSchema } from '@/lib/ensure-schema';
 import { normalizeSplits, validateSplits } from '@/lib/trip-splits';
 import { revalidateAfterPurchase } from '@/lib/revalidate-purchases';
 import { refreshLastPurchase } from '@/lib/last-purchase';
@@ -41,6 +41,7 @@ export async function POST(request: NextRequest) {
   await ensureExpenseScopeSchema();
   await ensureExpenseKindSchema();
   await ensureTripSplitsSchema();
+  await ensureTripCreditSchema();
 
   const bodyItems = body.items ?? [];
   const totalAmount = round2(body.totalAmount ?? 0);
@@ -93,9 +94,9 @@ export async function POST(request: NextRequest) {
   // has no allocation_strategy column.
   await sql`
     INSERT INTO shopping_trips
-      (id, store_id, store_name, date, total_spent, currency, notes, business_share, kind, user_id, created_at, updated_at)
+      (id, store_id, store_name, date, total_spent, currency, notes, business_share, kind, paid_with_credit, user_id, created_at, updated_at)
     VALUES
-      (${id}, ${storeId}, ${storeName}, ${purchasedAt}, ${totalAmount}, ${currency}, ${body.notes ?? null}, ${normalizeShare(body.businessShare)}, ${kind}, ${user.userId}, ${now}, ${now})
+      (${id}, ${storeId}, ${storeName}, ${purchasedAt}, ${totalAmount}, ${currency}, ${body.notes ?? null}, ${normalizeShare(body.businessShare)}, ${kind}, ${body.paidWithCredit === true}, ${user.userId}, ${now}, ${now})
   `;
 
   for (const part of splits) {

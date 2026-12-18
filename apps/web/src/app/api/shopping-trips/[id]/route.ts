@@ -7,7 +7,7 @@ import { allocate, resolveItems, round2 } from '@/lib/trip-allocation';
 import type { ShoppingTripItemDto, TripSplitDto } from '@foody/types';
 import { normalizeShare } from '@/lib/expense-scope';
 import { normalizeExpenseKind, type ExpenseKind } from '@/lib/expense-kind';
-import { ensureExpenseKindSchema, ensureExpenseScopeSchema, ensureTripSplitsSchema } from '@/lib/ensure-schema';
+import { ensureExpenseKindSchema, ensureExpenseScopeSchema, ensureTripCreditSchema, ensureTripSplitsSchema } from '@/lib/ensure-schema';
 import { normalizeSplits, validateSplits } from '@/lib/trip-splits';
 import { revalidateAfterPurchase } from '@/lib/revalidate-purchases';
 import { refreshLastPurchase } from '@/lib/last-purchase';
@@ -32,6 +32,8 @@ interface UpdateTripBody {
   businessShare?: number;
   /** Reclasificar el ticket: super, comida fuera, farmacia… */
   kind?: ExpenseKind;
+  /** Corregir con qué se pagó: tarjeta de crédito o de la cuenta. */
+  paidWithCredit?: boolean;
   splits?: TripSplitDto[];
   items?: ShoppingTripItemDto[];
 }
@@ -46,6 +48,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   await ensureExpenseScopeSchema();
   await ensureExpenseKindSchema();
   await ensureTripSplitsSchema();
+  await ensureTripCreditSchema();
 
   // Per-user isolation: fetch the current row first (also validates ownership).
   const existing = await sql`SELECT * FROM shopping_trips WHERE id = ${id} AND user_id = ${user.userId} LIMIT 1`;
@@ -94,6 +97,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       -- Mismo criterio con el tipo de gasto: un restaurante que entró como
       -- super tiene que poder mudarse al plan sin borrar y volver a crear.
       kind = COALESCE(${kind}, kind),
+      -- Ausente = como estaba: un ticket editado por otra cosa no pierde la
+      -- marca de tarjeta que se le puso desde el ahorro.
+      paid_with_credit = COALESCE(${typeof body.paidWithCredit === 'boolean' ? body.paidWithCredit : null}, paid_with_credit),
       updated_at = NOW()
     WHERE id = ${id} AND user_id = ${user.userId} RETURNING *
   `;

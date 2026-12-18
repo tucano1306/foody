@@ -220,6 +220,9 @@ function mapShoppingTrip(row: Record<string, unknown>): ShoppingTrip {
     // Sin esto, Compras no puede separar lo personal de lo del negocio: la
     // columna existe en la base desde hace tiempo, pero se quedaba aquí.
     businessShare: normalizeShare(row.business_share),
+    // Ausente (una base sin la columna todavía) = pagado de la cuenta, que es
+    // lo que la app suponía antes de existir la marca.
+    paidWithCredit: row.paid_with_credit === true,
     // Solo viene cuando la consulta lo pide; sin él, el ticket entero es de su
     // tipo, que es exactamente lo que era antes de existir el reparto.
     ...(row.split_total === undefined ? {} : { splitTotal: asNumber(row.split_total) }),

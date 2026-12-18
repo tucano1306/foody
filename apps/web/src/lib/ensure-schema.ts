@@ -243,6 +243,27 @@ export async function ensureExpenseKindSchema(): Promise<void> {
   kindEnsured = true;
 }
 
+let creditEnsured = false;
+
+/**
+ * ¿Se pagó este ticket con tarjeta de crédito?
+ *
+ * Lo necesita el ahorro (`lib/ahorro.ts`), que cuenta el dinero que SALE de la
+ * cuenta. Un súper pagado con tarjeta no sale el día de la compra: sale cuando
+ * se abona la tarjeta, y ese abono ya se cuenta en Deudas. Sin esta marca el
+ * mismo dinero se restaba dos veces —en el ticket y en el abono— y el ahorro
+ * salía más bajo de lo que era.
+ *
+ * `false` por defecto: los tickets de antes se quedan como pagados de la
+ * cuenta, que es lo que la app suponía hasta ahora. El dueño paga «de las dos
+ * formas», así que se marca ticket a ticket.
+ */
+export async function ensureTripCreditSchema(): Promise<void> {
+  if (creditEnsured) return;
+  await sql`ALTER TABLE IF EXISTS shopping_trips ADD COLUMN IF NOT EXISTS paid_with_credit BOOLEAN NOT NULL DEFAULT false`;
+  creditEnsured = true;
+}
+
 let splitsEnsured = false;
 
 /**

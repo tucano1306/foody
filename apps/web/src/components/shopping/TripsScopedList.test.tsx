@@ -16,6 +16,7 @@ function trip(over: { id: string; store: string; total: number; businessShare: n
     notes: null,
     kind: 'grocery',
     businessShare: over.businessShare,
+    paidWithCredit: false,
     userId: 'user-1',
     createdAt: '2026-08-10T12:00:00.000Z',
     updatedAt: '2026-08-10T12:00:00.000Z',

@@ -58,6 +58,7 @@ function plan(saldo: number, haceMs = 0): FinancePlanPayload {
     history: [],
     payments: [],
     credits: [],
+    ahorro: null,
   };
 }
 

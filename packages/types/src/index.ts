@@ -151,6 +151,12 @@ export interface ShoppingTrip {
   /** 0-100: qué parte de esta compra es del negocio. */
   businessShare: number;
   /**
+   * Pagado con tarjeta de crédito: el dinero sale de la cuenta al abonar la
+   * tarjeta, no el día de la compra. El ahorro lo usa para no restarlo dos
+   * veces (ver `lib/ahorro.ts`).
+   */
+  paidWithCredit: boolean;
+  /**
    * Partes del ticket que cuentan como otro tipo de gasto.
    *
    * Opcional porque el LISTADO no las carga: decir `TripSplit[]` ahí obligaría
@@ -211,6 +217,8 @@ export interface CreateShoppingTripDto {
   businessShare?: number;
   /** Súper o gasto de otro tipo. Ausente = `grocery`. */
   kind?: ExpenseKind;
+  /** Pagado con tarjeta de crédito. Ausente = pagado de la cuenta. */
+  paidWithCredit?: boolean;
   /** Partes del ticket que pertenecen a otro tipo de gasto. */
   splits?: TripSplitDto[];
   items: ShoppingTripItemDto[];
@@ -223,6 +231,8 @@ export interface UpdateShoppingTripDto {
   notes?: string;
   /** Re-clasificar un ticket ya guardado (un restaurante que entró como super). */
   kind?: ExpenseKind;
+  /** Corregir con qué se pagó: con tarjeta de crédito o de la cuenta. */
+  paidWithCredit?: boolean;
   /** Si viene, REEMPLAZA los splits del ticket; `[]` los borra todos. */
   splits?: TripSplitDto[];
   /** When present, the trip's purchases are rewritten with a fresh allocation. */

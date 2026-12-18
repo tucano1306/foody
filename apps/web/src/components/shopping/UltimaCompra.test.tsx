@@ -16,6 +16,7 @@ function trip(over: Partial<ShoppingTrip> = {}): ShoppingTrip {
     notes: null,
     kind: 'grocery',
     businessShare: 0,
+    paidWithCredit: false,
     userId: 'u',
     createdAt: '2026-10-21T20:00:00.000Z',
     updatedAt: '2026-10-21T20:00:00.000Z',

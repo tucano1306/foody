@@ -31,6 +31,7 @@ import { lockBodyScroll } from '@/lib/scroll-lock';
 import { siguienteSinPrecio, type LineaRonda } from '@/lib/ronda-precios';
 import TripBoard from './TripBoard';
 import TiendaDelViaje from './TiendaDelViaje';
+import ConTarjetaToggle from '@/components/ui/ConTarjetaToggle';
 import { claveDeTienda, type Sucursal, type TiendaResumen } from '@/lib/tiendas';
 import type { SeleccionTienda } from '@/lib/geo';
 
@@ -313,6 +314,11 @@ export default function SupermarketView({
   const [storeBranch, setStoreBranch] = useState<PersistedState['storeBranch']>(null);
   const [storeOrigen, setStoreOrigen] = useState<PersistedState['storeOrigen']>('elegida');
   const [totalAmount, setTotalAmount] = useState('');
+  /**
+   * Pagado con tarjeta de crédito. No se guarda con la sesión del súper: se
+   * decide en la caja, al confirmar, y empieza apagado en cada compra.
+   */
+  const [paidWithCredit, setPaidWithCredit] = useState(false);
 
   useEffect(() => {
     const persisted = loadPersisted();
@@ -361,6 +367,7 @@ export default function SupermarketView({
     setStoreBranch(null);
     setStoreOrigen('elegida');
     setTotalAmount('');
+    setPaidWithCredit(false);
     try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
   }
 
@@ -642,6 +649,7 @@ export default function SupermarketView({
               .map((i) => [i.product.id, (brands[i.product.id] ?? '').trim()] as const)
               .filter(([, b]) => b.length > 0),
           ),
+          paidWithCredit: paidWithCredit || undefined,
         }),
       });
 
@@ -1229,6 +1237,10 @@ export default function SupermarketView({
                 </div>
               </div>
             )}
+
+            <div className="mb-3">
+              <ConTarjetaToggle value={paidWithCredit} onChange={setPaidWithCredit} />
+            </div>
 
             <p className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">
               Resumen
