@@ -27,6 +27,7 @@ import { normalizeExpenseKind } from '@/lib/expense-kind';
 import { findDuplicateObligations, type DuplicateSuspect } from '@/lib/duplicate-obligations';
 import { ensureExpenseKindSchema, ensureExpenseScopeSchema, ensureTripSplitsSchema } from '@/lib/ensure-schema';
 import { buildPaymentAggregates, type PaidRecordInput } from '@/lib/payment-aggregates';
+import { pausasDeFila } from '@/lib/pausa-pagos';
 import {
   computeGroceryInsight,
   type CategorySpendInput,
@@ -287,8 +288,12 @@ function mapContributionRow(row: Record<string, unknown>): GoalContribution {
  * pidiendo ponerse al día con algo que no vence hasta septiembre.
  */
 export async function loadFixedPayments(userId: string): Promise<FixedPaymentInput[]> {
+  // Los recibos en pausa no entran en el plan: no salen de la cuenta mientras
+  // estén parados (lib/pausa-pagos.ts). Y una deuda enlazada a uno de ellos
+  // vuelve a restar su cuota, porque el recibo ya no la cubre
+  // (isCoveredByPayment busca el recibo en esta lista).
   const [rows, paidRows] = await Promise.all([
-    sql`SELECT id, name, amount, due_day, frequency, anchor_month, created_at, business_share FROM monthly_payments WHERE user_id = ${userId} AND is_active = true ORDER BY due_day ASC`,
+    sql`SELECT id, name, amount, due_day, frequency, anchor_month, created_at, business_share, pausas FROM monthly_payments WHERE user_id = ${userId} AND is_active = true AND paused_at IS NULL ORDER BY due_day ASC`,
     sql`SELECT payment_id, month, year, amount, actual_amount, paid_at FROM payment_records WHERE user_id = ${userId} AND status = 'paid'`,
   ]);
 
@@ -327,6 +332,8 @@ export async function loadFixedPayments(userId: string): Promise<FixedPaymentInp
       paidRecords: paidByPayment.get(id) ?? [],
       frequency,
       anchorMonth,
+      // Las pausas ya terminadas: sus meses no son atrasos.
+      pausas: pausasDeFila(row),
     });
     return {
       id,

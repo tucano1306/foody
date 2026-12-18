@@ -29,6 +29,7 @@
 import { buildPaymentAggregates } from './payment-aggregates';
 import { dueDateFor } from './payment-cycle';
 import { isDueInMonth, normalizeAnchorMonth, normalizeFrequency } from './payment-frequency';
+import { pausasDeFila } from './pausa-pagos';
 
 export interface ReciboParaCron {
   readonly due_day: number;
@@ -39,6 +40,9 @@ export interface ReciboParaCron {
 /** Lo que hace falta, además, para contar sus atrasos como la pantalla. */
 export interface ReciboConHistoria extends ReciboParaCron {
   readonly created_at: string | Date;
+  /** Las columnas de la pausa (lib/pausa-pagos.ts): sus cobros no se deben. */
+  readonly paused_at?: unknown;
+  readonly pausas?: unknown;
 }
 
 /** Un mes de cobro: el `month` (1-12) y `year` de su registro de pago. */
@@ -133,6 +137,7 @@ export function quedaPorPagar(
     now: ahora,
     frequency: frecuencia,
     anchorMonth: normalizeAnchorMonth(recibo.anchor_month, frecuencia),
+    pausas: pausasDeFila(recibo),
   });
   return !isPaidThisMonth || unpaidMonths.length > 0;
 }

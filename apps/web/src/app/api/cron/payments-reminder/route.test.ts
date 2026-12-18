@@ -133,3 +133,21 @@ describe('GET /api/cron/payments-reminder — no insiste con lo ya pagado', () =
     expect(llamadas).toHaveLength(1);
   });
 });
+
+describe('GET /api/cron/payments-reminder — recibos en pausa', () => {
+  it('no lee los recibos en pausa y trae sus pausas terminadas', async () => {
+    await correrEl(2026, 11, 20);
+    const consulta = llamadas.find((l) => l.q.startsWith('SELECT mp.id'))?.q ?? '';
+    expect(consulta).toContain('mp.paused_at IS NULL');
+    expect(consulta).toContain('mp.pausas');
+  });
+
+  it('reanudado: los meses que estuvo parado no cuentan como pendientes', async () => {
+    // Parado del 1 de septiembre al 1 de noviembre, sin pagos en esos meses,
+    // y noviembre ya pagado: no queda nada por recordar.
+    filas = [recibo({ pausas: [{ desde: '2026-09-01T12:00:00.000Z', hasta: '2026-11-01T12:00:00.000Z' }] })];
+    pagos = [pagado(8, 2026), pagado(11, 2026)];
+    expect(await correrEl(2026, 11, 20)).toEqual({ notified: 0, cleared: 1 });
+    expect(sendWebPush).not.toHaveBeenCalled();
+  });
+});

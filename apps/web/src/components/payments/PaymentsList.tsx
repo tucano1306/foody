@@ -13,6 +13,7 @@ import { agendaDePagos } from '@/lib/agenda-pagos';
 import { esMensual, importeDelMes } from '@/lib/importe-del-mes';
 import { APP_TZ } from '@/lib/app-time';
 import { matchesFilter, summarizeByScope, totalForFilter, type ScopeFilter } from '@/lib/expense-scope';
+import { estaPausado } from '@/lib/pausa-pagos';
 
 interface Props {
   readonly initialPayments: MonthlyPayment[];
@@ -92,6 +93,15 @@ export default function PaymentsList({ initialPayments }: Props) {
 
   const now = new Date();
 
+  /**
+   * Los recibos en pausa siguen en la pantalla, en su sección, pero salen de
+   * TODAS las cuentas del mes: pestañas, tablero, agenda, «Al día» y el
+   * acumulado (lib/pausa-pagos.ts). Lo que pidió el dueño: «que no cuente más
+   * para los cálculos de los gastos mensuales». Lo ya pagado no se borra:
+   * «Pagado a la fecha» es historia y los sigue sumando.
+   */
+  const activos = allPayments.filter((p) => !estaPausado(p));
+
   // El ámbito filtra ANTES que nada: todo lo de abajo —listas, totales,
   // historial— habla del lado que el usuario está mirando. Un pago mixto sale
   // en las dos vistas, con su parte correspondiente en cada total.
@@ -100,14 +110,16 @@ export default function PaymentsList({ initialPayments }: Props) {
   // que el tablero de debajo: sumaban el importe de la ficha de cada recibo, y
   // un seguro de $480 cada seis meses subía «Personal» $480 todos los meses.
   const scopeSummary = summarizeByScope(
-    allPayments.map((p) => ({
+    activos.map((p) => ({
       id: p.id,
       name: p.name,
       amount: esMensual(p) ? importeDelMes(p, now) : 0,
       businessShare: p.businessShare ?? 0,
     })),
   );
-  const payments = allPayments.filter((p) => matchesFilter(p.businessShare ?? 0, scope));
+  const enAmbito = allPayments.filter((p) => matchesFilter(p.businessShare ?? 0, scope));
+  const payments = enAmbito.filter((p) => !estaPausado(p));
+  const pausados = enAmbito.filter((p) => estaPausado(p)).sort((a, b) => a.name.localeCompare(b.name, 'es'));
 
   /**
    * Los recibos de cada 2, 3, 6 o 12 meses van aparte y NO entran en los pagos
@@ -157,16 +169,17 @@ export default function PaymentsList({ initialPayments }: Props) {
   const totalPaid = scopedSum(paid, amountOf);
   const totalSnoozed = scopedSum(snoozed, amountOf);
   const totalAccumulated = scopedSum(payments, (p) => p.accumulatedDebt ?? 0);
-  const totalPaidAllTime = scopedSum(payments, (p) => p.totalPaidAllTime ?? 0);
+  // Lo pagado a la fecha incluye los recibos en pausa: ese dinero salió.
+  const totalPaidAllTime = scopedSum(enAmbito, (p) => p.totalPaidAllTime ?? 0);
   // El CONTEO de pagos no se reparte: medio pago no existe. Un pago mixto
   // cuenta como uno en las dos vistas, que es lo que de verdad ocurrió.
-  const paidCountAllTime = payments.reduce((sum, p) => sum + (p.paidCountAllTime ?? 0), 0);
-  const paidBreakdown = payments
+  const paidCountAllTime = enAmbito.reduce((sum, p) => sum + (p.paidCountAllTime ?? 0), 0);
+  const paidBreakdown = enAmbito
     .filter((p) => (p.totalPaidAllTime ?? 0) > 0)
     .sort((a, b) => (b.totalPaidAllTime ?? 0) - (a.totalPaidAllTime ?? 0));
 
   // Use the most common currency, fallback to USD
-  const currencies = payments.map((p) => p.currency);
+  const currencies = enAmbito.map((p) => p.currency);
   const dominantCurrency = currencies.length > 0
     ? [...currencies].sort((a, b) => currencies.filter((c) => c === b).length - currencies.filter((c) => c === a).length)[0]
     : 'USD';
@@ -243,7 +256,7 @@ export default function PaymentsList({ initialPayments }: Props) {
 
       {/* ─── Al día: la suma de lo que cuesta cada pago por día ────────── */}
       <SumaAlDia
-        pagos={allPayments}
+        pagos={activos}
         ambito={scope}
         onAmbito={setScope}
         mes={mes}
@@ -253,7 +266,7 @@ export default function PaymentsList({ initialPayments }: Props) {
       />
 
       {/* ─── All-time paid history ────────────────────────────────────────── */}
-      {payments.length > 0 && (
+      {enAmbito.length > 0 && (
         <section className="rounded-2xl overflow-hidden shadow-sm bg-linear-to-br from-sky-600 to-blue-700">
           <button
             type="button"
@@ -350,7 +363,7 @@ export default function PaymentsList({ initialPayments }: Props) {
         <section className="card p-4 sm:p-5">
           <div className="flex items-center gap-2.5 mb-4">
             <span className="w-9 h-9 rounded-xl bg-slate-200/70 flex items-center justify-center text-lg shrink-0" aria-hidden="true">
-              ⏸
+              ⏰
             </span>
             <h2 className="text-lg font-bold text-[var(--ink)]">Pospuestos</h2>
             <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-200/80 text-slate-600">
@@ -429,9 +442,38 @@ export default function PaymentsList({ initialPayments }: Props) {
         </section>
       )}
 
+      {/* ─── En pausa ─────────────────────────────────────────────────────
+          Al final y fuera de las cuentas: no se cobran mientras estén
+          parados. Tocar la tarjeta abre la hoja, que tiene «Reanudar». */}
+      {pausados.length > 0 && filter === 'all' && (
+        <section className="card p-4 sm:p-5" aria-label="En pausa">
+          <div className="flex items-center gap-2.5 mb-4">
+            <span className="w-9 h-9 rounded-xl bg-slate-200/70 flex items-center justify-center text-lg shrink-0" aria-hidden="true">
+              ⏸
+            </span>
+            <h2 className="text-lg font-bold text-[var(--ink)]">En pausa</h2>
+            <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-200/80 text-slate-600">
+              {pausados.length}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 card-stagger">
+            {pausados.map((payment) => (
+              <PaymentCard
+                key={payment.id}
+                payment={payment}
+                autoOpen={payment.id === highlightId}
+                onDeleted={handleDeleted}
+                onUpdated={handleUpdated}
+                onSnoozed={handleSnoozed}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* ─── Empty state ──────────────────────────────────────────────────── */}
       {/* Sin instrucciones: tocar la categoría abre el formulario ya encaminado. */}
-      {payments.length === 0 && (
+      {enAmbito.length === 0 && (
         <div className="grid grid-cols-3 gap-3 py-6">
           {PAYMENT_SHORTCUTS.map(({ category, emoji, label }) => (
             <Link

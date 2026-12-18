@@ -583,6 +583,13 @@ Otras convenciones observadas:
   (`goalWithDebt`, `projectGoal`), y el Plan cobra el interés pendiente antes
   de leer (`devengarPendiente`) para decir el mismo saldo que Deudas. La tabla
   de qué mueve cada movimiento está en `metas-siguen-a-deudas.test.ts`.
+- No sumes un recibo en pausa en nada del mes (pedido del dueño, dic 2026).
+  `paused_at` es la pausa en curso y `pausas` (JSONB) las terminadas; las crea
+  `ensureExpenseScopeSchema`. Toda consulta que cuente pagos del mes, avise o
+  registre el autopago filtra `paused_at IS NULL`, y quien cuente atrasos pasa
+  `pausas: pausasDeFila(fila)` a `buildPaymentAggregates` (si no, al reanudar
+  salen como atrasos los meses parados). Lo ya pagado no se filtra: «Pagado a
+  la fecha» y Computo lo siguen contando. Ver `lib/pausa-pagos.ts`.
 - No dejes una pantalla con `useState(initialData)` sin tomar la foto nueva del
   servidor: `router.refresh()` (al volver a la app, al deslizar para recargar)
   la recalcula y la pantalla la tiraba. Pasó en el Plan: la meta seguía sin el

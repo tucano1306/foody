@@ -212,6 +212,12 @@ export async function ensureExpenseScopeSchema(): Promise<void> {
   // Mes (1-12) en que cae uno de los cobros; los demas se deducen sumando
   // ciclos. NULL en los mensuales, que vencen todos los meses.
   await sql`ALTER TABLE IF EXISTS monthly_payments ADD COLUMN IF NOT EXISTS anchor_month SMALLINT`;
+  // La pausa de un recibo (lib/pausa-pagos.ts): `paused_at` es la pausa en
+  // curso (NULL: el recibo cuenta) y `pausas` las ya terminadas, para que al
+  // reanudar sus meses no aparezcan como atrasos. Sin valor por defecto en
+  // `paused_at`: al desplegar, ningún recibo se pausa solo.
+  await sql`ALTER TABLE IF EXISTS monthly_payments ADD COLUMN IF NOT EXISTS paused_at TIMESTAMPTZ`;
+  await sql`ALTER TABLE IF EXISTS monthly_payments ADD COLUMN IF NOT EXISTS pausas JSONB NOT NULL DEFAULT '[]'::jsonb`;
   await sql`ALTER TABLE IF EXISTS finance_income_sources ADD COLUMN IF NOT EXISTS business_share DECIMAL(5,2) NOT NULL DEFAULT 0`;
   // Una compra también puede ser del negocio (insumos, material de oficina).
   await sql`ALTER TABLE IF EXISTS shopping_trips ADD COLUMN IF NOT EXISTS business_share DECIMAL(5,2) NOT NULL DEFAULT 0`;

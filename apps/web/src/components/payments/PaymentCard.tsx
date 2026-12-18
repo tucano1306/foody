@@ -12,6 +12,7 @@ import { formatMonthShort, mesDelCiclo } from '@/lib/payment-aggregates';
 import { FREQUENCY_LABEL, isDueInMonth, monthlyCost, normalizeFrequency } from '@/lib/payment-frequency';
 import { tocaEsteMes } from '@/lib/importe-del-mes';
 import { alDia, diasDelMes } from '@/lib/apartar-al-dia';
+import { estaPausado } from '@/lib/pausa-pagos';
 interface Props {
   readonly payment: MonthlyPayment;
   readonly autoOpen?: boolean;
@@ -107,9 +108,11 @@ function renderStatusBadge(
     );
   }
   if (isSnoozed) {
+    // ⏰ como su botón, «⏰ Posponer 3d». Llevaba ⏸, que ahora es la pausa:
+    // dos estados distintos con el mismo icono en la misma lista.
     return (
       <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/70 text-slate-500">
-        ⏸ Pospuesto 3 días
+        ⏰ Pospuesto 3 días
       </span>
     );
   }
@@ -159,13 +162,20 @@ export default function PaymentCard({ payment, autoOpen, onDeleted, onUpdated, o
 
   const icon = CATEGORY_ICONS[currentPayment.category ?? 'other'] ?? '💰';
   const scope = scopeOf(currentPayment.businessShare ?? 0);
+  /**
+   * En pausa, el recibo no cuenta en el mes (lib/pausa-pagos.ts): la tarjeta
+   * no tiene nada que reclamar ni cuenta atrás que enseñar. Lo atrasado de
+   * antes de pausar sí se sigue viendo, porque se sigue debiendo.
+   */
+  const pausado = estaPausado(currentPayment);
+  const pausadoDesde = pausado ? formatNextDue(currentPayment.pausedAt ?? undefined) : null;
   // Normalizada y no leida en crudo: un pago guardado antes de que existiera
   // la frecuencia no la trae, y buscar su etiqueta a ciegas tumbaba la lista
   // entera con un `undefined`.
   const frequency = normalizeFrequency(currentPayment.frequency);
   const urgency = getUrgency(isPaid, currentPayment.daysUntilDue);
-  const circleColor = getCircleColor(urgency, isPaid);
-  const showQuickActions = !isPaid && !isSnoozed;
+  const circleColor = pausado ? '#e2e8f0' : getCircleColor(urgency, isPaid);
+  const showQuickActions = !isPaid && !isSnoozed && !pausado;
   const nextDueLabel = formatNextDue(currentPayment.nextDueDate);
   const unpaidMonths = currentPayment.unpaidMonths ?? [];
   const venceOtroMes = !tocaEsteMes(currentPayment, new Date());
@@ -321,7 +331,7 @@ export default function PaymentCard({ payment, autoOpen, onDeleted, onUpdated, o
    * gana ese instante; si el pago tenía meses atrasados y sigue debiendo el mes
    * en curso, al terminar el brinco el aviso vuelve solo.
    */
-  const pulsePending = !isPaid && !isSnoozed && !justPaid;
+  const pulsePending = !isPaid && !isSnoozed && !justPaid && !pausado;
 
   return (
     <div ref={cardRef}>
@@ -384,15 +394,22 @@ export default function PaymentCard({ payment, autoOpen, onDeleted, onUpdated, o
 
         {/* Bottom row: status badge + payment mode */}
         <div className="mt-4 flex items-center gap-2 flex-wrap">
-          {renderStatusBadge(
-            isPaid,
-            isSnoozed,
-            urgency,
-            currentPayment.daysUntilDue,
-            venceOtroMes ? fechaCorta(currentPayment.nextDueDate) : null,
+          {pausado ? (
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-200/80 text-slate-600">
+              ⏸ En pausa{pausadoDesde && ` desde ${pausadoDesde}`}
+            </span>
+          ) : (
+            renderStatusBadge(
+              isPaid,
+              isSnoozed,
+              urgency,
+              currentPayment.daysUntilDue,
+              venceOtroMes ? fechaCorta(currentPayment.nextDueDate) : null,
+            )
           )}
-          {/* El título da la cuenta: «USD 310.00 ÷ 31 días». */}
-          {diario && (
+          {/* El título da la cuenta: «USD 310.00 ÷ 31 días». En pausa no se
+              aparta nada: no sale de la cuenta. */}
+          {diario && !pausado && (
             <span
               className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/70 text-slate-700"
               title={`${currentPayment.currency} ${diario.alMes.toFixed(2)} ÷ ${diario.dias} días`}
@@ -446,7 +463,7 @@ export default function PaymentCard({ payment, autoOpen, onDeleted, onUpdated, o
         )}
 
         {/* Next-payment banner — the cycle restarts after paying */}
-        {isPaid && currentPayment.daysUntilDue > 0 && (
+        {isPaid && !pausado && currentPayment.daysUntilDue > 0 && (
           <div className="mt-3 flex items-center justify-between gap-2 bg-sky-50 border border-sky-200 rounded-xl px-3 py-2">
             <div className="flex items-center gap-1.5">
               <span className="text-base">🔄</span>

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
+import { ensureExpenseScopeSchema } from '@/lib/ensure-schema';
 import { sendWebPush } from '@/lib/web-push';
 import { getRouteUser, unauthorized } from '@/lib/route-helpers';
 import { claveDelCobro, decisionCron } from '@/lib/cron-pagos';
@@ -18,6 +19,7 @@ type PaymentRow = {
   frequency: string | null;
   anchor_month: number | null;
   created_at: string | Date;
+  pausas: unknown;
   notification_days_before: number;
   snoozed_until: string | null;
   push_subscription: PushSubscription | null;
@@ -118,14 +120,16 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const force = request.nextUrl.searchParams.get('force') === 'true';
   const now = new Date();
 
+  // Los recibos en pausa no avisan, igual que en el cron (lib/pausa-pagos.ts).
+  await ensureExpenseScopeSchema();
   const rows = await sql`
     SELECT mp.id, mp.name, mp.amount, mp.currency, mp.due_day,
-           mp.frequency, mp.anchor_month, mp.created_at,
+           mp.frequency, mp.anchor_month, mp.created_at, mp.pausas,
            mp.notification_days_before, mp.snoozed_until,
            u.push_subscription
     FROM monthly_payments mp
     JOIN users u ON u.id = mp.user_id
-    WHERE mp.is_active = true AND mp.user_id = ${user.userId}
+    WHERE mp.is_active = true AND mp.paused_at IS NULL AND mp.user_id = ${user.userId}
   ` as PaymentRow[];
 
   if (rows.length === 0) {

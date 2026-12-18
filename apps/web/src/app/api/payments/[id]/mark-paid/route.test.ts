@@ -140,3 +140,36 @@ describe('DELETE mark-paid — lo que deshace «Desmarcar»', () => {
     expect(mesesBorrados()).toEqual([]);
   });
 });
+
+describe('POST mark-paid — un recibo en pausa', () => {
+  /** El mismo recibo como mensual del día 12, en pausa desde el 20 de noviembre. */
+  const PAUSADO = { ...SEMESTRAL, frequency: 'monthly', anchor_month: null, paused_at: '2026-11-20T12:00:00.000Z', pausas: [] };
+
+  it('sin atrasos no hay nada que pagar: 409 y no se escribe nada', async () => {
+    pago = { ...PAUSADO };
+    pagados = [...HISTORIA, { month: 11, year: 2026 }];
+    el(2026, 12, 14);
+    const req = new NextRequest('http://localhost/api/payments/p1/mark-paid', { method: 'POST', body: '{}' });
+    const res = await POST(req, contexto);
+    expect(res.status).toBe(409);
+    expect((await res.json()).message).toBe('Este pago está en pausa. Reanúdalo para pagarlo.');
+    expect(mesEscrito()).toBeUndefined();
+  });
+
+  it('con un atraso de antes de pausar, el pago salda ese atraso', async () => {
+    // Noviembre vencía el 12, antes de pausar el 20, y no se pagó.
+    pago = { ...PAUSADO };
+    pagados = [...HISTORIA];
+    el(2026, 12, 14);
+    expect(await pagar()).toMatchObject({ targetMonth: 11, targetYear: 2026 });
+    expect(mesEscrito()).toEqual([11, 2026]);
+  });
+
+  it('reanudado, el pago no va a un mes que estuvo parado', async () => {
+    // Parado del 20 de octubre al 1 de diciembre: noviembre no se debe.
+    pago = { ...PAUSADO, paused_at: null, pausas: [{ desde: '2026-10-20T12:00:00.000Z', hasta: '2026-12-01T12:00:00.000Z' }] };
+    pagados = [...HISTORIA];
+    el(2026, 12, 5);
+    expect(await pagar()).toMatchObject({ targetMonth: 12, targetYear: 2026 });
+  });
+});

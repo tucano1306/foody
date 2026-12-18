@@ -60,9 +60,20 @@ export function monthKey(year: number, month: number): string {
 }
 
 import { isDueInMonth, nextDueMonth, type PaymentFrequency } from './payment-frequency';
+import { cobroEnPausa, type Pausa } from './pausa-pagos';
 
 /** Safety cap when walking months (10 years). */
 const MAX_MONTHS = 120;
+
+/**
+ * El final del día de cobro de un mes (1-12), llevado al largo de ese mes: un
+ * recibo del 31 vence el 30 en noviembre. Es el instante en que el mes pasa a
+ * estar atrasado, y el que se compara con las pausas.
+ */
+export function finDelCobro(year: number, month: number, dueDay: number): Date {
+  const daysInMonth = new Date(year, month, 0).getDate();
+  return new Date(year, month - 1, Math.min(dueDay, daysInMonth), 23, 59, 59, 999);
+}
 
 /**
  * Months (from the payment's creation month) whose due date already passed
@@ -76,19 +87,20 @@ export function listUnpaidMonths(
   now: Date = new Date(),
   frequency: PaymentFrequency = 'monthly',
   anchorMonth: number | null = null,
+  pausas: readonly Pausa[] = [],
 ): UnpaidMonth[] {
   const out: UnpaidMonth[] = [];
   const cursor = new Date(createdAt.getFullYear(), createdAt.getMonth(), 1);
   for (let i = 0; i < MAX_MONTHS; i++) {
     const y = cursor.getFullYear();
     const m = cursor.getMonth() + 1;
-    const daysInMonth = new Date(y, m, 0).getDate();
-    const due = new Date(y, m - 1, Math.min(dueDay, daysInMonth), 23, 59, 59, 999);
+    const due = finDelCobro(y, m, dueDay);
     if (due >= now) break;
     // Un mes en que NO toca cobrar no puede estar atrasado. Sin esto, un seguro
     // semestral acumulaba cinco atrasos falsos por cada cobro real, y el plan
-    // los anunciaba como deuda vencida.
-    if (isDueInMonth(frequency, anchorMonth, m) && !paidKeys.has(monthKey(y, m))) {
+    // los anunciaba como deuda vencida. Y un cobro que cayó en una pausa
+    // tampoco: el recibo estaba parado (ver lib/pausa-pagos.ts).
+    if (isDueInMonth(frequency, anchorMonth, m) && !paidKeys.has(monthKey(y, m)) && !cobroEnPausa(due, pausas)) {
       out.push({ month: m, year: y });
     }
     cursor.setMonth(cursor.getMonth() + 1);
@@ -132,11 +144,12 @@ export function mesQueSalda(params: {
   now?: Date;
   frequency?: PaymentFrequency;
   anchorMonth?: number | null;
+  pausas?: readonly Pausa[];
 }): UnpaidMonth {
   const now = params.now ?? new Date();
   const frequency = params.frequency ?? 'monthly';
   const anchorMonth = params.anchorMonth ?? null;
-  const atrasados = listUnpaidMonths(params.createdAt, params.dueDay, params.paidKeys, now, frequency, anchorMonth);
+  const atrasados = listUnpaidMonths(params.createdAt, params.dueDay, params.paidKeys, now, frequency, anchorMonth, params.pausas);
   return atrasados[0] ?? mesDelCiclo(now, frequency, anchorMonth);
 }
 
@@ -148,12 +161,15 @@ export function buildPaymentAggregates(params: {
   now?: Date;
   frequency?: PaymentFrequency;
   anchorMonth?: number | null;
+  /** Las pausas del recibo (lib/pausa-pagos.ts): sus cobros no se deben. */
+  pausas?: readonly Pausa[];
 }): PaymentAggregates {
   const now = params.now ?? new Date();
   const frequency = params.frequency ?? 'monthly';
   const anchorMonth = params.anchorMonth ?? null;
+  const pausas = params.pausas ?? [];
   const paidKeys = new Set(params.paidRecords.map((r) => monthKey(r.year, r.month)));
-  const unpaidMonths = listUnpaidMonths(params.createdAt, params.dueDay, paidKeys, now, frequency, anchorMonth);
+  const unpaidMonths = listUnpaidMonths(params.createdAt, params.dueDay, paidKeys, now, frequency, anchorMonth, pausas);
   let totalPaidAllTime = 0;
   let lastPaidAt: string | null = null;
   for (const rec of params.paidRecords) {
@@ -163,9 +179,11 @@ export function buildPaymentAggregates(params: {
   const ciclo = mesDelCiclo(now, frequency, anchorMonth);
   return {
     // Un mes en que no toca pagar cuenta como «al día»: no hay nada pendiente
-    // que hacer, y marcarlo como impagado llenaba la pantalla de rojo.
+    // que hacer, y marcarlo como impagado llenaba la pantalla de rojo. Igual
+    // un mes cuyo cobro cayó en una pausa: ese mes no se cobra.
     isPaidThisMonth:
       !isDueInMonth(frequency, anchorMonth, now.getMonth() + 1) ||
+      cobroEnPausa(finDelCobro(now.getFullYear(), now.getMonth() + 1, params.dueDay), pausas) ||
       paidKeys.has(monthKey(now.getFullYear(), now.getMonth() + 1)),
     cicloPagado: paidKeys.has(monthKey(ciclo.year, ciclo.month)),
     unpaidMonths,
