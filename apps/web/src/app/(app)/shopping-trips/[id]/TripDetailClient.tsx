@@ -1,11 +1,12 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import type { Product, ShoppingTripDetail, UpdateShoppingTripDto } from '@foody/types';
 import { haptic } from '@/lib/haptic';
 import { useToast } from '@/components/ui/Toast';
+import ConTarjetaToggle from '@/components/ui/ConTarjetaToggle';
 import KindPicker from '@/components/ui/KindPicker';
 import { expenseKindMeta, type ExpenseKind } from '@/lib/expense-kind';
 import TripSplitsEditor from '@/components/shopping/TripSplitsEditor';
@@ -107,6 +108,39 @@ export default function TripDetailClient({ trip, products }: Readonly<Props>) {
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  /**
+   * «💳 Con tarjeta» se cambia con un toque, sin entrar a editar. Lo de aquí
+   * es solo lo tocado mientras el servidor contesta: en cuanto la foto nueva
+   * trae el mismo valor (o uno distinto, cambiado en otro sitio), manda ella.
+   */
+  const [tarjetaTocada, setTarjetaTocada] = useState<boolean | null>(null);
+  const [guardandoTarjeta, setGuardandoTarjeta] = useState(false);
+  useEffect(() => {
+    setTarjetaTocada(null);
+  }, [trip.paidWithCredit]);
+  const conTarjeta = tarjetaTocada ?? trip.paidWithCredit;
+
+  async function cambiarTarjeta(nuevo: boolean) {
+    setTarjetaTocada(nuevo);
+    setGuardandoTarjeta(true);
+    try {
+      const res = await fetch(`/api/proxy/shopping-trips/${trip.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ paidWithCredit: nuevo }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      toast.show(nuevo ? 'Guardado: con tarjeta 💳' : 'Guardado: de la cuenta', 'success');
+      router.refresh();
+    } catch {
+      setTarjetaTocada(null);
+      toast.show('No se pudo guardar. Prueba otra vez', 'error');
+    } finally {
+      setGuardandoTarjeta(false);
+    }
+  }
 
   // ── Campos de edición ────────────────────────────────────────────────────
   const [store, setStore] = useState(trip.storeName ?? '');
@@ -414,6 +448,10 @@ export default function TripDetailClient({ trip, products }: Readonly<Props>) {
                 ))}
               </div>
             )}
+
+            <div className="mt-3">
+              <ConTarjetaToggle value={conTarjeta} onChange={(v) => void cambiarTarjeta(v)} disabled={guardandoTarjeta} />
+            </div>
           </>
         )}
       </header>

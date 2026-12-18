@@ -11,6 +11,7 @@
 import { randomUUID } from 'node:crypto';
 import { sql } from '@/lib/db';
 import { aCampoDeFecha } from '@/lib/app-time';
+import { completarAhorro, leerAhorro, type AhorroDelPlan } from '@/lib/ahorro-data';
 import { getBudgetData } from '@/lib/budget-data';
 import {
   devengarPendiente,
@@ -92,6 +93,12 @@ export interface FinancePlanPayload extends FinancePlan {
   payments: FixedPaymentInput[];
   /** Tarjetas y créditos que alimentan el plan: su cuota es compromiso del mes. */
   credits: CreditForPlan[];
+  /**
+   * Lo que quedó cada mes y cuánto deberías tener (ver `lib/ahorro.ts`), ya
+   * calculado en los dos ámbitos. `null` si no se pudo leer: el resto del
+   * Plan no depende de esto.
+   */
+  ahorro: AhorroDelPlan | null;
 }
 
 let schemaReady = false;
@@ -550,7 +557,16 @@ async function loadGroceryBreakdown(userId: string): Promise<{
 
 // ─── Ensamblado ───────────────────────────────────────────────────────────────
 
-export async function getFinancePlan(userId: string, extraMonthly = 0): Promise<FinancePlanPayload> {
+export async function getFinancePlan(
+  userId: string,
+  extraMonthly = 0,
+  /**
+   * `conAhorro: false` para quien solo quiere las cifras del mes (el impacto
+   * de una compra): el ahorro lee el historial entero y escribe la foto del
+   * mes que cerró, trabajo de sobra ahí.
+   */
+  { conAhorro = true }: { conAhorro?: boolean } = {},
+): Promise<FinancePlanPayload> {
   await ensureFinanceSchema();
   // Todo lo que sigue filtra por `kind` y lee `trip_kind_amounts`: la columna
   // y la vista tienen que existir antes.
@@ -564,7 +580,7 @@ export async function getFinancePlan(userId: string, extraMonthly = 0): Promise<
 
   const [
     incomeRows, goalRows, contributionRows, fixedPayments, budget, breakdown, credits,
-    groceriesBusinessShare, otherSpend, otherBusinessShare, picos,
+    groceriesBusinessShare, otherSpend, otherBusinessShare, picos, datosDeAhorro,
   ] = await Promise.all([
       sql`SELECT * FROM finance_income_sources WHERE user_id = ${userId} ORDER BY created_at ASC`,
       // Con la deuda enganchada al lado: una meta que persigue una tarjeta lee
@@ -598,6 +614,8 @@ export async function getFinancePlan(userId: string, extraMonthly = 0): Promise<
       // Aparte de la consulta de metas, y con su `.catch`: es un afinado del
       // objetivo, y si fallara el plan tiene que seguir como estaba.
       picosDeLasMetas(userId).catch(() => new Map<string, number>()),
+      // Con su `.catch`, como lo demás que no es el corazón del plan.
+      conAhorro ? leerAhorro(userId).catch(() => null) : Promise.resolve(null),
     ]);
 
   const incomes = incomeRows.map((r) => mapIncomeRow(r as Record<string, unknown>));
@@ -660,6 +678,9 @@ export async function getFinancePlan(userId: string, extraMonthly = 0): Promise<
   };
 
   const plan = buildFinancePlan(input);
+  const ahorro = datosDeAhorro
+    ? await completarAhorro(userId, incomes, datosDeAhorro).catch(() => null)
+    : null;
 
   return {
     ...plan,
@@ -674,6 +695,7 @@ export async function getFinancePlan(userId: string, extraMonthly = 0): Promise<
     history: budget.history,
     payments: fixedPayments,
     credits,
+    ahorro,
   };
 }
 

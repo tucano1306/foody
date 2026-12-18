@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
 import { getRouteUser, unauthorized } from '@/lib/route-helpers';
-import { ensureListSkipSchema, ensurePurchaseSchema } from '@/lib/ensure-schema';
+import { ensureListSkipSchema, ensurePurchaseSchema, ensureTripCreditSchema } from '@/lib/ensure-schema';
 import { dedupeByProduct } from '@/lib/cart-dedupe';
 import { revalidateAfterPurchase } from '@/lib/revalidate-purchases';
 import { normalizeBrand } from '@/lib/product-brands';
@@ -24,6 +24,11 @@ interface CompletionBody {
   unitPrices?: Record<string, number>;
   /** Marca comprada esta vez, por producto. Opcional. */
   brands?: Record<string, string>;
+  /**
+   * Pagado con tarjeta de crédito. El ahorro no lo resta el día de la compra:
+   * lo resta el abono a la tarjeta (ver `ensureTripCreditSchema`).
+   */
+  paidWithCredit?: boolean;
 }
 
 type CartItem = { product_id: string; quantity_needed: string };
@@ -166,6 +171,19 @@ export async function POST(request: NextRequest) {
     fetchPriceMap(productIds),
     insertTrip(storeName, storeId, user.userId, now),
   ]);
+
+  // Aparte del INSERT, y solo cuando hace falta: `insertTrip` reintenta sin
+  // columnas para bases viejas, y meter aquí una columna nueva le daría otra
+  // forma de fallar. Si esto fallara, el ticket queda como pagado de la
+  // cuenta —lo de siempre— y se corrige con un toque desde el ahorro.
+  if (tripId && body.paidWithCredit === true) {
+    try {
+      await ensureTripCreditSchema();
+      await sql`UPDATE shopping_trips SET paid_with_credit = true WHERE id = ${tripId} AND user_id = ${user.userId}`;
+    } catch (err) {
+      console.error('[complete] paid_with_credit no se guardó:', err);
+    }
+  }
 
   // Lo tecleado en el súper manda; si no, el último precio; si tampoco, la
   // parte que le toca de lo que queda del total. Cada uno con su origen.

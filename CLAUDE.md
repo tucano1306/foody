@@ -162,7 +162,9 @@ con nombres autogenerados.
 20 objetos en `public`: 19 tablas más la vista `trip_kind_amounts`. Ojo, varias
 tablas (`debts`, `credit_terms`, `finance_goals`, `budget_settings`, `pantry_shares`…) **no** las
 crea `ensure-schema.ts` sino los `ensure*` de `debt-data.ts`, `finance-data.ts` y
-`ensure-sharing-schema.ts`.
+`ensure-sharing-schema.ts`. Las dos del ahorro (`ahorro_saldos`,
+`ahorro_ingresos_fijos`) las crea `ensureAhorroSchema` de `ahorro-data.ts` en el
+primer Plan tras desplegarlo; hasta entonces no existen.
 
 El conector está en modo escritura: tiene herramientas destructivas. No las uses
 sin preguntar al dueño del proyecto.
@@ -411,7 +413,8 @@ No hay migraciones. `lib/ensure-schema.ts` crea y parchea con
 llama desde las rutas en cada arranque en frío. Funciones disponibles:
 
 `ensurePurchaseSchema`, `ensureProductSharingSchema`, `ensureStockSignalSchema`,
-`ensureExpenseScopeSchema`, `ensureExpenseKindSchema`, `ensureTripSplitsSchema`
+`ensureExpenseScopeSchema`, `ensureExpenseKindSchema`, `ensureTripSplitsSchema`,
+`ensureTripCreditSchema` (`shopping_trips.paid_with_credit`)
 
 **Para añadir una columna: añádela a la función `ensure*` que corresponda con
 `ADD COLUMN IF NOT EXISTS`, y llama a esa función desde toda ruta que la use.**
@@ -692,6 +695,38 @@ esquema: `stores` ya existía en producción (no la crea `ensure-schema.ts`), y
   tiene tope).
 - El asistente de voz no está montado: «voy a Publix» funciona escrito o con
   el dictado del teclado (`quitarVoyA`).
+
+## Ahorro
+
+Tarjeta «🐷 Tu ahorro» del Plan, debajo de «Tu mes» (dic 2026). Responde a
+«gano tanto, se me va tanto: ¿cuánto debería tener ahorrado?». Las cuentas
+están en `lib/ahorro.ts` (puro, con sus pruebas); las consultas, en
+`lib/ahorro-data.ts`.
+
+- **Entró**: el ingreso fijo cuenta el día 1 de su mes, como en el Plan; un
+  recurrente, desde el mes de su `receivedOn`; un acumulado del año, solo en el
+  mes de su `asOf`. Los cheques sueltos, el día que llegaron.
+- **Salió**: tickets de súper y de fuera (vista `trip_kind_amounts`), recibos
+  pagados (`actual_amount ?? amount`, por `paid_at`) y abonos a deudas. **No**
+  entran los abonos de una deuda enganchada a un pago (ya son el recibo), ni
+  los de las deudas en la papelera, ni cargos e intereses.
+- **Con tarjeta no se cuenta dos veces**: un ticket con
+  `shopping_trips.paid_with_credit` o un recibo con método `credit_card` no
+  resta; lo resta el abono a la tarjeta. El dueño paga «de las dos formas», así
+  que cada ticket lleva el interruptor «💳 Con tarjeta de crédito»
+  (`ConTarjetaToggle`: ticket nuevo, cierre del Súper, detalle del ticket y la
+  hoja de cada mes). Empieza apagado.
+- **Foto del ingreso fijo** (`ahorro_ingresos_fijos`): al cerrar un mes se
+  guarda lo que entró de cada fuente, para que subir el sueldo hoy no reescriba
+  los meses pasados. Se escribe al leer (`ON CONFLICT DO NOTHING`). Borrar una
+  fuente se lleva sus meses («nunca entró»); apagarla, no.
+- **Saldos** (`ahorro_saldos`): lo que el dueño dice que tiene, uno por día;
+  repetir el día lo corrige. «Deberías tener» = último saldo + lo que entró y
+  salió después. Cada saldo nuevo se cuadra con el anterior: «se escaparon $X»
+  o «tienes $X más de lo que la app vio». Solo los 4 últimos; lo anterior llega
+  sumado por mes para no gastar cuota de Neon.
+- Fechas con la regla de `app-time.ts`. El interruptor del negocio del Plan
+  elige entre los dos ámbitos, que el servidor calcula ya hechos.
 
 ---
 

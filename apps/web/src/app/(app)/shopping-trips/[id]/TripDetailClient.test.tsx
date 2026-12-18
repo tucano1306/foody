@@ -47,6 +47,7 @@ const TRIP: ShoppingTripDetail = {
   notes: null,
   kind: 'grocery',
   businessShare: 0,
+  paidWithCredit: false,
   userId: 'u',
   createdAt: '2026-10-21T22:03:13.000Z',
   updatedAt: '2026-10-21T22:03:13.000Z',
@@ -102,5 +103,26 @@ describe('TripDetailClient — editar no borra los precios del súper', () => {
       { productId: 'cafe', quantity: 1, unitPrice: 8.97 },
       { productId: 'adobo', quantity: 1, unitPrice: 3.5 },
     ]);
+  });
+});
+
+describe('TripDetailClient — 💳 con tarjeta', () => {
+  it('se cambia con un toque, sin entrar a editar, y relee la página', async () => {
+    render(<TripDetailClient trip={TRIP} products={[]} />);
+    const interruptor = screen.getByRole('button', { name: /con tarjeta de crédito/i });
+    expect(interruptor).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(interruptor);
+    expect(interruptor).toHaveAttribute('aria-pressed', 'true');
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+    expect(cuerpoDelGuardado()).toEqual({ paidWithCredit: true });
+  });
+
+  it('si el servidor no lo guarda, vuelve como estaba', async () => {
+    fetchMock.mockResolvedValueOnce(new Response('{}', { status: 500 }));
+    render(<TripDetailClient trip={{ ...TRIP, paidWithCredit: true }} products={[]} />);
+    const interruptor = screen.getByRole('button', { name: /con tarjeta de crédito/i });
+    fireEvent.click(interruptor);
+    expect(interruptor).toHaveAttribute('aria-pressed', 'false');
+    await waitFor(() => expect(interruptor).toHaveAttribute('aria-pressed', 'true'));
   });
 });

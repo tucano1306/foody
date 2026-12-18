@@ -22,6 +22,7 @@ import AbonoDeMeta, { cargarDestinoDelAbono, type DestinoAbierto } from './Abono
 import AdviceFeed from './AdviceFeed';
 import BusinessPanel from './BusinessPanel';
 import CashFlowCard from './CashFlowCard';
+import AhorroCard from './AhorroCard';
 import ContributeModal from './ContributeModal';
 import DebtPanel from './DebtPanel';
 import GoalReorderList from './GoalReorderList';
@@ -719,6 +720,18 @@ export default function FinancePlanView({ initialData }: Props) {
         onOpenDebts={() => router.push(personalOnly ? '/debts?scope=personal' : '/debts')}
         onOpenTrips={() => router.push(personalOnly ? '/shopping-trips?scope=personal' : '/shopping-trips')}
       />
+
+      {/* ─── Ahorro: de un mes al siguiente ──────────────────────────────── */}
+      {/* El mismo ámbito que el resto del Plan: con el negocio fuera, fuera
+          también de lo que entró y salió. */}
+      {data.ahorro && (
+        <AhorroCard
+          ahorro={personalOnly ? data.ahorro.personal : data.ahorro.completo}
+          soloPersonal={personalOnly}
+          onCambio={() => void refresh(true)}
+          onAbrirIngresos={() => setModal({ kind: 'income' })}
+        />
+      )}
 
       {/* ─── Compras reales ──────────────────────────────────────────────── */}
       <GrocerySpendCard

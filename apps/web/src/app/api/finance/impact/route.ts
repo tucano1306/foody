@@ -24,7 +24,8 @@ export async function GET(request: NextRequest) {
   }
   const amount = Math.min(raw, 1_000_000);
 
-  const plan = await getFinancePlan(user.userId);
+  // Sin el ahorro: aquí solo cuentan las cifras del mes.
+  const plan = await getFinancePlan(user.userId, 0, { conAhorro: false });
   const result = computeExpenseImpact({
     amount,
     goals: plan.goals,
