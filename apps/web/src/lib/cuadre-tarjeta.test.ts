@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  cierreSinCuadrar,
+  ultimoCierreAntesDe,
   ajustesDeCuadre,
   diaDeVencimiento,
   diaDelEstado,
@@ -76,7 +78,12 @@ describe('leerCuadre', () => {
   };
 
   it('acepta el estado de octubre de la 2741', () => {
-    expect(leerCuadre(BUENO)).toEqual(BUENO);
+    expect(leerCuadre(BUENO)).toEqual({ ...BUENO, interestCharged: null });
+  });
+
+  it('el interés cobrado es opcional, y uno negativo no pasa', () => {
+    expect(leerCuadre({ ...BUENO, interestCharged: 0.35 })).toMatchObject({ interestCharged: 0.35 });
+    expect(leerCuadre({ ...BUENO, interestCharged: -1 })).toHaveProperty('error');
   });
 
   it('sin cierre o sin mínimo no hay cuadre', () => {
@@ -214,5 +221,22 @@ describe('diaDelEstado', () => {
     expect(cuadra(31)).toBe(true);
     expect(cuadra(28)).toBe(true);
     expect(cuadra(25)).toBe(false);
+  });
+});
+
+describe('un estado que ya no es el último', () => {
+  it('lo es cuando cerró otro ciclo después', () => {
+    expect(cierreSinCuadrar({ closingDate: '2026-04-20' }, 20, '2026-06-22')).toBe('2026-06-20');
+  });
+  it('no lo es el del último cierre, ni el mismo día en que cierra el siguiente', () => {
+    expect(cierreSinCuadrar({ closingDate: '2026-05-20' }, 20, '2026-06-20')).toBeNull();
+    expect(cierreSinCuadrar({ closingDate: '2026-05-20' }, 20, '2026-06-21')).toBe('2026-06-20');
+  });
+  it('un cierre movido un día no lo hace viejo', () => {
+    expect(cierreSinCuadrar({ closingDate: '2026-06-19' }, 20, '2026-06-25')).toBeNull();
+  });
+  it('cierra el 31 también en febrero, y cruza el año', () => {
+    expect(ultimoCierreAntesDe(31, '2027-03-02')).toBe('2027-02-28');
+    expect(ultimoCierreAntesDe(20, '2027-01-05')).toBe('2026-12-20');
   });
 });

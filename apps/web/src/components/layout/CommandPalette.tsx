@@ -76,6 +76,7 @@ export default function CommandPalette({ products }: Props) {
     { id: 'nav-products', icon: CubeIcon, label: 'Ver productos', run: () => router.push('/products') },
     { id: 'nav-new-product', icon: PlusIcon, label: 'Agregar producto', hint: 'Nuevo', run: () => router.push('/products/new') },
     { id: 'nav-payments', icon: CreditCardIcon, label: 'Ver pagos', run: () => router.push('/payments') },
+    { id: 'nav-money', icon: CreditCardIcon, label: 'Mi dinero', run: () => router.push('/money') },
     { id: 'nav-household', icon: BuildingOfficeIcon, label: 'Mi hogar', run: () => router.push('/household') },
   ];
 

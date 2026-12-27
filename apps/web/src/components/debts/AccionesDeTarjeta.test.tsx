@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DebtWithProjection, DebtsSnapshot } from '@/lib/debt-data';
 import { buildPortfolio, projectDebt, type RatePeriod } from '@/lib/debt-engine';
 import DebtsView from './DebtsView';
@@ -116,7 +116,14 @@ function respuesta(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 }
 
+// El estado de la prueba es el del ciclo en curso SOLO en noviembre: con la
+// fecha de verdad, en diciembre ya habría cerrado otro y saldría como viejo.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-10T15:00:00Z') });
+});
+
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   push.mockReset();
   document.body.style.overflow = '';
@@ -131,11 +138,12 @@ describe('el menú «⋯» de una tarjeta con tramos', () => {
     expect(screen.getByRole('button', { name: 'Más acciones de Bank of America ···2741' })).toBeInTheDocument();
   });
 
-  it('las cinco acciones, siempre en el mismo orden', () => {
+  it('las seis acciones, siempre en el mismo orden', () => {
     render(<DebtsView initial={snapshot(TARJETA)} />);
     menuDe('Bank of America ···2741');
     expect(accionesVisibles()).toEqual([
       'Abonar a la tarjeta',
+      'Apuntar una compra',
       'Cuadrar con el estado de cuenta',
       'Condiciones del banco',
       'Pasar a Metas',

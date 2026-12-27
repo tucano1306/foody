@@ -381,6 +381,9 @@ export async function ensureDebtSchema(): Promise<void> {
       PRIMARY KEY (card_group, closing_date)
     )
   `;
+  // El interés que cobró el banco en ese estado, aparte del mínimo: el dueño
+  // leyó el mínimo como si fuera interés porque la app solo guardaba uno.
+  await sql`ALTER TABLE card_statements ADD COLUMN IF NOT EXISTS interest_charged DECIMAL(12,2)`;
   // Las notificaciones de «se acaba el 0 %» ya mandadas. La clave lleva la
   // fecha de fin: si el banco alarga la promoción, los avisos vuelven a salir.
   // Es lo que deja al cron correr a diario sin repetir ninguno (debt-promo.ts).
@@ -767,6 +770,8 @@ export interface CardStatementInfo {
   /** YYYY-MM-DD */
   dueDate: string | null;
   newBalance: number | null;
+  /** El interés que cobró ese estado; null si no se copió. */
+  interestCharged?: number | null;
   /** Abonos a la tarjeta (todos sus tramos) desde el día siguiente al cierre. */
   paidSinceClosing: number;
 }
@@ -872,7 +877,7 @@ function claveDeFecha(value: unknown): string | null {
 export async function ultimosEstadosDeTarjeta(userId: string): Promise<Record<string, CardStatementInfo>> {
   const rows = await sql`
     SELECT DISTINCT ON (s.card_group)
-           s.card_group, s.closing_date, s.minimum_due, s.due_date, s.new_balance,
+           s.card_group, s.closing_date, s.minimum_due, s.due_date, s.new_balance, s.interest_charged,
            COALESCE((
              SELECT SUM(m.amount)
                FROM debt_movements m
@@ -895,6 +900,7 @@ export async function ultimosEstadosDeTarjeta(userId: string): Promise<Record<st
       minimumDue: num(r.minimum_due),
       dueDate: claveDeFecha(r.due_date),
       newBalance: r.new_balance == null ? null : num(r.new_balance),
+      interestCharged: r.interest_charged == null ? null : num(r.interest_charged),
       paidSinceClosing: round2(num(r.paid_since)),
     };
   }
@@ -1822,6 +1828,8 @@ export interface CardStatementInput {
   minimumDue: number;
   /** YYYY-MM-DD */
   dueDate: string | null;
+  /** El interés que cobró ese estado, si se copió. */
+  interestCharged?: number | null;
   /** El saldo de cada tramo según el estado; `apr` si el banco la cambió. */
   tramos: { debtId: string; balance: number; apr: number | null }[];
   /** Saldos del estado que Foody no tenía (un adelanto nunca dado de alta). */
@@ -1964,12 +1972,14 @@ export async function saveCardStatement(
     input.tramos.reduce((sum, t) => sum + t.balance, 0) + input.nuevos.reduce((sum, n) => sum + n.balance, 0),
   );
   await sql`
-    INSERT INTO card_statements (card_group, user_id, closing_date, minimum_due, due_date, new_balance)
-    VALUES (${cardGroup}::uuid, ${userId}, ${input.closingDate}, ${round2(input.minimumDue)}, ${input.dueDate}, ${nuevoSaldo})
+    INSERT INTO card_statements (card_group, user_id, closing_date, minimum_due, due_date, new_balance, interest_charged)
+    VALUES (${cardGroup}::uuid, ${userId}, ${input.closingDate}, ${round2(input.minimumDue)}, ${input.dueDate}, ${nuevoSaldo}, ${input.interestCharged ?? null})
     ON CONFLICT (card_group, closing_date) DO UPDATE
       SET minimum_due = EXCLUDED.minimum_due,
           due_date = EXCLUDED.due_date,
           new_balance = EXCLUDED.new_balance,
+          -- Repetir el cuadre sin copiar el interés no borra el que ya estaba.
+          interest_charged = COALESCE(EXCLUDED.interest_charged, card_statements.interest_charged),
           created_at = now()
   `;
 

@@ -5,7 +5,8 @@ import { motion } from 'framer-motion';
 import { ChevronLeftIcon, ChevronRightIcon, TrashIcon } from '@heroicons/react/24/outline';
 import type { DebtMovement, DebtWithProjection, DebtsSnapshot } from '@/lib/debt-data';
 import { listPeriods, summarizePeriod } from '@/lib/debt-cycles';
-import { buildSchedule, monthlyRateAfterPromo, toMonthlyRate } from '@/lib/debt-engine';
+import { buildSchedule, monthlyRateAfterPromo, toDateKey, toMonthlyRate } from '@/lib/debt-engine';
+import { enPromocion } from '@/lib/card-payment';
 import { promoRisk } from '@/lib/debt-promo';
 import { haptic } from '@/lib/haptic';
 import ModalShell from '@/components/finance/ModalShell';
@@ -574,7 +575,11 @@ export default function DebtDetailSheet({
                 className="mt-2 w-full rounded-2xl border-2 border-sky-200 bg-white px-4 py-2.5 text-sm text-black focus:border-sky-400 focus:outline-none"
               />
               <p className="mt-2 text-[11px] text-slate-500">
-                Sube el saldo y queda en el historial, igual que en tu estado de cuenta.
+                {/* Una compra dentro de un 0 % que solo cubre transferencias
+                    salía gratis en la app y con interés en el banco. */}
+                {debt.cardGroup && debt.promoEndsOn && enPromocion(debt, toDateKey(new Date()))
+                  ? 'Este saldo está al 0 %. Una compra nueva casi siempre va al saldo que cobra interés: apúntala desde el menú «⋯» de la tarjeta.'
+                  : 'Sube el saldo y queda en el historial, igual que en tu estado de cuenta.'}
               </p>
               <div className="mt-3 flex gap-2">
                 <button

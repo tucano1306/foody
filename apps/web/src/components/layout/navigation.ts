@@ -12,6 +12,7 @@ import {
   FlagIcon,
   ScaleIcon,
   MapPinIcon,
+  WalletIcon,
 } from '@heroicons/react/24/outline';
 import {
   HomeIcon as HomeSolid,
@@ -26,6 +27,7 @@ import {
   FlagIcon as FlagSolid,
   ScaleIcon as ScaleSolid,
   MapPinIcon as MapPinSolid,
+  WalletIcon as WalletSolid,
 } from '@heroicons/react/24/solid';
 
 export interface NavDestination {
@@ -46,7 +48,7 @@ export interface NavSection {
 }
 
 /**
- * Las doce secciones de la app, agrupadas. Es la ÚNICA lista: la barra lateral
+ * Las secciones de la app, agrupadas. Es la ÚNICA lista: la barra lateral
  * de escritorio, la barra de pestañas del móvil y la hoja «Más» leen de aquí,
  * así que no puede haber dos menús que se contradigan.
  */
@@ -66,6 +68,8 @@ export const NAV_SECTIONS: readonly NavSection[] = [
   {
     label: 'Finanzas',
     items: [
+      // La primera: junta lo de las otras cuatro, y cada bloque lleva a la suya.
+      { href: '/money', icon: WalletIcon, iconActive: WalletSolid, label: 'Mi dinero' },
       { href: '/budget', icon: BanknotesIcon, iconActive: BanknotesSolid, label: 'Presupuesto' },
       { href: '/payments', icon: CreditCardIcon, iconActive: CardSolid, label: 'Pagos' },
       // Deudas colgaba de Pagos y solo se llegaba por un botón dentro. Son dos

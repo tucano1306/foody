@@ -73,7 +73,9 @@ const LIBROS: Record<string, DebtMovement[]> = {
 
 let fetchMock: ReturnType<typeof vi.fn>;
 
+// En la fecha de verdad, el estado de octubre ya sería uno viejo.
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-10T15:00:00Z') });
   fetchMock = vi.fn(async (url: string) => {
     const m = /^\/api\/debts\/([^/]+)\/movements/.exec(url);
     if (m) return new Response(JSON.stringify(LIBROS[m[1]] ?? []), { status: 200 });
@@ -83,6 +85,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   document.body.style.overflow = '';
 });

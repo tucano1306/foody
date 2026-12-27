@@ -116,6 +116,39 @@ export function diaDelEstado(fecha: string): { dia: number; ultimo: number } {
   return { dia: d, ultimo: new Date(Date.UTC(y, m, 0)).getUTCDate() };
 }
 
+/** Días de margen antes de dar un estado por viejo: el banco mueve el cierre un día o dos. */
+const MARGEN_DEL_CIERRE = 10;
+
+/** El último cierre que ya acabó antes de `hoy`, YYYY-MM-DD. */
+export function ultimoCierreAntesDe(statementDay: number, hoy: string): string {
+  const [y, m, d] = hoy.split('-').map(Number);
+  const cierre = (yy: number, mm: number) => {
+    const f = new Date(Date.UTC(yy, mm, 0));
+    f.setUTCDate(Math.min(statementDay, f.getUTCDate()));
+    return f.toISOString().slice(0, 10);
+  };
+  const deEsteMes = cierre(y, m);
+  return Number(deEsteMes.slice(8)) < d ? deEsteMes : cierre(m === 1 ? y - 1 : y, m === 1 ? 12 : m - 1);
+}
+
+/**
+ * El cierre que falta por cuadrar, o null si el estado guardado es el último.
+ *
+ * La app enseñaba el mínimo del último estado GUARDADO aunque ya hubieran
+ * cerrado otros dos: la tarjeta decía «Mínimo $140» con uno de $100 recién
+ * llegado, y al abonar se proponía el viejo.
+ */
+export function cierreSinCuadrar(
+  estado: { readonly closingDate: string } | null | undefined,
+  statementDay: number | null,
+  hoy: string,
+): string | null {
+  if (!estado || !statementDay || statementDay < 1) return null;
+  const ultimo = ultimoCierreAntesDe(statementDay, hoy);
+  const dias = (Date.parse(ultimo) - Date.parse(estado.closingDate)) / 86_400_000;
+  return dias > MARGEN_DEL_CIERRE ? ultimo : null;
+}
+
 export interface EstadoDelMinimo {
   readonly cubierto: boolean;
   /** Lo que falta para cubrir el mínimo; 0 si ya está. */
@@ -137,6 +170,7 @@ export interface CuadreValido {
   readonly closingDate: string;
   readonly minimumDue: number;
   readonly dueDate: string | null;
+  readonly interestCharged: number | null;
   readonly tramos: { debtId: string; balance: number; apr: number | null }[];
   readonly nuevos: { name: string; balance: number; apr: number; promoEndsOn: string | null }[];
 }
@@ -172,6 +206,10 @@ export function leerCuadre(body: unknown): CuadreValido | { error: string } {
   const dueDate = b.dueDate == null || b.dueDate === '' ? null : fechaValida(b.dueDate);
   if (b.dueDate != null && b.dueDate !== '' && !dueDate) return { error: 'La fecha de vencimiento no es válida' };
 
+  // Opcional: una pantalla sin actualizar no lo manda, y el cuadre vale igual.
+  const interestCharged = b.interestCharged == null ? null : importe(b.interestCharged);
+  if (b.interestCharged != null && interestCharged === null) return { error: 'El interés cobrado tiene que ser un número de 0 en adelante' };
+
   const tramosIn = Array.isArray(b.tramos) ? b.tramos : [];
   const tramos: CuadreValido['tramos'] = [];
   for (const t of tramosIn.slice(0, 12)) {
@@ -200,5 +238,5 @@ export function leerCuadre(body: unknown): CuadreValido | { error: string } {
   }
 
   if (tramos.length === 0 && nuevos.length === 0) return { error: 'No hay saldos que cuadrar' };
-  return { closingDate, minimumDue, dueDate, tramos, nuevos };
+  return { closingDate, minimumDue, dueDate, interestCharged, tramos, nuevos };
 }
