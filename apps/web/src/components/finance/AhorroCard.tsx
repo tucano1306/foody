@@ -99,7 +99,7 @@ export default function AhorroCard({ ahorro, soloPersonal, onCambio, onAbrirIngr
           <button
             type="button"
             onClick={() => setSaldoAbierto(true)}
-            className="mt-3 flex w-full items-center gap-2 rounded-xl bg-white/80 px-3 py-2 text-left"
+            className="mt-3 flex w-full items-center gap-2 rounded-xl bg-[var(--surface-2)] px-3 py-2 text-left"
           >
             <span aria-hidden="true">{frase.emoji}</span>
             <span className="min-w-0 flex-1 text-xs font-bold text-slate-700">{frase.texto}</span>

@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useState } from 'react';
 import ProductCard from '@/components/products/ProductCard';
 import type { Product, StockLevel } from '@foody/types';
@@ -61,7 +62,7 @@ export default function HomeProductSections({ empty: initialEmpty, low: initialL
       {empty.length > 0 && (
         <section>
           <h2 className="text-xl font-semibold text-blue-700 mb-4 flex items-center gap-2">
-            <span>🚨</span> Se acabó — prioridad ({empty.length})
+            <Icono e="🚨" /> Se acabó — prioridad ({empty.length})
           </h2>
           <ProductGrid items={empty} onLevelChange={handleLevelChange} />
         </section>
@@ -70,7 +71,7 @@ export default function HomeProductSections({ empty: initialEmpty, low: initialL
       {low.length > 0 && (
         <section>
           <h2 className="text-xl font-semibold text-sky-700 mb-4 flex items-center gap-2">
-            <span>⚠️</span> Queda poco ({low.length})
+            <Icono e="⚠️" /> Queda poco ({low.length})
           </h2>
           <ProductGrid items={low} onLevelChange={handleLevelChange} />
         </section>

@@ -165,7 +165,7 @@ export default function AhorroMesSheet({ mes, hoy, onCambio, onClose }: Props) {
                       className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold transition active:scale-95 disabled:opacity-60 ${
                         t.conTarjeta
                           ? 'bg-sky-600 text-white shadow-sm'
-                          : 'border border-sky-200 bg-white text-slate-400'
+                          : 'border border-sky-200 bg-[var(--surface-2)] text-slate-400'
                       }`}
                     >
                       💳

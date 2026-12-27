@@ -54,15 +54,14 @@ export default function ScopeTabs({ value, onChange, summary, format }: Props) {
               onChange(tab.id);
             }}
             aria-pressed={active}
-            // La pestaña elegida lleva la aurora, como la del dock: la misma
-            // señal de «aquí estás» en toda la app.
+            // La pestaña elegida lleva el marino de la app.
             style={active ? { backgroundImage: 'var(--aurora)' } : undefined}
             className={`flex-1 rounded-xl px-2 py-2.5 transition-all duration-150 active:scale-95 ${
               active ? 'text-white shadow-[var(--glow)]' : 'text-[var(--ink-muted)] hover:bg-[var(--surface)]'
             }`}
           >
             <span className="block text-xs font-bold leading-tight">
-              <span aria-hidden="true">{tab.emoji}</span> {tab.label}
+              {tab.label}
             </span>
             <span
               className={`block text-[11px] font-semibold ${active ? 'text-white/80' : 'text-[var(--ink-subtle)]'}`}

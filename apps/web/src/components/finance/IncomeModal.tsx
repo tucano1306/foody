@@ -107,7 +107,7 @@ function detalle(inc: IncomeSource, now: Date, hoy: string): string {
 }
 
 const inputCls =
-  'w-full px-3 py-2.5 rounded-xl border border-sky-200 bg-white/70 text-black text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-300 transition';
+  'w-full px-3 py-2.5 rounded-xl border border-sky-200 bg-[var(--surface-2)] text-black text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-300 transition';
 
 export default function IncomeModal({ incomes, onCreate, onToggle, onDelete, onUpdateAmount, onClose }: Props) {
   const [name, setName] = useState('');
@@ -245,7 +245,7 @@ export default function IncomeModal({ incomes, onCreate, onToggle, onDelete, onU
             <button
               type="button"
               onClick={() => { haptic(6); setActualizando(inc.id); setNuevoAcumulado(''); }}
-              className="shrink-0 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-sky-700 shadow-sm"
+              className="shrink-0 rounded-full bg-[var(--surface-2)] px-3 py-1 text-[11px] font-bold text-sky-700 shadow-sm"
             >
               Actualizar
             </button>
@@ -307,7 +307,6 @@ export default function IncomeModal({ incomes, onCreate, onToggle, onDelete, onU
     <ModalShell
       title="Tus ingresos"
       emoji="💼"
-      headerClass="from-sky-100 to-blue-100"
       onClose={onClose}
       footer={
         <div className="flex items-center justify-between gap-3">
@@ -392,7 +391,7 @@ export default function IncomeModal({ incomes, onCreate, onToggle, onDelete, onU
                 } ${
                   frequency === f
                     ? 'bg-sky-100 text-sky-700 ring-2 ring-sky-200'
-                    : 'bg-white text-slate-500 border border-sky-200'
+                    : 'bg-[var(--surface-2)] text-slate-500 border border-sky-200'
                 }`}
               >
                 {WIDE_LABEL[f] ?? FREQUENCY_LABEL[f]}

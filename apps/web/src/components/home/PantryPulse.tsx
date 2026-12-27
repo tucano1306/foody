@@ -41,7 +41,7 @@ export default function PantryPulse({ pulso }: Props) {
   // Los tramos van de lo que está bien a lo urgente, de izquierda a derecha:
   // el final de la barra —donde el ojo termina— es lo que pide acción.
   const tramos: readonly Tramo[] = [
-    { clave: 'tengo', etiqueta: 'Tengo', valor: pulso.tengo, color: 'bg-brand-200 dark:bg-brand-900', href: '#productos' },
+    { clave: 'tengo', etiqueta: 'Tengo', valor: pulso.tengo, color: 'bg-brand-200 dark:bg-[var(--line-strong)]', href: '#productos' },
     { clave: 'carrito', etiqueta: 'Carrito', valor: pulso.enCarrito, color: 'bg-sky-400', href: '/supermarket' },
     { clave: 'mitad', etiqueta: 'A la mitad', valor: pulso.mitad, color: 'bg-brand-400', href: '#queda-poco' },
     { clave: 'acabado', etiqueta: 'Se acabó', valor: pulso.acabado, color: 'bg-brand-600', estilo: { backgroundImage: 'var(--aurora)' }, href: '#se-acabo' },

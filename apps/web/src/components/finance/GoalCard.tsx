@@ -206,7 +206,7 @@ export default function GoalCard({ goal, index, onContribute, onEdit, onDelete, 
 
       {/* Diagnóstico */}
       {!done && (
-        <div className="px-4 py-2.5 text-xs text-slate-600 bg-white/60">
+        <div className="px-4 py-2.5 text-xs text-slate-600 bg-[var(--surface-2)]">
           <Diagnostico goal={goal} />
         </div>
       )}
@@ -215,7 +215,7 @@ export default function GoalCard({ goal, index, onContribute, onEdit, onDelete, 
           dinero para lo mismo. Enlazarla la mueve con cada abono y hace que el
           plan la pague con la cuota de la tarjeta. */}
       {!done && goal.kind === 'debt' && !goal.debtId && sugerencia && onLink ? (
-        <div className="flex items-center gap-3 border-t border-sky-100 bg-white/60 px-4 py-2.5">
+        <div className="flex items-center gap-3 border-t border-sky-100 bg-[var(--surface-2)] px-4 py-2.5">
           <p className="flex-1 text-xs text-slate-600">
             💳 ¿Es <strong className="font-bold text-black">{sugerencia.name}</strong>? Enlázala y se moverá con cada abono.
           </p>
@@ -228,14 +228,14 @@ export default function GoalCard({ goal, index, onContribute, onEdit, onDelete, 
           </button>
         </div>
       ) : !done && puedeEnlazar && goal.kind === 'debt' && !goal.debtId && (
-        <div className="flex items-center gap-3 border-t border-sky-100 bg-white/60 px-4 py-2.5">
+        <div className="flex items-center gap-3 border-t border-sky-100 bg-[var(--surface-2)] px-4 py-2.5">
           <p className="flex-1 text-xs text-slate-600">
             💳 ¿Es una de tus tarjetas? Enlázala y el plan no contará la deuda dos veces.
           </p>
           <button
             type="button"
             onClick={() => { haptic(8); onEdit(); }}
-            className="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-bold text-sky-700 shadow-sm"
+            className="shrink-0 rounded-full bg-[var(--surface-2)] px-3 py-1 text-xs font-bold text-sky-700 shadow-sm"
           >
             Enlazar
           </button>
@@ -271,7 +271,7 @@ export default function GoalCard({ goal, index, onContribute, onEdit, onDelete, 
           onClick={() => { haptic(8); onEdit(); }}
           title="Editar meta"
           aria-label="Editar meta"
-          className="p-2.5 rounded-2xl bg-white/70 text-slate-500 hover:bg-slate-100 transition"
+          className="p-2.5 rounded-2xl bg-[var(--surface-2)] text-slate-500 hover:bg-slate-100 transition"
         >
           <PencilSquareIcon className="w-4 h-4" />
         </button>
@@ -280,7 +280,7 @@ export default function GoalCard({ goal, index, onContribute, onEdit, onDelete, 
           onClick={() => { haptic(14); onDelete(); }}
           title="Eliminar meta"
           aria-label="Eliminar meta"
-          className="p-2.5 rounded-2xl bg-white/70 text-slate-400 hover:text-blue-500 hover:bg-blue-50 transition"
+          className="p-2.5 rounded-2xl bg-[var(--surface-2)] text-slate-400 hover:text-blue-500 hover:bg-blue-50 transition"
         >
           <TrashIcon className="w-4 h-4" />
         </button>

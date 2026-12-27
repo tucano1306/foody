@@ -5,7 +5,7 @@
 
 // La aurora más dos chispas cálidas: una celebración toda en azules se ve
 // como un aviso, no como una fiesta.
-const CELEBRATION_COLORS = ['#6162f6', '#8a57f7', '#8f9ffa', '#22d3ee', '#f472b6', '#facc15'];
+const CELEBRATION_COLORS = ['#3f5f8a', '#5f628f', '#7d93b0', '#22d3ee', '#f472b6', '#facc15'];
 
 function reducedMotion(): boolean {
   return (

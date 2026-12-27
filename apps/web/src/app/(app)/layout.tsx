@@ -11,7 +11,6 @@ import PwaInstaller from '@/components/pwa/PwaInstaller';
 import OfflineSync from '@/components/pwa/OfflineSync';
 import FocusRefresh from '@/components/pwa/FocusRefresh';
 import PushNotifications from '@/components/pwa/PushNotifications';
-import FunBackground from '@/components/fx/FunBackground';
 
 export default async function AppLayout({ children }: { readonly children: React.ReactNode }) {
   const session = await getSession();
@@ -31,7 +30,6 @@ export default async function AppLayout({ children }: { readonly children: React
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
-      <FunBackground />
       <PullToRefresh />
       <Navbar user={user} />
 

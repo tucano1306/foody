@@ -75,7 +75,6 @@ export default function OtherExpensesButton({ total }: Props) {
         <ModalShell
           emoji="🧭"
           title="Fuera del super"
-          headerClass="from-blue-100 to-sky-100"
           subtitle={`${fmtMoney(sheetTotal)} este mes en gastos que no son de despensa`}
           onClose={() => setOpen(false)}
         >

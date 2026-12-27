@@ -287,7 +287,7 @@ export default function CategoryDetailSheet({ category, onClose, onChanged }: Pr
           <button
             type="button"
             onClick={() => { setAdding(false); setPicked(null); setSearch(''); }}
-            className="w-full rounded-2xl border border-sky-200 bg-white py-3 text-sm font-bold text-slate-600 transition active:scale-[0.98]"
+            className="w-full rounded-2xl border border-sky-200 bg-[var(--surface-2)] py-3 text-sm font-bold text-slate-600 transition active:scale-[0.98]"
           >
             Cancelar
           </button>
@@ -316,7 +316,7 @@ export default function CategoryDetailSheet({ category, onClose, onChanged }: Pr
                 placeholder="Buscar en tu catálogo…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full rounded-2xl border border-sky-200 bg-white px-4 py-3 text-sm text-slate-800 focus:border-sky-500 focus:outline-none"
+                className="w-full rounded-2xl border border-sky-200 bg-[var(--surface-2)] px-4 py-3 text-sm text-slate-800 focus:border-sky-500 focus:outline-none"
               />
               {catalog === null ? (
                 <p className="py-4 text-center text-xs text-slate-400">Cargando catálogo…</p>
@@ -336,7 +336,7 @@ export default function CategoryDetailSheet({ category, onClose, onChanged }: Pr
                           const last = p.last_purchase_price == null ? null : Number(p.last_purchase_price);
                           setNewAmount(last && last > 0 ? last.toFixed(2) : '');
                         }}
-                        className="flex w-full items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3 text-left transition active:scale-[0.99]"
+                        className="flex w-full items-center justify-between gap-2 rounded-2xl bg-[var(--surface-2)] px-4 py-3 text-left transition active:scale-[0.99]"
                       >
                         <span className="min-w-0 truncate text-sm font-bold text-slate-700">{p.name}</span>
                         <span className="shrink-0 text-xs text-slate-400">{p.category ?? 'Sin categoría'}</span>
@@ -347,7 +347,7 @@ export default function CategoryDetailSheet({ category, onClose, onChanged }: Pr
               )}
             </>
           ) : (
-            <div className="rounded-2xl bg-white p-4">
+            <div className="rounded-2xl bg-[var(--surface-2)] p-4">
               <p className="text-sm font-black text-black">{picked.name}</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <label className="block">
@@ -412,7 +412,7 @@ export default function CategoryDetailSheet({ category, onClose, onChanged }: Pr
               key={t.id}
               type="button"
               onClick={() => { haptic(); router.push(`/shopping-trips/${t.id}`); }}
-              className="flex w-full items-center gap-3 rounded-2xl bg-white px-4 py-3 text-left transition active:scale-[0.99]"
+              className="flex w-full items-center gap-3 rounded-2xl bg-[var(--surface-2)] px-4 py-3 text-left transition active:scale-[0.99]"
             >
               <span className="shrink-0 text-xl" aria-hidden="true">🏪</span>
               <span className="min-w-0 flex-1">
@@ -447,7 +447,7 @@ export default function CategoryDetailSheet({ category, onClose, onChanged }: Pr
             const open = editing === item.id;
             const busy = busyId === item.id;
             return (
-              <div key={item.id} className="overflow-hidden rounded-2xl bg-white">
+              <div key={item.id} className="overflow-hidden rounded-2xl bg-[var(--surface-2)]">
                 <button
                   type="button"
                   onClick={() => (open ? setEditing(null) : startEdit(item))}
@@ -487,7 +487,7 @@ export default function CategoryDetailSheet({ category, onClose, onChanged }: Pr
                           inputMode="decimal"
                           value={qty}
                           onChange={(e) => setQty(e.target.value)}
-                          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm"
+                          className="w-full rounded-xl border border-slate-200 bg-[var(--surface-2)] px-3 py-2.5 text-sm"
                         />
                       </label>
                       <label className="block">
@@ -499,7 +499,7 @@ export default function CategoryDetailSheet({ category, onClose, onChanged }: Pr
                           inputMode="decimal"
                           value={amount}
                           onChange={(e) => setAmount(e.target.value)}
-                          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold"
+                          className="w-full rounded-xl border border-slate-200 bg-[var(--surface-2)] px-3 py-2.5 text-sm font-bold"
                         />
                       </label>
                     </div>
@@ -517,7 +517,7 @@ export default function CategoryDetailSheet({ category, onClose, onChanged }: Pr
                           type="button"
                           disabled={busy}
                           onClick={() => void move(item, c)}
-                          className="rounded-full border border-sky-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-600 transition active:scale-95 disabled:opacity-50"
+                          className="rounded-full border border-sky-200 bg-[var(--surface-2)] px-2.5 py-1.5 text-[11px] font-bold text-slate-600 transition active:scale-95 disabled:opacity-50"
                         >
                           {CATEGORY_EMOJI[c.toLowerCase()] ?? '📦'} {c}
                         </button>
@@ -530,14 +530,14 @@ export default function CategoryDetailSheet({ category, onClose, onChanged }: Pr
                         disabled={busy}
                         onClick={() => void remove(item)}
                         aria-label={`Eliminar ${item.productName}`}
-                        className="shrink-0 rounded-xl border border-blue-200 bg-white p-2.5 text-blue-600 transition active:scale-95 disabled:opacity-50"
+                        className="shrink-0 rounded-xl border border-blue-200 bg-[var(--surface-2)] p-2.5 text-blue-600 transition active:scale-95 disabled:opacity-50"
                       >
                         <TrashIcon className="h-4 w-4" />
                       </button>
                       <button
                         type="button"
                         onClick={() => setEditing(null)}
-                        className="flex-1 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-bold text-slate-600"
+                        className="flex-1 rounded-xl border border-slate-200 bg-[var(--surface-2)] py-2.5 text-xs font-bold text-slate-600"
                       >
                         Cancelar
                       </button>

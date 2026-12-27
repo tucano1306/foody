@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import dynamic from 'next/dynamic';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -881,8 +882,8 @@ export default function SupermarketView({
         <div className="scroll-row flex gap-2 overflow-x-auto -mx-1 px-1">
           {([
             { k: 'all', label: `Todos · ${notInCart.length}` },
-            { k: 'urgent', label: `🚨 Se acabó · ${urgent.length}` },
-            { k: 'low', label: `⚠️ Bajo · ${low.length}` },
+            { k: 'urgent', label: `Se acabó · ${urgent.length}` },
+            { k: 'low', label: `Bajo · ${low.length}` },
           ] as { k: Filter; label: string }[]).map(({ k, label }) => (
             <button
               key={k}
@@ -913,7 +914,7 @@ export default function SupermarketView({
       {/* ─── Search verdict: nothing pending, but maybe already bought ───────── */}
       {searching && visiblePending.length === 0 && visiblePurchased.length > 0 && (
         <div className="flex items-center gap-2.5 bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900 rounded-2xl px-4 py-3">
-          <span className="text-xl shrink-0">✅</span>
+          <Icono e="✅" />
           <p className="text-sm text-sky-800 dark:text-sky-200 leading-snug">
             <strong>Ya está en tu carrito.</strong> Lo encontrarás abajo en «Comprados».
           </p>
@@ -921,7 +922,7 @@ export default function SupermarketView({
       )}
       {searching && visiblePending.length === 0 && visiblePurchased.length === 0 && (
         <div className="text-center py-8 px-4 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700">
-          <p className="text-3xl mb-2">🔍</p>
+          <p className="mb-2"><Icono e="🔍" className="h-7 w-7" /></p>
           <p className="text-sm text-slate-500 dark:text-slate-400">No está en la lista de hoy</p>
           {search.trim() && (
             <motion.button
@@ -934,8 +935,7 @@ export default function SupermarketView({
               className="animate-glow mt-4 w-full flex flex-col items-center gap-1 px-5 py-4 rounded-2xl bg-linear-to-r from-sky-500 to-sky-600 hover:from-sky-600 hover:to-sky-700 text-white shadow-xl shadow-sky-500/40 transition"
             >
               <span className="flex items-center gap-2 text-base font-black">
-                <span className="text-xl" aria-hidden="true">🔎➕</span>
-                Buscar «{search.trim()}» en tu despensa
+                                Buscar «{search.trim()}» en tu despensa
               </span>
               <span className="text-xs font-semibold opacity-90">y agregarlo a la lista de hoy</span>
             </motion.button>
@@ -957,7 +957,7 @@ export default function SupermarketView({
         <section>
           <div className="flex items-center justify-between mb-3 px-1">
             <h2 className="text-sm font-bold text-slate-700 dark:text-slate-300">
-              🛒 Por comprar
+              Por comprar
             </h2>
             <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">
               {visiblePending.length} {pluralize(visiblePending.length, 'producto', 'productos')}
@@ -992,7 +992,7 @@ export default function SupermarketView({
           las dos pantallas parecían contar mal. */}
       {apartados.length > 0 && !searching && (
         <p className="px-1 text-[11px] text-slate-500 dark:text-slate-400">
-          🚫 No estaban en el súper:{' '}
+          No estaban en el súper:{' '}
           <span className="font-semibold text-slate-600 dark:text-slate-300">
             {apartados.map((a) => a.name).join(', ')}
           </span>
@@ -1005,7 +1005,7 @@ export default function SupermarketView({
         <section>
           <div className="flex items-center justify-between mb-3 px-1">
             <h2 className="text-sm font-bold text-slate-700 dark:text-slate-300">
-              ✔️ Comprados
+              Comprados
             </h2>
             <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">
               {visiblePurchasedTotal > 0
@@ -1170,7 +1170,7 @@ export default function SupermarketView({
 
           <div className="relative w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 max-h-[88dvh] flex flex-col">
             <div className="flex items-center justify-between mb-5">
-              <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">🛒 Finalizar compra</h2>
+              <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">Finalizar compra</h2>
               <button
                 onClick={() => setShowModal(false)}
                 className="w-8 h-8 flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 transition"
@@ -1223,7 +1223,7 @@ export default function SupermarketView({
             {runningTotal > 0 && (
               <div className="flex items-center justify-between bg-sky-50 border border-sky-200 rounded-xl px-3 py-2 mb-3 mt-2">
                 <span className="text-sm text-sky-700 font-medium">
-                  💰 Suma de tus precios ({pricedCount}/{inCart.length})
+                  Suma de tus precios ({pricedCount}/{inCart.length})
                 </span>
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-sky-700">${runningTotal.toFixed(2)}</span>
@@ -1374,7 +1374,7 @@ function ProductPurchaseCard({
               sizes="(max-width: 640px) 50vw, 25vw"
             />
           ) : (
-            <span className="absolute inset-0 flex items-center justify-center text-4xl opacity-40 bg-linear-to-br from-sky-50 to-slate-100 dark:from-slate-800 dark:to-slate-900">
+            <span className="emoji-sobrio absolute inset-0 flex items-center justify-center text-4xl opacity-40 bg-linear-to-br from-sky-50 to-slate-100 dark:from-slate-800 dark:to-slate-900">
               {categoryEmoji(product.category)}
             </span>
           )}
@@ -1390,7 +1390,7 @@ function ProductPurchaseCard({
  urgent ? 'text-blue-600' : 'text-sky-600'
  }`}
             >
-              {urgent ? '🚨 Urgente' : '⚠️ Bajo'}
+              {urgent ? 'Urgente' : 'Bajo'}
             </span>
           )}
 
@@ -1507,7 +1507,7 @@ function CartSheet({
       >
         <div className="flex items-center justify-between gap-3 mb-4">
           <div className="min-w-0">
-            <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">🛒 Tu carrito</h2>
+            <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">Tu carrito</h2>
             <p className="text-[11px] text-slate-400">
               {lines.length} {pluralize(lines.length, 'producto', 'productos')}
               {sinPrecio > 0 && ` · ${sinPrecio} sin precio`}
@@ -1537,7 +1537,7 @@ function CartSheet({
                   {item.product.photoUrl ? (
                     <Image src={item.product.photoUrl} alt="" fill className="object-cover" sizes="44px" />
                   ) : (
-                    <span className="absolute inset-0 flex items-center justify-center text-lg opacity-50">
+                    <span className="emoji-sobrio absolute inset-0 flex items-center justify-center text-lg opacity-50">
                       {categoryEmoji(item.product.category)}
                     </span>
                   )}
@@ -1681,7 +1681,7 @@ function PriceEditorSheet({
                 <span className="absolute bottom-0.5 right-0.5 w-4 h-4 rounded-full bg-black/45 text-white text-[11px] flex items-center justify-center">🔍</span>
               </>
             ) : (
-              <span className="absolute inset-0 flex items-center justify-center text-xl">
+              <span className="emoji-sobrio absolute inset-0 flex items-center justify-center text-xl">
                 {categoryEmoji(product.category)}
               </span>
             )}
@@ -1801,7 +1801,7 @@ function PriceEditorSheet({
                             : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500'
                         }`}
                       >
-                        📦 Por unidad
+                        Por unidad
                       </button>
                       <button
                         type="button"
@@ -1813,7 +1813,7 @@ function PriceEditorSheet({
                             : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500'
                         }`}
                       >
-                        ⚖️ Por libra
+                        Por libra
                       </button>
                     </div>
 
@@ -1963,7 +1963,7 @@ function PriceEditorSheet({
               onClick={() => { onMarkBought(); onClose(); }}
               className="w-full py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm transition active:scale-[0.98]"
             >
-              🛒 Marcar como comprado
+              Marcar como comprado
             </button>
           )}
           {onReturnToPending && (
@@ -1999,7 +1999,7 @@ function PriceEditorSheet({
                 onClick={() => onRemoveFromList('hoy-no')}
                 className="py-2.5 rounded-2xl text-slate-500 font-semibold text-xs hover:bg-slate-50 dark:hover:bg-slate-800 transition"
               >
-                🚫 No estaba en el súper
+                No estaba en el súper
               </button>
             </div>
           )}
@@ -2145,9 +2145,9 @@ function AddProductSheet({
   }
 
   function stockBadge(level: PantryPick['stockLevel']) {
-    if (level === 'empty') return <span className="text-[11px] font-bold text-blue-600 bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded-full shrink-0">🚨 Se acabó</span>;
-    if (level === 'half') return <span className="text-[11px] font-bold text-sky-600 bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded-full shrink-0">⚠️ Bajo</span>;
-    return <span className="text-[11px] font-bold text-sky-600 bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded-full shrink-0">✅ Tengo</span>;
+    if (level === 'empty') return <span className="text-[11px] font-bold text-blue-600 bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded-full shrink-0">Se acabó</span>;
+    if (level === 'half') return <span className="text-[11px] font-bold text-sky-600 bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded-full shrink-0">Bajo</span>;
+    return <span className="text-[11px] font-bold text-sky-600 bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded-full shrink-0">Tengo</span>;
   }
 
   return (
@@ -2162,7 +2162,7 @@ function AddProductSheet({
 
       <div className="relative w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 h-[80dvh] flex flex-col">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">➕ Agregar a la lista</h2>
+          <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">Agregar a la lista</h2>
           <button
             onClick={onClose}
             className="w-8 h-8 flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 transition"
@@ -2206,7 +2206,7 @@ function AddProductSheet({
                 {p.photoUrl ? (
                   <Image src={p.photoUrl} alt={p.name} fill className="object-cover" sizes="44px" />
                 ) : (
-                  <span className="absolute inset-0 flex items-center justify-center text-lg opacity-50">
+                  <span className="emoji-sobrio absolute inset-0 flex items-center justify-center text-lg opacity-50">
                     {categoryEmoji(p.category)}
                   </span>
                 )}

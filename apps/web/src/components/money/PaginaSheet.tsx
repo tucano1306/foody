@@ -10,9 +10,9 @@ import { haptic } from '@/lib/haptic';
 import { guardar } from './guardar';
 
 const nombreDe = (p: Pieza) => {
-  if (typeof p !== 'string') return `📊 ${p.titulo}`;
+  if (typeof p !== 'string') return p.titulo;
   const o = OBJETIVOS.find((x) => x.id === p);
-  return `${o?.emoji} ${o?.bloque}`;
+  return o?.bloque ?? p;
 };
 
 const BOTON = 'grid h-11 w-11 shrink-0 place-items-center rounded-full text-[var(--ink-muted)] disabled:opacity-25';
@@ -75,7 +75,7 @@ export default function PaginaSheet({ pagina, onClose, onGuardado }: {
           <h3 className="mt-5 text-xs font-bold text-slate-600">Añadir</h3>
           <div className="mt-2 flex flex-wrap gap-2">
             {faltan.map((o) => (
-              <button key={o.id} type="button" onClick={() => setPiezas((prev) => [...prev, o.id])} className="rounded-full border border-sky-200 bg-white px-4 py-2.5 text-sm font-bold text-black">
+              <button key={o.id} type="button" onClick={() => setPiezas((prev) => [...prev, o.id])} className="rounded-full border border-sky-200 bg-[var(--surface-2)] px-4 py-2.5 text-sm font-bold text-black">
                 ＋ {o.bloque}
               </button>
             ))}

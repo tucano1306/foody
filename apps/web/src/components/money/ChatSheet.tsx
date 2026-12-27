@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpIcon, StopIcon } from '@heroicons/react/24/solid';
 import ModalShell from '@/components/finance/ModalShell';
@@ -53,7 +54,7 @@ export default function ChatSheet({ d, chat, pagina, onFijar, onClose }: {
             }}
             placeholder="Pregunta sobre tu dinero"
             aria-label="Tu pregunta"
-            className="field-sizing-content max-h-32 min-h-12 min-w-0 flex-1 resize-none rounded-3xl border border-sky-200 bg-white px-4 py-3 text-base text-black placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-300"
+            className="field-sizing-content max-h-32 min-h-12 min-w-0 flex-1 resize-none rounded-3xl border border-sky-200 bg-[var(--surface-2)] px-4 py-3 text-base text-black placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-300"
           />
           {respondiendo ? (
             <button type="button" onClick={chat.parar} aria-label="Parar" className={`grid h-12 w-12 shrink-0 place-items-center rounded-full ${BTN_SOFT}`}><StopIcon className="h-5 w-5" /></button>
@@ -77,7 +78,7 @@ export default function ChatSheet({ d, chat, pagina, onFijar, onClose }: {
           {mensajes.map((m, i) =>
             m.de === 'yo' ? (
               // La conversación solo crece por el final: el índice identifica.
-              <p key={i} className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-3xl rounded-br-lg bg-[#4a4af4] px-4 py-2.5 text-sm font-medium text-white">{m.texto}</p>
+              <p key={i} className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-3xl rounded-br-lg bg-[#1b3a63] px-4 py-2.5 text-sm font-medium text-white">{m.texto}</p>
             ) : (
               <div key={i} className="space-y-3">
                 {partirRespuesta(m.texto).map((p, j) => {
@@ -99,7 +100,7 @@ export default function ChatSheet({ d, chat, pagina, onFijar, onClose }: {
           )}
           {esperando && <p className="animate-pulse text-sm font-bold text-slate-600">Mirando tus números…</p>}
         </div>
-        {error && <p role="alert" className={`rounded-2xl px-4 py-3 text-sm font-bold text-black ${CARD}`}>⚠️ {error}</p>}
+        {error && <p role="alert" className={`rounded-2xl px-4 py-3 text-sm font-bold text-black ${CARD}`}><Icono e="⚠️" className="mr-2 h-4 w-4" />{error}</p>}
         {mensajes.length > 0 && !respondiendo && (
           <button type="button" onClick={chat.empezar} className="py-2 text-xs font-bold text-[var(--accent)]">Empezar de nuevo</button>
         )}

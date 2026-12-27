@@ -34,7 +34,6 @@ export default function ScopeDetailSheet({ side, data, onClose }: Props) {
     <ModalShell
       emoji={meta.emoji}
       title={meta.title}
-      headerClass={meta.header}
       subtitle={`${fmtMoney(data.expenses)} al mes, repartidos así`}
       onClose={onClose}
     >
@@ -46,7 +45,7 @@ export default function ScopeDetailSheet({ side, data, onClose }: Props) {
 
       <div className="space-y-3">
         {data.expenseGroups.map((group) => (
-          <div key={group.key} className="overflow-hidden rounded-2xl bg-white">
+          <div key={group.key} className="overflow-hidden rounded-2xl bg-[var(--surface-2)]">
             <div className="flex items-center justify-between gap-3 border-b border-sky-100 bg-sky-50/70 px-4 py-2.5">
               <span className="flex items-center gap-2 text-xs font-black text-slate-600">
                 <span aria-hidden="true">{group.emoji}</span>
@@ -98,7 +97,7 @@ export default function ScopeDetailSheet({ side, data, onClose }: Props) {
       {/* Lo que entra por este lado. Solo si hay algo: en el lado personal sin
           ingresos cargados, una fila «$0» no aporta nada. */}
       {data.incomeItems.length > 0 && (
-        <div className="mt-3 overflow-hidden rounded-2xl bg-white">
+        <div className="mt-3 overflow-hidden rounded-2xl bg-[var(--surface-2)]">
           <div className="flex items-center justify-between gap-3 border-b border-sky-100 bg-sky-50/70 px-4 py-2.5">
             <span className="text-xs font-black text-slate-600">
               💼 Lo que entra por este lado

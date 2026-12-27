@@ -52,10 +52,10 @@ const FILTERS: ReadonlyArray<{ key: StockFilter; label: string }> = [
 ];
 
 function healthConfig(pct: number): { emoji: string; label: string; from: string; to: string } {
-  if (pct >= 80) return { emoji: '😄', label: '¡Despensa saludable!', from: '#4b9bff', to: '#165fcc' };
-  if (pct >= 50) return { emoji: '🙂', label: 'Vas bien, ojo con lo que falta', from: '#1a6fe6', to: '#165fcc' };
-  if (pct >= 25) return { emoji: '😟', label: 'Varios productos por reponer', from: '#a37dff', to: '#7640e6' };
-  return { emoji: '😱', label: '¡Tu despensa pide auxilio!', from: '#a37dff', to: '#4f279e' };
+  if (pct >= 80) return { emoji: '😄', label: '¡Despensa saludable!', from: '#7d93b0', to: '#2f4d75' };
+  if (pct >= 50) return { emoji: '🙂', label: 'Vas bien, ojo con lo que falta', from: '#3d5f8c', to: '#2f4d75' };
+  if (pct >= 25) return { emoji: '😟', label: 'Varios productos por reponer', from: '#8486ae', to: '#4b4e78' };
+  return { emoji: '😱', label: '¡Tu despensa pide auxilio!', from: '#8486ae', to: '#4f279e' };
 }
 
 /** Game-style meter: % of the pantry that's fully stocked. */

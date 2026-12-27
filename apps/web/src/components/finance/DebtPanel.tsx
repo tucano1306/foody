@@ -51,7 +51,7 @@ export default function DebtPanel({ debts }: Props) {
             initial={{ opacity: 0, x: -10 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: i * 0.07 }}
-            className="rounded-2xl bg-white/70 px-3 py-2.5"
+            className="rounded-2xl bg-[var(--surface-2)] px-3 py-2.5"
           >
             <div className="flex items-center gap-2.5">
               <span
@@ -71,7 +71,7 @@ export default function DebtPanel({ debts }: Props) {
                 {fmtMoney(debt.debt)}
               </span>
             </div>
-            <div className="h-1.5 rounded-full bg-white mt-2 overflow-hidden">
+            <div className="h-1.5 rounded-full bg-[var(--surface-2)] mt-2 overflow-hidden">
               <motion.div
                 className="h-full rounded-full bg-linear-to-r from-blue-400 to-blue-400"
                 initial={{ width: 0 }}
@@ -83,7 +83,7 @@ export default function DebtPanel({ debts }: Props) {
         ))}
       </ol>
 
-      <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-white/70 px-4 py-3">
+      <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-[var(--surface-2)] px-4 py-3">
         <div>
           <p className="text-[11px] text-slate-500 font-bold">Abono sugerido</p>
           <p className="text-lg font-black text-black tabular-nums">

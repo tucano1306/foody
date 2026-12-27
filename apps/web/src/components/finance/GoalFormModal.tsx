@@ -69,7 +69,7 @@ const TEMPLATES: readonly Template[] = [
 const EMOJI_CHOICES = ['✈️', '🏖️', '💳', '🏠', '🚗', '💻', '🎓', '💍', '🛟', '🎸', '🏥', '🎁'];
 
 const inputCls =
- 'w-full px-3 py-2.5 rounded-xl border border-sky-200 bg-white/70 text-black text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-300 transition';
+ 'w-full px-3 py-2.5 rounded-xl border border-sky-200 bg-[var(--surface-2)] text-black text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-300 transition';
 
 const labelCls = 'block text-xs font-bold text-slate-600 mb-1.5';
 
@@ -160,7 +160,6 @@ export default function GoalFormModal({ goal, preset, monthlyAvailable, debts, o
  <ModalShell
  title={editing ? 'Editar meta' : 'Nueva meta'}
  emoji={emoji}
- headerClass={meta.gradient}
  onClose={onClose}
  footer={
  <div className="flex gap-3">
@@ -197,7 +196,7 @@ export default function GoalFormModal({ goal, preset, monthlyAvailable, debts, o
  className={`flex flex-col items-center gap-1 py-2.5 rounded-2xl border text-[11px] font-semibold transition ${
                     active
                       ? `${KIND_META[t.kind].chip} border-transparent shadow-sm scale-[1.03]`
-                      : 'bg-white/70 border-sky-200 text-slate-500 hover:bg-slate-100'
+                      : 'bg-[var(--surface-2)] border-sky-200 text-slate-500 hover:bg-slate-100'
                   }`}
                 >
                   <span className="text-lg leading-none" aria-hidden="true">{t.emoji}</span>
@@ -226,7 +225,7 @@ export default function GoalFormModal({ goal, preset, monthlyAvailable, debts, o
                 type="button"
                 onClick={() => { setEmoji(e); haptic(6); }}
                 className={`w-8 h-8 rounded-xl text-base transition ${
-                  emoji === e ? 'bg-sky-100 ring-2 ring-sky-300 scale-110' : 'bg-white/70 hover:bg-slate-100'
+                  emoji === e ? 'bg-sky-100 ring-2 ring-sky-300 scale-110' : 'bg-[var(--surface-2)] hover:bg-slate-100'
                 }`}
                 aria-label={`Usar ${e}`}
               >
@@ -267,7 +266,7 @@ export default function GoalFormModal({ goal, preset, monthlyAvailable, debts, o
                   className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition ${
                     debtId === d.id
                       ? 'bg-sky-500 text-white'
-                      : 'bg-white text-slate-600 ring-1 ring-sky-200'
+                      : 'bg-[var(--surface-2)] text-slate-600 ring-1 ring-sky-200'
                   }`}
                 >
                   <span className="min-w-0">
@@ -355,7 +354,7 @@ export default function GoalFormModal({ goal, preset, monthlyAvailable, debts, o
               aria-pressed={sigueFecha}
               onClick={() => { haptic(6); setSigueFecha(!sigueFecha); }}
               className={`mt-2 rounded-full px-3 py-1.5 text-xs font-bold transition active:scale-95 ${
-                sigueFecha ? 'bg-sky-500 text-white' : 'bg-white text-slate-600 ring-1 ring-sky-200'
+                sigueFecha ? 'bg-sky-500 text-white' : 'bg-[var(--surface-2)] text-slate-600 ring-1 ring-sky-200'
               }`}
             >
               🔗 La fecha de la tarjeta
@@ -387,7 +386,7 @@ export default function GoalFormModal({ goal, preset, monthlyAvailable, debts, o
                     { label: 'por semana', value: preview.weekly },
                     { label: 'por día', value: preview.daily },
                   ].map((row) => (
-                    <div key={row.label} className="rounded-xl bg-white/70 py-2">
+                    <div key={row.label} className="rounded-xl bg-[var(--surface-2)] py-2">
                       <p className="text-base font-black text-black tabular-nums leading-tight">
                         {fmtMoneyFine(Math.round(row.value * 100) / 100)}
                       </p>

@@ -741,7 +741,7 @@ export default function ProductForm({ product, inHousehold, isOwner = true }: Pr
                 <Image src={repetido.photoUrl} alt="" fill sizes="48px" className="object-cover" />
               </span>
             ) : (
-              <span className="w-12 h-12 rounded-xl bg-white flex items-center justify-center text-2xl shrink-0" aria-hidden="true">
+              <span className="emoji-sobrio w-12 h-12 rounded-xl bg-white flex items-center justify-center text-2xl shrink-0" aria-hidden="true">
                 {categoryEmoji(form.category)}
               </span>
             )}

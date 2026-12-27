@@ -239,7 +239,6 @@ export default function ExpenseDetailSheet({ expenseKind, onClose, onChanged }: 
     <ModalShell
       emoji={meta.emoji}
       title={meta.groupLabel}
-      headerClass="from-blue-100 to-sky-100"
       subtitle={
         expenses === null
           ? 'Cargando…'
@@ -251,7 +250,7 @@ export default function ExpenseDetailSheet({ expenseKind, onClose, onChanged }: 
           <button
             type="button"
             onClick={() => setAdding(false)}
-            className="w-full rounded-2xl border border-sky-200 bg-white py-3 text-sm font-bold text-slate-600 transition active:scale-[0.98]"
+            className="w-full rounded-2xl border border-sky-200 bg-[var(--surface-2)] py-3 text-sm font-bold text-slate-600 transition active:scale-[0.98]"
           >
             Cancelar
           </button>
@@ -271,7 +270,7 @@ export default function ExpenseDetailSheet({ expenseKind, onClose, onChanged }: 
 
       {/* ── Alta ──────────────────────────────────────────────────────────── */}
       {expenses !== null && adding && (
-        <div className="rounded-2xl bg-white p-4">
+        <div className="rounded-2xl bg-[var(--surface-2)] p-4">
           <label className="block">
             <span className="mb-1 block text-[11px] font-bold text-slate-400">
               Dónde
@@ -334,7 +333,7 @@ export default function ExpenseDetailSheet({ expenseKind, onClose, onChanged }: 
             const open = editing === e.id;
             const busy = busyId === e.id;
             return (
-              <div key={e.id} className="overflow-hidden rounded-2xl bg-white">
+              <div key={e.id} className="overflow-hidden rounded-2xl bg-[var(--surface-2)]">
                 <button
                   type="button"
                   onClick={() => {
@@ -377,7 +376,7 @@ export default function ExpenseDetailSheet({ expenseKind, onClose, onChanged }: 
                         type="text"
                         value={store}
                         onChange={(ev) => setStore(ev.target.value)}
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm"
+                        className="w-full rounded-xl border border-slate-200 bg-[var(--surface-2)] px-3 py-2.5 text-sm"
                       />
                     </label>
                     <div className="mt-2 grid grid-cols-2 gap-2">
@@ -390,7 +389,7 @@ export default function ExpenseDetailSheet({ expenseKind, onClose, onChanged }: 
                           inputMode="decimal"
                           value={amount}
                           onChange={(ev) => setAmount(ev.target.value)}
-                          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold"
+                          className="w-full rounded-xl border border-slate-200 bg-[var(--surface-2)] px-3 py-2.5 text-sm font-bold"
                         />
                       </label>
                       <label className="block">
@@ -401,7 +400,7 @@ export default function ExpenseDetailSheet({ expenseKind, onClose, onChanged }: 
                           type="date"
                           value={date}
                           onChange={(ev) => setDate(ev.target.value)}
-                          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm"
+                          className="w-full rounded-xl border border-slate-200 bg-[var(--surface-2)] px-3 py-2.5 text-sm"
                         />
                       </label>
                     </div>
@@ -420,7 +419,7 @@ export default function ExpenseDetailSheet({ expenseKind, onClose, onChanged }: 
                           type="button"
                           disabled={busy}
                           onClick={() => void move(e, k.kind)}
-                          className="rounded-full border border-sky-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-600 transition active:scale-95 disabled:opacity-50"
+                          className="rounded-full border border-sky-200 bg-[var(--surface-2)] px-2.5 py-1.5 text-[11px] font-bold text-slate-600 transition active:scale-95 disabled:opacity-50"
                         >
                           {k.emoji} {k.label}
                         </button>
@@ -433,14 +432,14 @@ export default function ExpenseDetailSheet({ expenseKind, onClose, onChanged }: 
                         disabled={busy}
                         onClick={() => void remove(e)}
                         aria-label={`Eliminar ${e.storeName ?? 'gasto'}`}
-                        className="shrink-0 rounded-xl border border-blue-200 bg-white p-2.5 text-blue-600 transition active:scale-95 disabled:opacity-50"
+                        className="shrink-0 rounded-xl border border-blue-200 bg-[var(--surface-2)] p-2.5 text-blue-600 transition active:scale-95 disabled:opacity-50"
                       >
                         <TrashIcon className="h-4 w-4" />
                       </button>
                       <button
                         type="button"
                         onClick={() => setEditing(null)}
-                        className="flex-1 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-bold text-slate-600"
+                        className="flex-1 rounded-xl border border-slate-200 bg-[var(--surface-2)] py-2.5 text-xs font-bold text-slate-600"
                       >
                         Cancelar
                       </button>

@@ -84,7 +84,7 @@ export default function GrocerySpendCard({ groceries: g, history }: Props) {
           compras todavía, mostraba "cerrarás en $0" y "vas $500 por debajo del
           límite", que es ruido disfrazado de dato. */}
       {!g.paceIsMeaningful ? (
-        <div className="rounded-2xl bg-white/70 p-4 flex items-center gap-3">
+        <div className="rounded-2xl bg-[var(--surface-2)] p-4 flex items-center gap-3">
           <span className="text-2xl" aria-hidden="true">🧾</span>
           <p className="text-sm text-slate-600">
             {g.spentThisMonth > 0
@@ -93,7 +93,7 @@ export default function GrocerySpendCard({ groceries: g, history }: Props) {
           </p>
         </div>
       ) : (
-      <div className="rounded-2xl bg-white/70 p-4">
+      <div className="rounded-2xl bg-[var(--surface-2)] p-4">
         <div className="flex items-baseline justify-between mb-2">
           <span className="text-[11px] font-bold text-slate-500">
             Ritmo del mes · día {g.daysElapsed} de {g.daysInMonth}

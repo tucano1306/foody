@@ -61,12 +61,12 @@ function getUrgency(isPaid: boolean, daysUntilDue: number): Urgency {
  * que es exactamente la jerarquía que interesa: lo pendiente destaca solo.
  */
 function getCircleColor(urgency: Urgency, isPaid: boolean): string {
-  if (isPaid) return '#d3daff';       // sky-200, apagado
-  if (urgency === 'overdue') return '#6230c4'; // blue-700, lo más oscuro
-  if (urgency === 'today') return '#7640e6';   // blue-600
-  if (urgency === 'urgent') return '#8a57f7';  // blue-500
-  if (urgency === 'upcoming') return '#1a6fe6'; // sky-500
-  return '#a8b9ff';                    // sky-300, sin prisa
+  if (isPaid) return '#d8dfe8';       // sky-200, apagado
+  if (urgency === 'overdue') return '#3c3f62'; // blue-700, lo más oscuro
+  if (urgency === 'today') return '#4b4e78';   // blue-600
+  if (urgency === 'urgent') return '#5f628f';  // blue-500
+  if (urgency === 'upcoming') return '#3d5f8c'; // sky-500
+  return '#b3c1d3';                    // sky-300, sin prisa
 }
 
 function getUrgencyBadge(urgency: Urgency, daysUntilDue: number): string {

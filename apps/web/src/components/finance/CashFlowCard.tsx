@@ -251,7 +251,7 @@ export default function CashFlowCard({
                   {Math.round(shown) === 0 ? '' : row.amount >= 0 ? '+' : '−'}{fmtMoney(shown)}
                 </span>
               </div>
-              <div className="relative h-2.5 rounded-full bg-white/80 overflow-hidden">
+              <div className="relative h-2.5 rounded-full bg-[var(--surface-2)] overflow-hidden">
                 {/* Lo previsto, translúcido debajo de lo gastado: el mismo
                     lenguaje que el ritmo de las tarjetas de comida. */}
                 {row.spent !== undefined && (

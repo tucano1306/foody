@@ -71,7 +71,7 @@ export default function BusinessPanel({ scopes, items }: Props) {
             key={t.side}
             type="button"
             onClick={() => { haptic(); setOpenSide(t.side); }}
-            className="rounded-2xl bg-white/70 px-3.5 py-3 text-left transition active:scale-[0.98] hover:bg-white"
+            className="rounded-2xl bg-[var(--surface-2)] px-3.5 py-3 text-left transition active:scale-[0.98] hover:bg-white"
           >
             <span className="flex items-center justify-between gap-1">
               <span className="text-[11px] font-bold text-slate-500">
@@ -103,7 +103,7 @@ export default function BusinessPanel({ scopes, items }: Props) {
           </p>
         </div>
 
-        <div className="divide-y divide-white/70 rounded-2xl bg-white/70 px-4">
+        <div className="divide-y divide-white/70 rounded-2xl bg-[var(--surface-2)] px-4">
           <Row emoji="💼" label="Factura al mes" value={fmtMoney(business.income)} />
           <Row emoji="📄" label="Pagos fijos del negocio" value={`−${fmtMoney(business.fixedPayments)}`} />
           {business.creditPayments > 0 && (

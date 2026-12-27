@@ -63,7 +63,7 @@ export default function RepartoSheet({ montoInicial, input, onClose }: Props) {
           placeholder="0.00"
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
-          className="w-full rounded-2xl border border-sky-200 bg-white py-3 pl-9 pr-4 text-2xl font-black tabular-nums text-black placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-300"
+          className="w-full rounded-2xl border border-sky-200 bg-[var(--surface-2)] py-3 pl-9 pr-4 text-2xl font-black tabular-nums text-black placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-300"
         />
       </div>
       <p className={`mt-1.5 text-[11px] ${LABEL}`}>Si te queda dinero de otro cheque, súmalo aquí.</p>

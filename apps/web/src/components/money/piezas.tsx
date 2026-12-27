@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ChevronRightIcon } from '@heroicons/react/24/solid';
@@ -16,7 +17,7 @@ export function Bloque({ id, titulo, href, irA, children }: {
   readonly children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={`dinero-${id}`} className={`rounded-3xl p-5 shadow-sm ${CARD}`}>
+    <section aria-labelledby={`dinero-${id}`} className={`rounded-3xl p-5 ${CARD}`}>
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 id={`dinero-${id}`} className={`text-base font-black ${NUM}`}>{titulo ?? OBJETIVOS.find((o) => o.id === id)?.bloque}</h2>
         {href && (
@@ -40,7 +41,7 @@ export function Fila({ emoji, titulo, detalle, valor, nota, onClick }: {
 }) {
   const dentro = (
     <>
-      {emoji && <span aria-hidden="true" className="text-lg">{emoji}</span>}
+      {emoji && <Icono e={emoji} />}
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-bold leading-snug text-black">{titulo}</span>
         {detalle && <span className="block text-xs text-slate-600">{detalle}</span>}
@@ -67,7 +68,7 @@ export function Barra({ parte, pasada = false }: { readonly parte: number; reado
   return (
     <span className="block h-2 w-full overflow-hidden rounded-full bg-sky-100">
       <span
-        className={`block h-full rounded-full ${pasada ? 'bg-[var(--ink)]' : 'bg-[#6162f6]'}`}
+        className={`block h-full rounded-full ${pasada ? 'bg-[var(--ink)]' : 'bg-[#3f5f8a]'}`}
         style={{ width: `${Math.min(100, Math.max(2, parte * 100))}%` }}
       />
     </span>
@@ -76,7 +77,7 @@ export function Barra({ parte, pasada = false }: { readonly parte: number; reado
 
 export function Dato({ etiqueta, valor }: { readonly etiqueta: string; readonly valor: string }) {
   return (
-    <div className="min-w-0 rounded-2xl bg-white/80 px-3.5 py-3">
+    <div className="min-w-0 rounded-2xl bg-[var(--surface-2)] px-3.5 py-3">
       <p className="text-[11px] font-bold text-slate-600">{etiqueta}</p>
       <p className="text-lg font-black tabular-nums text-black">{valor}</p>
     </div>
@@ -94,7 +95,7 @@ export function Barras({ filas }: { readonly filas: readonly { clave: string; no
             <span className="min-w-0 truncate text-xs font-bold text-slate-700">{f.nombre}</span>
             <span className="shrink-0 text-xs font-black tabular-nums text-black">{f.texto}</span>
           </div>
-          <span className="block h-2.5 rounded-r bg-[#6162f6]" style={{ width: `${f.valor > 0 ? Math.max(1.5, (f.valor / tope) * 100) : 0}%` }} />
+          <span className="block h-2.5 rounded-r bg-[#3f5f8a]" style={{ width: `${f.valor > 0 ? Math.max(1.5, (f.valor / tope) * 100) : 0}%` }} />
         </li>
       ))}
     </ul>

@@ -507,7 +507,7 @@ export default function ProductScanSearch({ products, onSelect, onClose }: Props
                               className="w-11 h-11 rounded-xl object-cover border border-slate-100 shrink-0"
                             />
                           ) : (
-                            <span className="w-11 h-11 rounded-xl bg-slate-100 flex items-center justify-center text-xl shrink-0">
+                            <span className="emoji-sobrio w-11 h-11 rounded-xl bg-slate-100 flex items-center justify-center text-xl shrink-0">
                               {categoryEmoji(product.category)}
                             </span>
                           )}

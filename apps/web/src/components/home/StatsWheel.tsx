@@ -23,14 +23,14 @@ interface Props {
 
 /** Light-to-deep blue palette. */
 const BLUE_PALETTE: readonly string[] = [
-  '#6162f6', // índigo (brand-500)
-  '#8f9ffa', // celeste (sky-400)
-  '#8a57f7', // violeta (blue-500)
-  '#a8b9ff', // hielo (sky-300)
-  '#4834cc', // índigo profundo (brand-700)
-  '#cdc9ff', // lavanda (brand-200)
-  '#1450a8', // azul noche (sky-700)
-  '#3e2180', // violeta profundo (blue-900)
+  '#3f5f8a', // índigo (brand-500)
+  '#7d93b0', // celeste (sky-400)
+  '#5f628f', // violeta (blue-500)
+  '#b3c1d3', // hielo (sky-300)
+  '#142d4f', // índigo profundo (brand-700)
+  '#c5d0df', // lavanda (brand-200)
+  '#263f61', // azul noche (sky-700)
+  '#232539', // violeta profundo (blue-900)
 ];
 
 export default function StatsWheel(props: Readonly<Props>) {

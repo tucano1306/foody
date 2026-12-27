@@ -44,12 +44,12 @@ const CURRENCIES = ['USD', 'EUR', 'MXN', 'COP', 'ARS', 'CLP', 'PEN'];
 
 /** Background gradient per method for the little icon tile */
 const METHOD_TILE_BG: Record<PaymentMethod, string> = {
-  transfer: 'linear-gradient(135deg,#8a57f7,#7640e6)',
-  debit_card: 'linear-gradient(135deg,#4b9bff,#1a6fe6)',
-  credit_card: 'linear-gradient(135deg,#a37dff,#8a57f7)',
-  bank_account: 'linear-gradient(135deg,#1a6fe6,#165fcc)',
-  cash: 'linear-gradient(135deg,#a8b9ff,#4b9bff)',
-  other: 'linear-gradient(135deg,#949db8,#687292)',
+  transfer: 'linear-gradient(135deg,#5f628f,#4b4e78)',
+  debit_card: 'linear-gradient(135deg,#7d93b0,#3d5f8c)',
+  credit_card: 'linear-gradient(135deg,#8486ae,#5f628f)',
+  bank_account: 'linear-gradient(135deg,#3d5f8c,#2f4d75)',
+  cash: 'linear-gradient(135deg,#b3c1d3,#7d93b0)',
+  other: 'linear-gradient(135deg,#8f98a5,#626c7a)',
 };
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -764,7 +764,7 @@ export default function PaymentDetailSheet({
         <div className="flex items-start gap-4 mb-5">
           <div
             className="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shrink-0"
-            style={{ backgroundColor: isPaid ? '#4b9bff' : '#1a6fe6' }}
+            style={{ backgroundColor: isPaid ? '#7d93b0' : '#3d5f8c' }}
           >
             {icon}
           </div>

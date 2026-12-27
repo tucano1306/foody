@@ -24,11 +24,11 @@ function formatRelative(iso: string): string {
 
 /** Light-to-deep blue palette (matches the rest of the dashboard). */
 const BLUE_PALETTE: readonly string[] = [
-  '#4a4af4', // brand-600
-  '#6162f6', // brand-500
-  '#8a7cff', // brand-400
-  '#aba3ff', // brand-300
-  '#cdc9ff', // brand-200
+  '#1b3a63', // brand-600
+  '#3f5f8a', // brand-500
+  '#6f89ad', // brand-400
+  '#a9bad2', // brand-300
+  '#c5d0df', // brand-200
 ];
 
 /**

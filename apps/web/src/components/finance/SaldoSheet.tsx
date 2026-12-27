@@ -115,7 +115,7 @@ export default function SaldoSheet({ recientes, cuadres, deberiasTener, hoy, onC
             placeholder="0.00"
             value={monto}
             onChange={(e) => setMonto(e.target.value)}
-            className="w-full rounded-2xl border border-sky-200 bg-white py-3 pl-9 pr-4 text-2xl font-black tabular-nums text-black placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-300"
+            className="w-full rounded-2xl border border-sky-200 bg-[var(--surface-2)] py-3 pl-9 pr-4 text-2xl font-black tabular-nums text-black placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-300"
           />
         </div>
         <label className={`flex items-center justify-between gap-3 text-xs font-bold ${LABEL}`}>
@@ -125,7 +125,7 @@ export default function SaldoSheet({ recientes, cuadres, deberiasTener, hoy, onC
             value={dia}
             max={hoy}
             onChange={(e) => setDia(e.target.value)}
-            className="rounded-xl border border-sky-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-800"
+            className="rounded-xl border border-sky-200 bg-[var(--surface-2)] px-3 py-1.5 text-sm font-semibold text-slate-800"
           />
         </label>
         {deberiasTener !== null && (
@@ -162,7 +162,7 @@ export default function SaldoSheet({ recientes, cuadres, deberiasTener, hoy, onC
                     onClick={() => void quitar(s)}
                     onBlur={() => setPorQuitar((actual) => (actual === s.id ? null : actual))}
                     className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold transition disabled:opacity-60 ${
-                      preguntando ? 'bg-slate-800 text-white' : 'bg-white text-slate-500 border border-sky-200'
+                      preguntando ? 'bg-slate-800 text-white' : 'bg-[var(--surface-2)] text-slate-500 border border-sky-200'
                     }`}
                   >
                     {preguntando ? '¿Quitar?' : 'Quitar'}

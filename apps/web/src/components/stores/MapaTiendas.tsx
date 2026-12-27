@@ -108,8 +108,8 @@ export default function MapaTiendas({ puntos, yo, centro, onTocarPunto, onTocarM
         c.addLayer(marca);
       });
       if (yo) {
-        c.addLayer(L.circle([yo.lat, yo.lng], { radius: Math.min(yo.precision, 300), weight: 0, fillOpacity: 0.12, color: '#4a4af4' }));
-        c.addLayer(L.circleMarker([yo.lat, yo.lng], { radius: 7, weight: 3, color: '#ffffff', fillColor: '#4a4af4', fillOpacity: 1 }));
+        c.addLayer(L.circle([yo.lat, yo.lng], { radius: Math.min(yo.precision, 300), weight: 0, fillOpacity: 0.12, color: '#1b3a63' }));
+        c.addLayer(L.circleMarker([yo.lat, yo.lng], { radius: 7, weight: 3, color: '#ffffff', fillColor: '#1b3a63', fillOpacity: 1 }));
       }
 
       // Encuadra solo cuando cambia QUÉ hay que ver, no con cada lectura del

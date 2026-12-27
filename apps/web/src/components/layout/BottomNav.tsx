@@ -50,13 +50,13 @@ export default function BottomNav({
 
   return (
     <>
-      {/* Un dock que flota sobre el contenido, de cristal y con las
-          esquinas redondas: separado del borde de la pantalla se lee como
-          un objeto que se toca, no como el pie de la página. */}
+      {/* Una barra asentada en el borde, con una sola línea encima. Flotando
+          y en píldora era lo más vistoso de la pantalla, y aquí lo que tiene
+          que destacar son las cifras. */}
       <nav
         aria-label="Navegación principal"
-        className="md:hidden fixed inset-x-3 z-40 glass rounded-full border border-[var(--line)] shadow-[var(--shadow-lg)]"
-        style={{ bottom: 'calc(var(--safe-b) + 0.5rem)' }}
+        className="md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-[var(--line)] bg-[var(--surface)]"
+        style={{ paddingBottom: 'var(--safe-b)' }}
       >
         <ul className="grid grid-cols-5 px-1.5">
           {TAB_ITEMS.map((item) => {
@@ -68,17 +68,14 @@ export default function BottomNav({
                   href={item.href}
                   onClick={() => haptic(8)}
                   aria-current={active ? 'page' : undefined}
-                  className="relative flex flex-col items-center justify-center gap-1 h-16 rounded-full touch-auto-size"
+                  className="relative flex flex-col items-center justify-center gap-1 h-16 touch-auto-size"
                 >
-                  {/* Píldora que se desliza de una pestaña a otra. Un solo
-                      elemento compartido vía layoutId: el indicador VIAJA en
-                      vez de aparecer y desaparecer. Va pintada con la aurora
-                      y con su brillo: es lo primero que el ojo encuentra. */}
+                  {/* La raya viaja de una pestaña a otra: un solo elemento
+                      compartido vía layoutId. */}
                   {active && (
                     <motion.span
                       layoutId="tab-pill"
-                      className="absolute inset-x-1.5 inset-y-1.5 rounded-full shadow-[var(--glow)]"
-                      style={{ backgroundImage: 'var(--aurora)' }}
+                      className="absolute inset-x-4 -top-px h-0.5 bg-[var(--accent)]"
                       transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                       aria-hidden="true"
                     />
@@ -89,13 +86,13 @@ export default function BottomNav({
                     transition={{ type: 'spring', stiffness: 500, damping: 26 }}
                   >
                     <Icon
-                      className={`w-6 h-6 ${active ? 'text-white' : 'text-[var(--ink-subtle)]'}`}
+                      className={`w-6 h-6 ${active ? 'text-[var(--accent)]' : 'text-[var(--ink-subtle)]'}`}
                     />
                   </motion.span>
                   <span
                     className={`relative text-[11px] leading-none ${
                       active
-                        ? 'font-bold text-white'
+                        ? 'font-bold text-[var(--accent)]'
                         : 'font-medium text-[var(--ink-subtle)]'
                     }`}
                   >
@@ -115,20 +112,19 @@ export default function BottomNav({
               }}
               aria-haspopup="dialog"
               aria-expanded={moreOpen}
-              className="relative w-full flex flex-col items-center justify-center gap-1 h-16 rounded-full touch-auto-size"
+              className="relative w-full flex flex-col items-center justify-center gap-1 h-16 touch-auto-size"
             >
               {moreActive && (
                 <motion.span
                   layoutId="tab-pill"
-                  className="absolute inset-x-1.5 inset-y-1.5 rounded-full shadow-[var(--glow)]"
-                  style={{ backgroundImage: 'var(--aurora)' }}
+                  className="absolute inset-x-4 -top-px h-0.5 bg-[var(--accent)]"
                   transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                   aria-hidden="true"
                 />
               )}
               <span className="relative">
                 {moreActive ? (
-                  <Squares2X2Icon className="w-6 h-6 text-white" />
+                  <Squares2X2Icon className="w-6 h-6 text-[var(--accent)]" />
                 ) : (
                   <EllipsisHorizontalIcon className="w-6 h-6 text-[var(--ink-subtle)]" />
                 )}
@@ -141,7 +137,7 @@ export default function BottomNav({
               <span
                 className={`relative text-[11px] leading-none ${
                   moreActive
-                    ? 'font-bold text-white'
+                    ? 'font-bold text-[var(--accent)]'
                     : 'font-medium text-[var(--ink-subtle)]'
                 }`}
               >

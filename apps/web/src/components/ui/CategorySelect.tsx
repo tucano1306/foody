@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { ChevronDownIcon } from '@heroicons/react/24/solid';
 import { categoryEmoji } from '@/lib/categories';
 import { haptic } from '@/lib/haptic';
@@ -55,7 +56,7 @@ export default function CategorySelect({
         aria-hidden="true"
         className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 select-none"
       >
-        🗂️
+        <Icono e="🗂️" />
       </span>
       <select
         value={value ?? ''}

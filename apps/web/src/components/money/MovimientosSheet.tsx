@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import ModalShell from '@/components/finance/ModalShell';
@@ -32,7 +33,7 @@ export default function MovimientosSheet({ titulo, filtro, movimientos, hoy, onC
         aria-label="Buscar movimientos"
         value={texto}
         onChange={(e) => { setTexto(e.target.value); setCuantos(DE_UNA_VEZ); }}
-        className="w-full rounded-2xl border border-sky-200 bg-white px-4 py-3 text-base text-black placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-300"
+        className="w-full rounded-2xl border border-sky-200 bg-[var(--surface-2)] px-4 py-3 text-base text-black placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-300"
       />
       <p className="mt-3 text-xs font-bold text-slate-600">
         {lista.length === 0 ? 'Nada apuntado con eso.' : `${lista.length} ${lista.length === 1 ? 'movimiento' : 'movimientos'}${gasto > 0 ? ` · ${fmtMoneyFine(gasto)} de gasto` : ''}`}
@@ -43,7 +44,7 @@ export default function MovimientosSheet({ titulo, filtro, movimientos, hoy, onC
           return (
             <li key={`${m.origen}:${m.id}:${m.categoria}`}>
               <Link href={hrefDe(m)} className="flex items-center gap-3 py-2.5">
-                <span aria-hidden="true" className="text-lg">{c.emoji}</span>
+                <Icono e={c.emoji} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-bold text-black">{m.lugar}</span>
                   <span className="block text-xs text-slate-600">{fechaCorta(m.dia, hoy)} · {c.nombre}</span>

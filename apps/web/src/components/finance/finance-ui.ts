@@ -32,14 +32,14 @@ export const NUM_SOFT = 'text-slate-700';
 /** Texto de etiqueta sobre superficie azul pastel. */
 export const LABEL = 'text-slate-600';
 /** Superficie base de las tarjetas. */
-export const CARD = 'bg-sky-50/70 border border-sky-100';
+export const CARD = 'bg-[var(--surface)] border border-[var(--line)]';
 /** Encabezado degradado pastel. */
 export const HEADER_GRADIENT = 'from-sky-100 to-blue-100';
 /** Botón principal: el de toda la app (aurora con su brillo). Era un
  *  sky-500 plano, y en el Plan se veía de otra familia que el resto. */
 export const BTN_PRIMARY = 'btn-primary';
 /** Botón secundario sobre pastel. */
-export const BTN_SOFT = 'bg-white/80 text-slate-800 hover:bg-white';
+export const BTN_SOFT = 'bg-[var(--surface-2)] text-slate-800 hover:bg-[var(--surface-3)]';
 
 const MONTHS_ES = [
   'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
@@ -66,11 +66,11 @@ export interface KindMeta {
 const CHIP = 'bg-sky-100 text-slate-800';
 
 export const KIND_META: Record<GoalKind, KindMeta> = {
-  trip:      { label: 'Viaje',    emoji: '✈️', gradient: HEADER_GRADIENT, chip: CHIP, ring: '#8f9ffa' },
-  debt:      { label: 'Deuda',    emoji: '💳', gradient: HEADER_GRADIENT, chip: CHIP, ring: '#6162f6' },
-  project:   { label: 'Proyecto', emoji: '🏗️', gradient: HEADER_GRADIENT, chip: CHIP, ring: '#8a57f7' },
-  purchase:  { label: 'Compra',   emoji: '🛍️', gradient: HEADER_GRADIENT, chip: CHIP, ring: '#a8b9ff' },
-  emergency: { label: 'Fondo',    emoji: '🛟', gradient: HEADER_GRADIENT, chip: CHIP, ring: '#a37dff' },
+  trip:      { label: 'Viaje',    emoji: '✈️', gradient: HEADER_GRADIENT, chip: CHIP, ring: '#7d93b0' },
+  debt:      { label: 'Deuda',    emoji: '💳', gradient: HEADER_GRADIENT, chip: CHIP, ring: '#3f5f8a' },
+  project:   { label: 'Proyecto', emoji: '🏗️', gradient: HEADER_GRADIENT, chip: CHIP, ring: '#5f628f' },
+  purchase:  { label: 'Compra',   emoji: '🛍️', gradient: HEADER_GRADIENT, chip: CHIP, ring: '#b3c1d3' },
+  emergency: { label: 'Fondo',    emoji: '🛟', gradient: HEADER_GRADIENT, chip: CHIP, ring: '#8486ae' },
 };
 
 export interface FeasibilityMeta {
@@ -133,9 +133,9 @@ export const FREQUENCY_LABEL: Record<IncomeFrequency, string> = {
 
 /** Anillo de salud: índigo intenso cuando va bien, lavanda apagada cuando no. */
 export function healthColor(score: number): string {
-  if (score >= 75) return '#4a4af4';
-  if (score >= 45) return '#8a7cff';
-  return '#cdc9ff';
+  if (score >= 75) return '#1b3a63';
+  if (score >= 45) return '#6f89ad';
+  return '#c5d0df';
 }
 
 export interface HealthTier {

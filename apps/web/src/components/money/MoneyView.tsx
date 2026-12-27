@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useCallback, useState, type ReactNode } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
@@ -94,15 +95,15 @@ export default function MoneyView({ data: d }: { readonly data: DineroPayload })
   return (
     <div className="space-y-4">
       <section aria-label="Pregúntale a Claude">
-        <button type="button" onClick={() => setHoja({ tipo: 'chat' })} className={`flex w-full items-center gap-3 rounded-full px-5 py-4 text-left shadow-sm ${CARD}`}>
-          <span aria-hidden="true">💬</span>
+        <button type="button" onClick={() => setHoja({ tipo: 'chat' })} className={`flex w-full items-center gap-3 rounded-2xl px-5 py-4 text-left shadow-sm ${CARD}`}>
+          <Icono e="💬" />
           <span className="min-w-0 flex-1 truncate text-base text-slate-600">{chat.mensajes.length > 0 ? 'Seguir hablando con Claude' : 'Pregunta sobre tu dinero'}</span>
           <ChevronRightIcon aria-hidden="true" className="h-4 w-4 shrink-0 text-slate-400" />
         </button>
         {chat.mensajes.length === 0 && (
           <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
             {sugerencias(d).slice(0, 5).map((s) => (
-              <button key={s} type="button" onClick={() => { setHoja({ tipo: 'chat' }); void chat.preguntar(s); }} className={`shrink-0 rounded-full px-4 py-2.5 text-xs font-bold text-black ${CARD}`}>
+              <button key={s} type="button" onClick={() => { setHoja({ tipo: 'chat' }); void chat.preguntar(s); }} className={`shrink-0 rounded-xl px-4 py-2.5 text-xs font-bold text-black ${CARD}`}>
                 {s}
               </button>
             ))}
@@ -110,7 +111,7 @@ export default function MoneyView({ data: d }: { readonly data: DineroPayload })
         )}
       </section>
 
-      <section aria-label="Resumen" className={`rounded-3xl p-5 shadow-sm ${CARD}`}>
+      <section aria-label="Resumen" className={`rounded-3xl p-5 ${CARD}`}>
         <p className="text-xs font-bold text-slate-600">Tienes</p>
         {tienes === null ? (
           <button type="button" onClick={() => setHoja({ tipo: 'cuenta', cuenta: null })} className={`mt-2 rounded-full px-5 py-2.5 text-sm font-bold ${BTN_PRIMARY}`}>
@@ -141,7 +142,7 @@ export default function MoneyView({ data: d }: { readonly data: DineroPayload })
             {d.avisos.slice(0, AVISOS_A_LA_VISTA).map((a) => (
               <li key={a.id}>
                 <Link href={a.href} className={`flex items-center gap-3 rounded-2xl px-4 py-3 ${CARD}`}>
-                  <span aria-hidden="true" className="text-xl">{a.emoji}</span>
+                  <Icono e={a.emoji} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-bold leading-snug text-black">{a.titulo}</span>
                     <span className="block text-xs text-slate-600">{a.detalle}</span>
@@ -164,7 +165,7 @@ export default function MoneyView({ data: d }: { readonly data: DineroPayload })
 
       <div className={`rounded-3xl p-2 ${CARD}`}>
         <button type="button" onClick={() => setHoja({ tipo: 'pagina' })} className={`w-full rounded-2xl py-3.5 text-sm font-bold ${BTN_SOFT}`}>
-          🧩 Cambiar mi página
+          Cambiar mi página
         </button>
       </div>
 

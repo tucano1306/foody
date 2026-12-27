@@ -532,18 +532,21 @@ Datos duros que conviene tener a mano:
 
 | | |
 |---|---|
-| Acento | `#4a4af4` claro · `#a8a9fc` oscuro (Foody Índigo, nov 2026, estilo de affirm.com) |
-| Texto sobre el acento | `#ffffff` claro · `#0c0c14` oscuro |
-| Botón principal | `--cta`: índigo con letra blanca en claro · BLANCO con letra `#0c0c14` en oscuro; píldora |
-| Firma | `var(--aurora)`: barrido de índigo, siempre con letra blanca; `.text-aurora` usa `var(--aurora-ink)` (lavanda en oscuro) |
-| Tipografía | Geist (texto) · Outfit (titulares, `--font-display`; `.t-display` en peso 300) |
+| Estilo | «Banca privada» (dic 2026, elegido por el dueño): marino, líneas finas, sin degradados ni brillos |
+| Acento | `#1b3a63` claro · `#b4c6de` oscuro |
+| Texto sobre el acento | `#ffffff` claro · `#0a121e` oscuro |
+| Botón principal | `--cta`: marino `#12294a` con letra blanca en claro · casi blanco con letra marina en oscuro; radio 10 px, nunca píldora |
+| Firma | `var(--aurora)`: marino liso (el nombre es histórico), siempre con letra blanca; `.text-aurora` usa `var(--aurora-ink)` |
+| Tipografía | Geist, una sola familia. Titulares y cifras grandes en peso 300; la negrita está topada en 550 desde `@theme` |
+| Emojis | Los datos los guardan, pero se pintan con `components/ui/Icono.tsx` (icono de línea; si no hay, el emoji en gris) |
 | Retícula | 8px — 8, 16, 24, 32, 40, 48, 56, 64 |
 | Modo oscuro | `@custom-variant dark (&:where(.dark, .dark *))`, clase en `html` |
 | Iconos | Heroicons |
 
 Ese archivo lo generó `skillui` y es una foto, no un espejo: los tokens y los hex
 salen del CSS y son fiables, la interpretación de roles es inferida y falla (ya
-se corrigió a mano el acento, que decía `#ffffff`). Ante la duda, manda
+se corrigió a mano el acento, que decía `#ffffff`, y sus hex son de antes de
+«Banca privada»). Ante la duda, manda
 `globals.css`.
 
 Otras convenciones observadas:

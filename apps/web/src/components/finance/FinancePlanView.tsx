@@ -610,7 +610,7 @@ export default function FinancePlanView({ initialData }: Props) {
     <div className="space-y-5 pb-24">
       {/* ─── Hero: salud financiera ──────────────────────────────────────── */}
       <section className="relative overflow-hidden rounded-3xl bg-linear-to-br from-sky-100 via-blue-100 to-sky-50 border border-sky-200 p-5 shadow-sm">
-        <div className="absolute -top-10 -right-8 w-40 h-40 rounded-full bg-white/40 blur-2xl" aria-hidden="true" />
+        <div className="absolute -top-10 -right-8 w-40 h-40 rounded-full bg-[var(--surface-2)] blur-2xl" aria-hidden="true" />
         {/* Toda la cabecera es un solo botón.
             El anillo era el elemento más llamativo de la pantalla y el único
             que no se podía interrogar: «71 · Saludable» sin decir qué mide ni
@@ -704,7 +704,7 @@ export default function FinancePlanView({ initialData }: Props) {
             type="button"
             onClick={() => { haptic(10); setIncludeBusiness((v) => !v); }}
             aria-pressed={includeBusiness}
-            className="relative mt-2 flex w-full items-center gap-3 rounded-2xl bg-white/70 px-3.5 py-2.5 text-left transition active:scale-[0.99] hover:bg-white"
+            className="relative mt-2 flex w-full items-center gap-3 rounded-2xl bg-[var(--surface-2)] px-3.5 py-2.5 text-left transition active:scale-[0.99] hover:bg-white"
           >
             <span
               style={includeBusiness ? { backgroundImage: 'var(--aurora)' } : undefined}
@@ -820,7 +820,7 @@ export default function FinancePlanView({ initialData }: Props) {
                 whileTap={{ scale: 0.94 }}
                 transition={{ type: 'spring', stiffness: 500, damping: 25 }}
                 onClick={() => { haptic(12); setModal({ kind: 'goal', goal: null, preset: kind }); }}
-                className="flex flex-col items-center justify-center gap-2 aspect-square rounded-3xl bg-white border border-sky-100 shadow-sm active:shadow-inner transition-shadow"
+                className="flex flex-col items-center justify-center gap-2 aspect-square rounded-3xl bg-[var(--surface-2)] border border-sky-100 shadow-sm active:shadow-inner transition-shadow"
               >
                 <span className="text-3xl leading-none" aria-hidden="true">{emoji}</span>
                 <span className={`text-xs font-bold ${NUM}`}>{label}</span>

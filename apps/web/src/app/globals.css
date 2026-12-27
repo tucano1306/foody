@@ -4,113 +4,105 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ══════════════════════════════════════════════════════════════════════════
-   FOODY ÍNDIGO — SISTEMA DE DISEÑO (nov 2026)
+   FOODY BANCA PRIVADA — SISTEMA DE DISEÑO (dic 2026)
    ══════════════════════════════════════════════════════════════════════════
 
-   El dueño pidió que Foody se viera y se sintiera como affirm.com. De ahí se
-   tomó el LENGUAJE, no los recursos: ni logo, ni nombre, ni sus fuentes, ni
-   sus imágenes. Lo que se copió, medido en su página:
+   El dueño pidió un estilo profesional con firma propia y eligió este entre
+   tres. Sustituye al Índigo (nov 2026). Lo que lo define:
 
-   - Noche índigo de fondo (#13131f) y tarjetas un punto más claras con un
-     filo de luz pervinca, sin sombras: la profundidad la da la luz, no el gris.
-   - Un solo acento, lavanda (#a8a9fc) en oscuro e índigo (#4a4af4) en claro.
-     Casi monocromo: el color se reserva para lo que se toca.
-   - Botones en píldora. El principal, en oscuro, es BLANCO con letra casi
-     negra; es lo que más se reconoce de ese estilo.
-   - Titulares grandes en peso LIGERO (300) con el tracking apretado, y texto
-     corrido sereno. Tarjetas de 24 px de radio.
+   - Azul marino casi negro como único color. No hay violeta, ni brillos, ni
+     degradados: lo que se toca es marino, y lo demás es papel y tinta.
+   - Titulares y cifras grandes en peso FINO. Se imponen por tamaño. La negrita
+     se queda en 550: en toda la app había `font-black` compitiendo consigo.
+   - Líneas de 1 px en vez de sombras, y esquinas discretas (8–14 px). Nada de
+     píldoras en los botones.
+   - Iconos de línea en vez de emojis (`components/ui/Icono.tsx`).
 
-   Cómo llega a toda la app sin reescribir 137 componentes: igual que con la
-   Aurora, las gamas que ya usan (`brand`, `sky`, `blue`, `slate`, `navy`) se
-   REDEFINEN aquí y cada tono conserva su puesto —el 50 es tinte, el 500 es
-   acción, el 900 es tinta—. Contrastes medidos: blanco sobre brand-600 =
-   5.9:1, sobre sky-500 = 4.7:1; slate-500 sobre blanco = 5.3:1; lavanda
-   (#a8a9fc) sobre #0c0c14 = 9:1.
+   Cómo llega a toda la app sin reescribir 137 componentes: las gamas que ya
+   usan (`brand`, `sky`, `blue`, `slate`, `navy`), los pesos y los radios se
+   REDEFINEN aquí, y cada tono conserva su puesto —el 50 es tinte, el 500 es
+   acción, el 900 es tinta—.
 
    Las superficies son tokens semánticos (--surface, --ink, --line…) que
    cambian solos en oscuro, sin un `dark:` por clase.
    ══════════════════════════════════════════════════════════════════════════ */
 
 @theme {
-  /* ─── Marca: índigo (acción principal) ──────────────────────────────────
-     El 300 es la lavanda del acento oscuro; el 600, el índigo del claro. */
-  --color-brand-50:  #f0f0ff;
-  --color-brand-100: #e2e2ff;
-  --color-brand-200: #c9c9fe;
-  --color-brand-300: #a8a9fc;
-  --color-brand-400: #8384f8;
-  --color-brand-500: #6162f6;
-  --color-brand-600: #4a4af4;
-  --color-brand-700: #3b39d6;
-  --color-brand-800: #2a27a8;
-  --color-brand-900: #14127a;
+  /* ─── Marca: marino. El 600 es la acción en claro; el 300, el acento oscuro. */
+  --color-brand-50:  #f1f4f8;
+  --color-brand-100: #e2e8f0;
+  --color-brand-200: #c5d0df;
+  --color-brand-300: #a9bad2;
+  --color-brand-400: #6f89ad;
+  --color-brand-500: #3f5f8a;
+  --color-brand-600: #1b3a63;
+  --color-brand-700: #142d4f;
+  --color-brand-800: #0f223d;
+  --color-brand-900: #0a182c;
 
-  /* ─── sky: pervinca ──────────────────────────────────────────────────────
-     Es la gama más usada (≈800 clases): tintes de tarjeta y bordes en los
-     tonos claros, interruptores y enlaces en los vivos. El 400 es el pervinca
-     de los filos de luz; el 500 aguanta letra blanca. */
-  --color-sky-50:  #f4f6ff;
-  --color-sky-100: #e9edff;
-  --color-sky-200: #d6deff;
-  --color-sky-300: #b6c4fd;
-  --color-sky-400: #8f9ffa;
-  --color-sky-500: #5266ea;
-  --color-sky-600: #4255d0;
-  --color-sky-700: #3545aa;
-  --color-sky-800: #2a3785;
-  --color-sky-900: #212b66;
+  /* ─── sky: acero. La gama más usada (≈800 clases): tintes, bordes y enlaces. */
+  --color-sky-50:  #f6f8fa;
+  --color-sky-100: #ebeff4;
+  --color-sky-200: #d8dfe8;
+  --color-sky-300: #b3c1d3;
+  --color-sky-400: #7d93b0;
+  --color-sky-500: #3d5f8c;
+  --color-sky-600: #2f4d75;
+  --color-sky-700: #263f61;
+  --color-sky-800: #1d314d;
+  --color-sky-900: #152439;
 
-  /* ─── blue: violeta (atención, riesgo, avisos) ──────────────────────────
-     Se queda como estaba: es el único matiz que se aparta del índigo, y en
-     un estilo casi monocromo es justo lo que necesita un aviso para verse
-     sin recurrir al rojo, que en una app de dinero asusta más de lo que
-     informa. */
-  --color-blue-50:  #f6f2ff;
-  --color-blue-100: #ede5ff;
-  --color-blue-200: #dccdff;
-  --color-blue-300: #c2a8ff;
-  --color-blue-400: #a37dff;
-  --color-blue-500: #8a57f7;
-  --color-blue-600: #7640e6;
-  --color-blue-700: #6230c4;
-  --color-blue-800: #4f279e;
-  --color-blue-900: #3e2180;
+  /* ─── blue: pizarra (atención, riesgo, avisos). Un matiz apenas apartado del
+     marino: un aviso se distingue por su icono y su texto, sin recurrir al
+     rojo, que en una app de dinero asusta más de lo que informa. */
+  --color-blue-50:  #f4f4f8;
+  --color-blue-100: #e8e8f1;
+  --color-blue-200: #d2d3e3;
+  --color-blue-300: #b1b3cd;
+  --color-blue-400: #8486ae;
+  --color-blue-500: #5f628f;
+  --color-blue-600: #4b4e78;
+  --color-blue-700: #3c3f62;
+  --color-blue-800: #2f314d;
+  --color-blue-900: #232539;
 
-  /* ─── slate: neutros casi puros (texto) ─────────────────────────────────
-     Menos azulados que el grafito de la Aurora: con un acento tan saturado,
-     un gris teñido compite con él en vez de dejarlo respirar. */
-  --color-slate-50:  #f7f7f8;
-  --color-slate-100: #efeff3;
-  --color-slate-200: #e2e2e9;
-  --color-slate-300: #c8c8d3;
-  --color-slate-400: #9a9aa9;
-  --color-slate-500: #696a7a;
-  --color-slate-600: #4f505e;
-  --color-slate-700: #393a47;
-  --color-slate-800: #23242e;
-  --color-slate-900: #121320;
+  /* ─── slate: neutros fríos (texto) ─── */
+  --color-slate-50:  #f7f8f9;
+  --color-slate-100: #eef0f3;
+  --color-slate-200: #dfe3e8;
+  --color-slate-300: #c3c9d2;
+  --color-slate-400: #76808e;
+  --color-slate-500: #626c7a;
+  --color-slate-600: #4a5361;
+  --color-slate-700: #353d49;
+  --color-slate-800: #1f2631;
+  --color-slate-900: #0f1621;
 
-  /* ─── Navy: la noche índigo (fondos oscuros) ─────────────────────────── */
-  --color-navy-50:  #eeeef7;
-  --color-navy-100: #dcdcee;
-  --color-navy-200: #b9b9d9;
-  --color-navy-300: #8d8db8;
-  --color-navy-400: #60608c;
-  --color-navy-500: #3d3d61;
-  --color-navy-600: #2a2a45;
-  --color-navy-700: #1d1d33;
-  --color-navy-800: #13131f;
-  --color-navy-900: #0c0c14;
+  /* ─── Navy: la noche marina (fondos oscuros) ─────────────────────────── */
+  --color-navy-50:  #eef1f5;
+  --color-navy-100: #dbe1ea;
+  --color-navy-200: #b8c3d2;
+  --color-navy-300: #8b9ab0;
+  --color-navy-400: #5d6e88;
+  --color-navy-500: #3a4a63;
+  --color-navy-600: #25344b;
+  --color-navy-700: #172435;
+  --color-navy-800: #0a121e;
+  --color-navy-900: #070d16;
 
   /* ─── Tipografía ───────────────────────────────────────────────────────
-     Geist para leer —neutra y de cifras limpias: la app es casi toda
-     importes— y Outfit para los titulares: geométrica y redonda, en peso
-     ligero da el titular sereno de ese estilo. Es la alternativa abierta a la
-     fuente propietaria que usa la página de referencia. Las dos las
-     auto-aloja next/font (app/layout.tsx): cero peticiones a terceros. */
+     Una sola familia, Geist: neutra y de cifras limpias. La jerarquía la dan
+     el tamaño y el peso fino. La auto-aloja next/font (app/layout.tsx).
+
+     Los pesos altos se topan aquí: hay 230 `font-black` y `font-extrabold`
+     repartidos por la app, y así bajan todos a la vez. */
+  --font-weight-semibold: 500;
+  --font-weight-bold: 550;
+  --font-weight-extrabold: 550;
+  --font-weight-black: 550;
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system,
                "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: var(--font-outfit), var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
 
   /*
    * Familia de LECTURA, para los párrafos que explican algo en vez de
@@ -120,9 +112,12 @@
   --font-reading: "Iowan Old Style", "Palatino Linotype", "Palatino", "Georgia",
                   "Noto Serif", "Times New Roman", ui-serif, serif;
 
-  /* ─── Radios: formas más suaves y amplias ──────────────────────────────── */
-  --radius-card:  1.5rem;
-  --radius-sheet: 2rem;
+  /* ─── Radios: discretos ────────────────────────────────────────────────── */
+  --radius-xl:    0.5rem;
+  --radius-2xl:   0.625rem;
+  --radius-3xl:   0.875rem;
+  --radius-card:  0.875rem;
+  --radius-sheet: 1.25rem;
 
   /* ─── Curvas ───────────────────────────────────────────────────────────
      --ease-out para lo que aparece; --ease-spring para lo que responde al
@@ -136,46 +131,44 @@
    Se declaran fuera de @theme a propósito. Así .dark puede reasignar la misma
    variable y toda la app vira de golpe, sin un `dark:` por clase. */
 :root {
-  --page:        #f7f7f8;  /* fondo de la app */
+  --page:        #f6f7f9;  /* fondo de la app */
   --surface:     #ffffff;  /* tarjeta, hoja, modal */
-  --surface-2:   #f2f2f6;  /* relleno sutil: chips, inputs en reposo */
-  --surface-3:   #e8e8f0;  /* relleno activo */
-  --line:        #e6e6ee;  /* borde de 1 px */
-  --line-strong: #d1d1de;
+  --surface-2:   #f1f3f6;  /* relleno sutil: chips, inputs en reposo */
+  --surface-3:   #e5e9ee;  /* relleno activo */
+  --line:        #e0e5eb;  /* borde de 1 px */
+  --line-strong: #c6ced8;
 
-  --ink:         #101820;  /* texto principal */
-  --ink-muted:   #595e6c;  /* secundario legible */
-  --ink-subtle:  #868b99;  /* metadatos */
+  --ink:         #0e1a2b;  /* texto principal */
+  --ink-muted:   #535e6d;  /* secundario legible */
+  --ink-subtle:  #647080;  /* metadatos */
 
-  --accent:      #4a4af4;
-  --accent-soft: #f0f0ff;
+  --accent:      #1b3a63;
+  --accent-soft: #eef2f7;
   --on-accent:   #ffffff;
 
   /* El botón principal. Va aparte del acento porque en oscuro NO es el
-     acento: es blanco con letra casi negra, como en la página de referencia. */
-  --cta:         #4a4af4;
-  --cta-hover:   #3b39d6;
+     acento: es casi blanco con letra marina. */
+  --cta:         #12294a;
+  --cta-hover:   #1b3a63;
   --on-cta:      #ffffff;
 
-  /* La firma: un barrido de índigo. Se usa de FONDO en lo que tiene que verse
-     primero (pestaña activa, avatar, cabecera) y siempre lleva letra blanca
-     encima, así que es igual de oscuro en los dos temas. */
-  --aurora:      linear-gradient(135deg, #3b39d6 0%, #4a4af4 55%, #5266ea 100%);
+  /* La firma: marino liso. Se llama aurora por historia. Se usa de FONDO en lo
+     que tiene que verse primero y siempre lleva letra blanca encima. */
+  --aurora:      linear-gradient(180deg, #16325a 0%, #0f2544 100%);
   /* La misma firma para TEXTO (`.text-aurora`). Tiene que ser variable aparte:
      en oscuro, el índigo de fondo sobre la noche no se leería; allí la letra
      pasa a lavanda. */
-  --aurora-ink:  linear-gradient(135deg, #2a27a8 0%, #4a4af4 60%, #5266ea 100%);
-  /* Las tarjetas protagonistas se encienden por abajo, como las de la
-     referencia: un degradado vertical que acaba en pervinca. */
-  --aurora-soft: linear-gradient(180deg, #ffffff 0%, #f3f4ff 60%, #e6eaff 100%);
-  --glow:        0 8px 22px -10px rgb(74 74 244 / 0.45);
+  --aurora-ink:  linear-gradient(180deg, #0f2544 0%, #1b3a63 100%);
+  /* Las tarjetas protagonistas ya no se encienden: se distinguen por su cifra. */
+  --aurora-soft: none;
+  --glow:        none;
 
   /* Sombras casi planas y neutras. En este estilo la profundidad la da el
      filo de la tarjeta, no una sombra; la que queda solo separa del fondo. */
-  --shadow-xs: 0 1px 2px rgb(16 24 32 / 0.04);
-  --shadow-sm: 0 1px 2px rgb(16 24 32 / 0.04), 0 4px 12px -6px rgb(16 24 32 / 0.08);
-  --shadow-md: 0 2px 6px rgb(16 24 32 / 0.05), 0 16px 32px -16px rgb(16 24 32 / 0.18);
-  --shadow-lg: 0 20px 48px -20px rgb(16 24 32 / 0.28);
+  --shadow-xs: none;
+  --shadow-sm: 0 1px 2px rgb(14 26 43 / 0.05);
+  --shadow-md: 0 10px 28px -16px rgb(14 26 43 / 0.22);
+  --shadow-lg: 0 20px 48px -20px rgb(14 26 43 / 0.32);
 
   /* Muescas del dispositivo (iPhone con la PWA instalada). El layout declara
      viewportFit: 'cover', así que sin esto la barra inferior queda debajo de
@@ -185,38 +178,34 @@
 
   /* Alto real de la barra de pestañas: lo usa el padding inferior de la
      página para que la última tarjeta no quede tapada. */
-  /* El dock flota: 4 rem de barra + 0.5 rem de aire bajo él. */
-  --tabbar-h: calc(4.5rem + var(--safe-b));
+  --tabbar-h: calc(4rem + var(--safe-b));
 }
 
 html.dark {
-  /* La noche índigo de la referencia (#13131f). La tarjeta es su cristal
-     (rgba(27,27,48,.8) sobre ese fondo) ya resuelto a opaco: el mismo color
-     sin pagar un backdrop-filter por tarjeta en el móvil. La línea es el
-     pervinca al 10 % que dibuja su filo. */
-  --page:        #13131f;
-  --surface:     #1a1a2c;
-  --surface-2:   #212137;
-  --surface-3:   #2a2a44;
-  --line:        #272941;
-  --line-strong: #353857;
+  /* La noche marina. La línea es lo que recorta cada tarjeta. */
+  --page:        #0a121e;
+  --surface:     #111c2b;
+  --surface-2:   #172435;
+  --surface-3:   #203044;
+  --line:        #213042;
+  --line-strong: #34465b;
 
-  --ink:         #f7f7f8;
-  --ink-muted:   #a1a1b0;
-  --ink-subtle:  #77788f;
+  --ink:         #f3f5f8;
+  --ink-muted:   #a5b0bf;
+  --ink-subtle:  #7c899a;
 
-  --accent:      #a8a9fc;
-  --accent-soft: #2a2a47;
-  --on-accent:   #0c0c14;
+  --accent:      #b4c6de;
+  --accent-soft: #1b2b40;
+  --on-accent:   #0a121e;
 
-  --cta:         #ffffff;
-  --cta-hover:   #e2e2ff;
-  --on-cta:      #0c0c14;
+  --cta:         #f3f5f8;
+  --cta-hover:   #d8dfe8;
+  --on-cta:      #0a121e;
 
-  --aurora:      linear-gradient(135deg, #3b39d6 0%, #4a4af4 55%, #5c66ee 100%);
-  --aurora-ink:  linear-gradient(135deg, #e2e2ff 0%, #a8a9fc 55%, #9cadfc 100%);
-  --aurora-soft: linear-gradient(180deg, #1a1a2c 0%, #1e1f35 50%, #2c3150 100%);
-  --glow:        0 0 0 1px rgb(156 173 252 / 0.14), 0 10px 28px -14px rgb(156 173 252 / 0.45);
+  --aurora:      linear-gradient(180deg, #24446f 0%, #1b3558 100%);
+  --aurora-ink:  linear-gradient(180deg, #f3f5f8 0%, #b4c6de 100%);
+  --aurora-soft: none;
+  --glow:        none;
 
   --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35), 0 4px 14px -4px rgb(0 0 0 / 0.5);
@@ -340,12 +329,17 @@ html.dark .card { box-shadow: none; }
 .t-num {
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
-  font-weight: 700;
+  font-weight: 550;
 }
 /* Título de pantalla. clamp() en vez de tres breakpoints: escala continua,
    sin el salto brusco que daba `text-xl sm:text-3xl md:text-4xl`.
    Grande y LIGERO (300): el titular de este estilo no grita, se impone por
    tamaño. Por eso sube un escalón respecto al de la Aurora, que era 700. */
+/* Titulares y cifras protagonistas, en fino. Va fuera de capa para ganar a los
+   `font-black` que traen: a este tamaño la negrita solo hace ruido. */
+h1, .text-3xl, .text-4xl, .text-5xl, .text-6xl, .text-\[2\.1rem\], .text-\[2\.4rem\] { font-weight: 300; letter-spacing: -0.035em; }
+.text-2xl { font-weight: 350; letter-spacing: -0.025em; }
+
 .t-display {
   font-family: var(--font-display);
   font-size: clamp(1.75rem, 1.25rem + 2vw, 2.75rem);
@@ -529,17 +523,16 @@ a:active,
 }
 
 /* ─── Botones ─────────────────────────────────────────────────────────────
-   Píldoras de color liso, sin degradado ni brillo: la forma ya dice «esto
-   se toca». El radio va aquí y no en cada componente a propósito — esta regla
-   no está en ninguna capa, así que gana al `rounded-xl` o `rounded-2xl` que
-   traiga el botón y la app entera pasa a píldora de una vez. */
+   Marino liso y esquinas discretas. El radio va aquí y no en cada componente
+   a propósito — esta regla no está en ninguna capa, así que gana al que
+   traiga el botón y toda la app cambia de una vez. */
 .btn-primary {
   background-color: var(--cta);
   background-image: none;
   color: var(--on-cta);
   font-weight: 600;
   letter-spacing: -0.005em;
-  border-radius: 9999px;
+  border-radius: 0.625rem;
   box-shadow: var(--shadow-xs);
 }
 .btn-primary:hover:not(:disabled) {
@@ -547,22 +540,34 @@ a:active,
 }
 .btn-primary:active:not(:disabled) { transform: scale(0.97); }
 
-/* Los botones rellenos de índigo que se montan a mano (`bg-brand-600`, sin
-   `.btn-primary`) también son píldora. `~=` compara la clase entera: no
+/* Los botones rellenos de marino que se montan a mano (`bg-brand-600`, sin
+   `.btn-primary`) llevan el mismo radio. `~=` compara la clase entera: no
    atrapa `hover:bg-brand-600` ni `bg-brand-600/20`, que son otra cosa. */
 :is(button, a)[class~="bg-brand-600"],
 :is(button, a)[class~="bg-brand-500"],
 :is(button, a)[class~="bg-[var(--accent)]"] {
-  border-radius: 9999px;
+  border-radius: 0.625rem;
 }
 
-/* Variante suave: el índigo de la marca sobre su propio tinte. Para acciones
+/* Las pastillas que se tocan (filtros, pestañas, cerrar) y la caja que las
+   agrupa, con el mismo radio que los botones. Los interruptores se quedan
+   redondos: su forma es lo que dice que son un interruptor. */
+:is(button, a).rounded-full:not([role="switch"], [role="checkbox"], .w-11),
+.rounded-full:has(> button) {
+  border-radius: 0.625rem;
+}
+
+/* Emoji que hace de foto (un producto sin imagen): en gris, para que no
+   rompa la paleta. */
+.emoji-sobrio { filter: grayscale(1); }
+
+/* Variante suave: el marino de la marca sobre su propio tinte. Para acciones
    secundarias que aun así quieren leerse como acción, no como texto. */
 .btn-soft {
   background-color: var(--accent-soft);
   color: var(--color-brand-700);
   font-weight: 600;
-  border-radius: 9999px;
+  border-radius: 0.625rem;
 }
 .btn-soft:hover:not(:disabled) { background-color: var(--color-brand-100); }
 html.dark .btn-soft { color: var(--color-brand-300); }
@@ -576,7 +581,7 @@ html.dark .btn-soft:hover:not(:disabled) { background-color: var(--surface-3); }
   color: var(--on-cta);
   font-weight: 600;
   letter-spacing: -0.005em;
-  border-radius: 9999px;
+  border-radius: 0.625rem;
   box-shadow: var(--shadow-xs);
 }
 .btn-energy:hover:not(:disabled) { background-color: var(--cta-hover); }
@@ -694,50 +699,6 @@ html.dark .stat-card { box-shadow: none; }
   animation: foody-shimmer 1.4s linear infinite;
 }
 
-/* ─── Fondo ambiental ─────────────────────────────────────────────────────
-   Antes: tres manchas con blur(70px) al 35 % MÁS doce emojis de comida
-   subiendo por la pantalla, en todas las secciones, siempre. Eso compite con
-   el contenido en cada scroll y quema batería en un móvil.
-
-   Ahora es una malla de degradados casi quieta y muy tenue: da profundidad al
-   fondo plano y desaparece en cuanto hay algo que leer encima. Los emojis
-   flotantes se fueron: eran lo que más delataba la edad de la interfaz.
-
-   Con el estilo Índigo la retícula de puntos también se fue (el fondo de la
-   referencia es liso) y las manchas pasaron a índigo y pervinca: en oscuro
-   son la luz que asoma por arriba de la noche. */
-.fun-bg {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-.fun-blob {
-  position: absolute;
-  width: 52vw;
-  height: 52vw;
-  min-width: 360px;
-  min-height: 360px;
-  border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0.5;
-  animation: foody-blob-drift 40s var(--ease-smooth) infinite alternate;
-}
-.fun-blob-1 { top: -18%;    left: -12%;  background: radial-gradient(circle, #e2e2ff, transparent 68%); }
-.fun-blob-2 { top: 22%;     right: -18%; background: radial-gradient(circle, #e1e7ff, transparent 68%); animation-delay: -14s; animation-duration: 48s; }
-.fun-blob-3 { bottom: -22%; left: 20%;   background: radial-gradient(circle, #ececff, transparent 68%); animation-delay: -26s; animation-duration: 56s; }
-
-html.dark .fun-blob   { opacity: 0.4; filter: blur(110px); }
-html.dark .fun-blob-1 { background: radial-gradient(circle, #2b2b78, transparent 68%); }
-html.dark .fun-blob-2 { background: radial-gradient(circle, #1f2c66, transparent 68%); }
-html.dark .fun-blob-3 { background: radial-gradient(circle, #26244f, transparent 68%); }
-
-@keyframes foody-blob-drift {
-  from { transform: translate(0, 0) scale(1); }
-  to   { transform: translate(4vw, -4vh) scale(1.12); }
-}
-
 /* ─── Entrada escalonada de tarjetas ──────────────────────────────────────
    El desplazamiento bajó de 16 px a 10 y la escala se fue: una rejilla entera
    creciendo desde 0.96 se lee como un rebote de juguete. */
@@ -775,14 +736,14 @@ html.dark .fun-blob-3 { background: radial-gradient(circle, #26244f, transparent
 
 /* Latido del CTA «ya está todo en el carrito» */
 @keyframes foody-glow {
-  0%, 100% { box-shadow: 0 10px 25px -5px rgb(74 74 244 / 0.4); }
-  50%      { box-shadow: 0 10px 40px 2px rgb(74 74 244 / 0.65); }
+  0%, 100% { box-shadow: 0 10px 25px -5px rgb(27 58 99 / 0.4); }
+  50%      { box-shadow: 0 10px 40px 2px rgb(27 58 99 / 0.65); }
 }
 /* En oscuro el botón es blanco: un halo índigo debajo apenas se ve sobre la
    noche, así que late en pervinca. */
 @keyframes foody-glow-oscuro {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(156 173 252 / 0); }
-  50%      { box-shadow: 0 0 0 6px rgb(156 173 252 / 0.22), 0 10px 36px -4px rgb(156 173 252 / 0.5); }
+  0%, 100% { box-shadow: 0 0 0 0 rgb(180 198 222 / 0); }
+  50%      { box-shadow: 0 0 0 6px rgb(180 198 222 / 0.22), 0 10px 36px -4px rgb(180 198 222 / 0.5); }
 }
 .animate-glow { animation: foody-glow 1.8s ease-in-out infinite; }
 html.dark .animate-glow { animation-name: foody-glow-oscuro; }

@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import type { Product, StockLevel } from '@foody/types';
@@ -201,7 +202,7 @@ export default function HomeProductsShell({ initialProducts, lastPurchaseMap: in
         </div>
         {products.length === 0 ? (
           <div className="text-center py-16">
-            <p className="text-5xl mb-4 opacity-40">🥑</p>
+            <p className="mb-4"><Icono e="🛒" className="h-10 w-10" /></p>
             <p className="text-lg font-semibold text-[var(--ink)]">Tu despensa está vacía</p>
             <Link href="/products/new" className="btn-primary mt-5 inline-flex items-center rounded-2xl px-5 py-3 text-sm">
               Agregar el primero

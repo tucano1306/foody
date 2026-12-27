@@ -81,7 +81,7 @@ export default function OtherSpendCard({ other: o, onChanged }: Props) {
           promedio: lo que la barra clara pase de ella es lo que este mes va
           por encima de lo normal. */}
       {o.paceIsMeaningful && (
-        <div className="rounded-2xl bg-white/70 p-4 mb-4">
+        <div className="rounded-2xl bg-[var(--surface-2)] p-4 mb-4">
           <div className="flex items-baseline justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500">
               Ritmo del mes · día {o.daysElapsed} de {o.daysInMonth}
@@ -169,7 +169,7 @@ export default function OtherSpendCard({ other: o, onChanged }: Props) {
                         )}
                       </span>
                     </span>
-                    <span className="block h-1.5 rounded-full bg-white mt-1 overflow-hidden">
+                    <span className="block h-1.5 rounded-full bg-[var(--surface-2)] mt-1 overflow-hidden">
                       <motion.span
                         className="block h-full rounded-full bg-linear-to-r from-sky-300 to-blue-400"
                         initial={{ width: 0 }}
