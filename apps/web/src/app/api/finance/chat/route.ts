@@ -7,7 +7,7 @@ import { contarPregunta, getDinero } from '@/lib/dinero-data';
 export const maxDuration = 60;
 
 /** Cada pregunta la paga la clave del dueño: un tope para que un bucle no la vacíe. */
-const PREGUNTAS_AL_DIA = 60;
+const PREGUNTAS_AL_DIA = 10;
 
 /** Lo que se le dice al usuario cuando Claude falla. El detalle va al log. */
 function excusa(err: unknown): string {

@@ -80,7 +80,7 @@ describe('POST /api/finance/chat', () => {
     usuario.mockResolvedValueOnce(null);
     expect((await preguntar(HOLA)).status).toBe(401);
     expect((await preguntar({ mensajes: [] })).status).toBe(422);
-    contar.mockResolvedValueOnce(61);
+    contar.mockResolvedValueOnce(11);
     expect((await preguntar(HOLA)).status).toBe(429);
     vi.stubEnv('ANTHROPIC_API_KEY', '');
     expect((await preguntar(HOLA)).status).toBe(501);

@@ -750,7 +750,7 @@ consultas en `lib/dinero-data.ts`, pantalla en `components/money`.
   categorías (`gastosDelMes`), los avisos de repetidos y las gráficas salen de
   esa lista. No añadas otra consulta que sume gasto por su cuenta.
 - **Pregúntale a Claude** (`POST /api/finance/chat`): usa `ANTHROPIC_API_KEY`
-  y **cuesta dinero por pregunta**; tope de 60 al día por usuario. Solo lee: no
+  y **cuesta dinero por pregunta**; tope de 10 al día por usuario. Solo lee: no
   tiene herramientas, todo va en el prompt. Ese texto tiene que salir idéntico
   entre preguntas (sin horas ni azar) o la caché deja de servir y cuesta más.
   La conversación no se guarda. Manda a Claude lo apuntado en finanzas, nunca
