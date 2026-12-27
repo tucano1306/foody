@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useMemo, useState } from 'react';
 import type { PaymentMethod } from '@foody/types';
 import type { CardStatementInfo, DebtWithProjection } from '@/lib/debt-data';
@@ -146,7 +147,7 @@ export default function CardPaymentModal({ tramos, estado: estadoGuardado = null
       try {
         haptic([12, 30, 12]);
         playSound('payment');
-        confettiRain(['💸', '✨']);
+        confettiRain();
       } catch {
         // Solo adorno.
       }
@@ -251,7 +252,7 @@ export default function CardPaymentModal({ tramos, estado: estadoGuardado = null
                   <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-slate-600">
                     {p.fromMinimum > 0 && (
                       <span className="rounded-full bg-sky-100 px-2 py-0.5 text-sky-800">
-                        🪙 {fmtMoney(p.fromMinimum, currency)} del mínimo
+                        {fmtMoney(p.fromMinimum, currency)} del mínimo
                       </span>
                     )}
                     {p.fromExcess > 0 && (
@@ -269,12 +270,12 @@ export default function CardPaymentModal({ tramos, estado: estadoGuardado = null
 
             {ahorroMes > 0 && (
               <p className="mt-3 rounded-xl bg-white px-3 py-2 text-[11px] font-bold text-sky-800">
-                🌱 Con este abono la tarjeta deja de cobrarte {fmtMoney(ahorroMes, currency)} de interés al mes
+                Con este abono la tarjeta deja de cobrarte {fmtMoney(ahorroMes, currency)} de interés al mes
               </p>
             )}
             {caroSinTocar && (
               <p className="mt-3 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-[11px] font-bold text-blue-800">
-                🛑 {caroSinTocar.name} ({pct(caroSinTocar.monthlyRate)}) no baja:{' '}
+                {caroSinTocar.name} ({pct(caroSinTocar.monthlyRate)}) no baja:{' '}
                 {regla === 'barata_primero'
                   ? 'tu banco lo paga cuando los saldos más baratos ya están en cero'
                   : 'solo recibe lo que pagues por encima del mínimo'}
@@ -308,7 +309,7 @@ export default function CardPaymentModal({ tramos, estado: estadoGuardado = null
                       : 'border-sky-200 bg-white text-slate-700 hover:border-sky-300'
                   }`}
                 >
-                  <span className="text-lg" aria-hidden="true">{m.icon}</span>
+                  <span className="text-lg" aria-hidden="true"><Icono e={m.icon} className="h-5 w-5" /></span>
                   <span className="text-[11px] font-bold leading-tight">{m.shortLabel}</span>
                 </button>
               );

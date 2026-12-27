@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { haptic } from '@/lib/haptic';
@@ -46,7 +47,7 @@ export default function ReclassifyChip({ tripId, storeName, suggested }: Props) 
       if (!res.ok) throw new Error(String(res.status));
       setDone(true);
       haptic([15, 40, 20]);
-      toast.show(`${storeName} ahora cuenta como ${meta.groupLabel.toLowerCase()} 🧭`, 'success');
+      toast.show(`${storeName} ahora cuenta como ${meta.groupLabel.toLowerCase()}`, 'success');
       router.refresh();
     } catch {
       toast.show('No se pudo mover el ticket', 'error');
@@ -61,7 +62,7 @@ export default function ReclassifyChip({ tripId, storeName, suggested }: Props) 
       disabled={saving}
       className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-[11px] font-bold text-blue-700 transition active:scale-95 disabled:opacity-50"
     >
-      <span aria-hidden="true">{meta.emoji}</span>
+      <span aria-hidden="true"><Icono e={meta.emoji} className="h-4 w-4" /></span>
       {saving ? 'Moviendo…' : `¿${meta.label}? Muévelo al plan`}
     </button>
   );

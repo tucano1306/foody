@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -32,14 +33,14 @@ interface Respuesta {
 
 /** La fecha de la meta, dicha en una línea: de dónde sale ya se entiende. */
 function chipDeFecha(m: MetaPropuesta, nuncaTermina: boolean): string {
-  if (m.porQue === 'promo' && m.targetDate) return `⏳ Antes del ${fmtDateFull(m.targetDate)} · fin del 0 %`;
-  if (m.porQue === 'ritmo' && m.targetDate) return `🏁 A tu ritmo: ${fmtDateKey(m.targetDate)}`;
-  return nuncaTermina ? '🛑 Así no termina · sin fecha' : '🗓️ Sin fecha';
+  if (m.porQue === 'promo' && m.targetDate) return `Antes del ${fmtDateFull(m.targetDate)} · fin del 0 %`;
+  if (m.porQue === 'ritmo' && m.targetDate) return `A tu ritmo: ${fmtDateKey(m.targetDate)}`;
+  return nuncaTermina ? 'Así no termina · sin fecha' : 'Sin fecha';
 }
 
 const OMITIDA: Record<PorQueNo, string> = {
   ya_en_metas: '✓ Ya en Metas',
-  pagada: '🎉 Pagada',
+  pagada: 'Pagada',
   archivada: 'Archivada',
   no_encontrada: 'No encontrada',
 };
@@ -146,7 +147,7 @@ export default function PasarAMetasSheet({ deudas, titulo, enMetas, onClose, onE
             className="grid h-20 w-20 place-items-center rounded-full bg-white text-5xl shadow-sm"
             aria-hidden="true"
           >
-            🎯
+            <Icono e="🎯" className="h-10 w-10" />
           </motion.span>
           <p className="text-lg font-black text-black">
             {creadas.length === 0
@@ -199,9 +200,9 @@ export default function PasarAMetasSheet({ deudas, titulo, enMetas, onClose, onE
                 Creando…
               </>
             ) : elegidas.length === 1 ? (
-              '🎯 Crear la meta'
+              'Crear la meta'
             ) : (
-              `🎯 Crear ${elegidas.length} metas`
+              `Crear ${elegidas.length} metas`
             )}
           </button>
         ) : (
@@ -255,7 +256,7 @@ export default function PasarAMetasSheet({ deudas, titulo, enMetas, onClose, onE
                     }`}
                     aria-hidden="true"
                   >
-                    {m.emoji}
+                    <Icono e={m.emoji} className="h-6 w-6" />
                   </span>
                   <span className={`min-w-0 flex-1 transition-opacity ${on ? '' : 'opacity-50'}`}>
                     <span className="block truncate text-sm font-bold text-black">{m.name}</span>
@@ -313,7 +314,7 @@ export default function PasarAMetasSheet({ deudas, titulo, enMetas, onClose, onE
       </ul>
 
       {posibles.length === 0 && (
-        <p className="mt-4 text-center text-sm font-semibold text-slate-600">✅ Todo está ya en tus Metas</p>
+        <p className="mt-4 text-center text-sm font-semibold text-slate-600">Todo está ya en tus Metas</p>
       )}
 
       {error && (

@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 interface Props {
   /** 0–100. */
   readonly value: number;
@@ -35,7 +36,7 @@ export default function ProgressRing({ value, color, size = 56, emoji, label }: 
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#e7ebff"
+          stroke="var(--surface-3)"
           strokeWidth={stroke}
         />
         {/* El avance se pinta con `style` + transición CSS: el anillo muestra el
@@ -59,7 +60,7 @@ export default function ProgressRing({ value, color, size = 56, emoji, label }: 
         style={{ fontSize: size * 0.4 }}
         aria-hidden="true"
       >
-        {emoji}
+        <Icono e={emoji} className="h-4 w-4" />
       </span>
     </div>
   );

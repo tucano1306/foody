@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useMemo, useState } from 'react';
 import type { PaymentMethod } from '@foody/types';
 import type { DebtWithProjection } from '@/lib/debt-data';
@@ -118,7 +119,7 @@ export default function DebtPaymentModal({ debt, onClose, onPaid }: Props) {
       const data = (await res.json()) as { debt: DebtWithProjection };
       haptic([12, 30, 12]);
       playSound('payment');
-      confettiRain(data.debt.currentBalance <= 0 ? ['🎉', '🥳', '✨'] : ['💸', '✨']);
+      confettiRain();
       onPaid(data.debt);
       onClose();
     } catch (err) {
@@ -194,7 +195,7 @@ export default function DebtPaymentModal({ debt, onClose, onPaid }: Props) {
                   }`}
                 >
                   <span className="text-xs font-bold">
-                    <span aria-hidden="true">{q.emoji}</span> {q.label}
+                    <span aria-hidden="true"><Icono e={q.emoji} className="h-4 w-4" /></span> {q.label}
                   </span>
                   <span className="text-xs font-extrabold">
                     {fmtMoney(q.value, debt.currency, 0)}
@@ -224,20 +225,20 @@ export default function DebtPaymentModal({ debt, onClose, onPaid }: Props) {
 
             {split.overpayment > 0 && (
               <p className="mt-2 rounded-xl bg-sky-100 px-3 py-2 text-[11px] font-semibold text-sky-800">
-                🎉 Te sobran {fmtMoney(split.overpayment, debt.currency)} — con este abono la
+                Te sobran {fmtMoney(split.overpayment, debt.currency)} — con este abono la
                 liquidas completa
               </p>
             )}
 
             {doesNotAmortize && (
               <p className="mt-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-[11px] font-bold text-blue-800">
-                🛑 Con este monto tu deuda no baja: se va entero en intereses
+                Con este monto tu deuda no baja: se va entero en intereses
               </p>
             )}
 
             {nothingOwedYet && split.principal > 0 && (
               <p className="mt-2 rounded-xl bg-sky-100 px-3 py-2 text-[11px] font-semibold text-sky-800">
-                ✨ Aún no hay intereses pendientes: todo este abono baja tu deuda
+                Aún no hay intereses pendientes: todo este abono baja tu deuda
               </p>
             )}
           </div>
@@ -264,7 +265,7 @@ export default function DebtPaymentModal({ debt, onClose, onPaid }: Props) {
                       : 'border-sky-200 bg-white text-slate-700 hover:border-sky-300'
                   }`}
                 >
-                  <span className="text-lg" aria-hidden="true">{m.icon}</span>
+                  <span className="text-lg" aria-hidden="true"><Icono e={m.icon} className="h-5 w-5" /></span>
                   <span className="text-[11px] font-bold leading-tight">{m.shortLabel}</span>
                 </button>
               );

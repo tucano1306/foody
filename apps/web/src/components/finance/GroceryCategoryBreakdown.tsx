@@ -51,7 +51,7 @@ export default function GroceryCategoryBreakdown({ groceries: g, onChanged, limi
               onClick={() => { haptic(); setOpenCategory(c.category); }}
               className="flex w-full items-center gap-2.5 rounded-xl -mx-1.5 px-1.5 py-1.5 text-left transition active:scale-[0.99] active:bg-slate-50 dark:active:bg-white/5"
             >
-              <span className="text-base shrink-0" aria-hidden="true">
+              <span className="emoji-sobrio text-base shrink-0" aria-hidden="true">
                 {c === g.unitemized ? '🧾' : categoryEmoji(c.category)}
               </span>
               <span className="min-w-0 flex-1">

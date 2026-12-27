@@ -1,3 +1,4 @@
+import Icono from '@/components/ui/Icono';
 import Image from 'next/image';
 import { getStoreLogo } from '@/lib/store-logo';
 
@@ -75,7 +76,7 @@ export default function StoreRankList({ data, metric, maxRows = 5 }: Props) {
                   {logo ? (
                     <Image src={logo} alt={d.storeName} width={40} height={40} className="object-contain w-full h-full" />
                   ) : (
-                    <span className="text-lg" aria-hidden="true">🛒</span>
+                    <span className="text-lg" aria-hidden="true"><Icono e="🛒" className="h-5 w-5" /></span>
                   )}
                 </div>
                 <span
@@ -83,7 +84,7 @@ export default function StoreRankList({ data, metric, maxRows = 5 }: Props) {
                     isLeader ? 'bg-sky-400 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-200'
                   }`}
                 >
-                  {isLeader ? '👑' : i + 1}
+                  {i + 1}
                 </span>
               </div>
 

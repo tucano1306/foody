@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -304,7 +305,7 @@ export default function PriceScannerModal({ productName, onPrice, onClose }: Pro
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="font-bold text-slate-800 text-base">📷 Escanear precio</h3>
+            <h3 className="font-bold text-slate-800 text-base">Escanear precio</h3>
             <p className="text-xs text-slate-400 mt-0.5 truncate max-w-55">{productName}</p>
           </div>
           <button
@@ -337,14 +338,14 @@ export default function PriceScannerModal({ productName, onPrice, onClose }: Pro
               onClick={startCamera}
               className="w-full py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-base transition active:scale-[0.97] shadow-md shadow-sky-500/20"
             >
-              📷 Abrir cámara
+              Abrir cámara
             </button>
             <button
               type="button"
               onClick={() => openFile(false)}
               className="w-full py-2.5 rounded-2xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50 transition"
             >
-              📁 Subir una foto
+              Subir una foto
             </button>
             <div className="flex items-center gap-2">
               <hr className="flex-1 border-slate-100" />
@@ -404,7 +405,7 @@ export default function PriceScannerModal({ productName, onPrice, onClose }: Pro
                 onClick={capturePhoto}
                 className="flex-1 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-base transition active:scale-[0.97] shadow-md shadow-sky-500/20"
               >
-                📸 Capturar precio
+                Capturar precio
               </button>
             </div>
           </div>
@@ -430,10 +431,10 @@ export default function PriceScannerModal({ productName, onPrice, onClose }: Pro
                 siempre. */}
             <div className="flex gap-2">
               <button type="button" onClick={() => openFile(false)} className="flex-1 py-3 rounded-xl bg-sky-600 text-white font-semibold text-sm transition active:scale-95">
-                🖼️ Elegir foto
+                Elegir foto
               </button>
               <button type="button" onClick={startCamera} className="flex-1 py-3 rounded-xl border border-sky-200 bg-white text-slate-700 font-semibold text-sm transition active:scale-95">
-                📷 Reintentar
+                Reintentar
               </button>
             </div>
             <button type="button" onClick={handleClose} className="w-full py-2.5 rounded-xl text-slate-500 font-semibold text-sm transition">
@@ -472,7 +473,7 @@ export default function PriceScannerModal({ productName, onPrice, onClose }: Pro
             {quality === 'weak' && candidates.length > 0 && (
               <>
                 <div className="bg-sky-50 border border-sky-200 rounded-xl px-3 py-2.5">
-                  <p className="text-sky-800 text-sm font-semibold">⚠️ No vimos un precio claro</p>
+                  <p className="text-sky-800 text-sm font-semibold">No vimos un precio claro</p>
                   <p className="text-sky-700 text-xs mt-0.5">
                     Estos números podrían no ser precios. Confirma uno o escríbelo manualmente.
                   </p>
@@ -499,7 +500,7 @@ export default function PriceScannerModal({ productName, onPrice, onClose }: Pro
             {quality === 'none' && (
               <div className="bg-blue-50 border border-blue-200 rounded-xl px-3 py-2.5">
                 <p className="text-blue-800 text-sm font-semibold">
-                  {hasDigits ? '⚠️ No parece un precio' : '⚠️ No se detectó texto'}
+                  {hasDigits ? 'No parece un precio' : 'No se detectó texto'}
                 </p>
                 <p className="text-blue-700 text-xs mt-0.5">
                   {hasDigits
@@ -535,7 +536,7 @@ export default function PriceScannerModal({ productName, onPrice, onClose }: Pro
                 aria-label="Escanear de nuevo"
                 className="py-2.5 px-4 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50 transition"
               >
-                📷
+                <Icono e="📷" />
               </button>
               <button
                 type="button"

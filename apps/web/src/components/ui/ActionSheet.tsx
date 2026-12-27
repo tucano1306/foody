@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { CheckIcon } from '@heroicons/react/24/solid';
@@ -117,7 +118,7 @@ export default function ActionSheet({ open, onClose, title, actions }: Props) {
                       a.current ? 'bg-[var(--surface)]' : 'bg-[var(--surface-2)]'
                     }`}
                   >
-                    {a.emoji}
+                    <Icono e={a.emoji} />
                   </span>
                 )}
                 <span className="flex min-w-0 flex-1 flex-col">

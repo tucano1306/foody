@@ -60,7 +60,7 @@ export default function DuplicateBanner({ suspect, onResolved }: Props) {
   return (
     <div className="rounded-3xl border-2 border-blue-200 bg-blue-50 p-4">
       <p className="text-sm font-black text-black">
-        👀 ¿«{suspect.paymentName}» y «{suspect.debtName}» son el mismo pago?
+        ¿«{suspect.paymentName}» y «{suspect.debtName}» son el mismo pago?
       </p>
       <p className="mt-1.5 text-[13px] leading-relaxed text-slate-700">
         En Pagos tienes <strong>{suspect.paymentName}</strong> por{' '}

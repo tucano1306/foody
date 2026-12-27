@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -71,7 +72,7 @@ function HealthRing({ score }: { readonly score: number }) {
   return (
     <div className="relative w-28 h-28 shrink-0">
       <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90" aria-hidden="true">
-        <circle cx="60" cy="60" r={RADIUS} fill="none" stroke="currentColor" className="text-white/70" strokeWidth="11" />
+        <circle cx="60" cy="60" r={RADIUS} fill="none" stroke="var(--surface-3)" strokeWidth="11" />
         <motion.circle
           cx="60"
           cy="60"
@@ -255,7 +256,7 @@ export default function FinancePlanView({ initialData }: Props) {
     if (!editing) {
       celebrate(() => {
         playSound('levelup');
-        burstAt(window.innerWidth / 2, window.innerHeight / 3, [payload.emoji, '🎯', '✨']);
+        burstAt(window.innerWidth / 2, window.innerHeight / 3);
       });
     }
     await refresh();
@@ -306,9 +307,9 @@ export default function FinancePlanView({ initialData }: Props) {
     celebrate(() => {
       playSound('payment');
       if (updated.savedAmount >= updated.targetAmount) {
-        confettiRain(['🎉', '🏆', '✨']);
+        confettiRain();
       } else {
-        burstAt(window.innerWidth / 2, window.innerHeight / 2, ['💰', '✨']);
+        burstAt(window.innerWidth / 2, window.innerHeight / 2);
       }
     });
     await refresh();
@@ -352,7 +353,7 @@ export default function FinancePlanView({ initialData }: Props) {
 
   async function completeGoal(goalId: string) {
     await send(`/api/finance/goals/${goalId}`, 'PATCH', { status: 'done' });
-    celebrate(() => confettiRain(['🎉', '🏆']));
+    celebrate(() => confettiRain());
     await refresh();
   }
 
@@ -610,7 +611,7 @@ export default function FinancePlanView({ initialData }: Props) {
     <div className="space-y-5 pb-24">
       {/* ─── Hero: salud financiera ──────────────────────────────────────── */}
       <section className="relative overflow-hidden rounded-3xl bg-linear-to-br from-sky-100 via-blue-100 to-sky-50 border border-sky-200 p-5 shadow-sm">
-        <div className="absolute -top-10 -right-8 w-40 h-40 rounded-full bg-white/40 blur-2xl" aria-hidden="true" />
+        <div className="absolute -top-10 -right-8 w-40 h-40 rounded-full bg-[var(--surface-2)] blur-2xl" aria-hidden="true" />
         {/* Toda la cabecera es un solo botón.
             El anillo era el elemento más llamativo de la pantalla y el único
             que no se podía interrogar: «71 · Saludable» sin decir qué mide ni
@@ -704,7 +705,7 @@ export default function FinancePlanView({ initialData }: Props) {
             type="button"
             onClick={() => { haptic(10); setIncludeBusiness((v) => !v); }}
             aria-pressed={includeBusiness}
-            className="relative mt-2 flex w-full items-center gap-3 rounded-2xl bg-white/70 px-3.5 py-2.5 text-left transition active:scale-[0.99] hover:bg-white"
+            className="relative mt-2 flex w-full items-center gap-3 rounded-2xl bg-[var(--surface-2)] px-3.5 py-2.5 text-left transition active:scale-[0.99] hover:bg-white"
           >
             <span
               style={includeBusiness ? { backgroundImage: 'var(--aurora)' } : undefined}
@@ -720,7 +721,7 @@ export default function FinancePlanView({ initialData }: Props) {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-xs font-black text-black">
-                🏢 Contar el negocio en el plan
+                Contar el negocio en el plan
               </span>
               <span className={`block text-[11px] ${LABEL}`}>
                 {includeBusiness
@@ -800,7 +801,7 @@ export default function FinancePlanView({ initialData }: Props) {
       <section id="metas" className="scroll-mt-24 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-black text-black">
-            🎯 Tus metas
+            Tus metas
           </h2>
           {activeGoals.length > 0 && (
             <span className="text-[11px] text-slate-400">
@@ -820,9 +821,9 @@ export default function FinancePlanView({ initialData }: Props) {
                 whileTap={{ scale: 0.94 }}
                 transition={{ type: 'spring', stiffness: 500, damping: 25 }}
                 onClick={() => { haptic(12); setModal({ kind: 'goal', goal: null, preset: kind }); }}
-                className="flex flex-col items-center justify-center gap-2 aspect-square rounded-3xl bg-white border border-sky-100 shadow-sm active:shadow-inner transition-shadow"
+                className="flex flex-col items-center justify-center gap-2 aspect-square rounded-3xl bg-[var(--surface-2)] border border-sky-100 shadow-sm active:shadow-inner transition-shadow"
               >
-                <span className="text-3xl leading-none" aria-hidden="true">{emoji}</span>
+                <span className="text-3xl leading-none" aria-hidden="true"><Icono e={emoji} className="h-8 w-8" /></span>
                 <span className={`text-xs font-bold ${NUM}`}>{label}</span>
               </motion.button>
             ))}
@@ -852,13 +853,13 @@ export default function FinancePlanView({ initialData }: Props) {
         {doneGoals.length > 0 && (
           <details className="rounded-2xl border border-sky-200 bg-sky-50/60 px-4 py-3">
             <summary className={`cursor-pointer text-sm font-bold select-none ${NUM}`}>
-              🏆 Metas logradas ({doneGoals.length})
+              Metas logradas ({doneGoals.length})
             </summary>
             <ul className="mt-3 space-y-2">
               {doneGoals.map((g) => (
                 <li key={g.goalId} className="flex items-center justify-between text-sm">
                   <span className="text-slate-700 truncate">
-                    {g.emoji} {g.name}
+                    <Icono e={g.emoji} className="h-4 w-4" />{' '}{g.name}
                   </span>
                   <span className={`font-bold tabular-nums shrink-0 ml-3 ${NUM}`}>
                     {fmtMoney(g.targetAmount)}

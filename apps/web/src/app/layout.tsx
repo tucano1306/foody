@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Outfit } from 'next/font/google';
+import { Geist } from 'next/font/google';
 import Script from 'next/script';
 import './globals.css';
 import { ThemeProvider } from '@/components/layout/ThemeProvider';
@@ -7,28 +7,17 @@ import { ToastProvider } from '@/components/ui/Toast';
 import { CelebrationProvider } from '@/components/ui/Celebration';
 
 /**
- * Las dos caras de Foody Índigo, auto-alojadas por Next al compilar.
+ * Geist, la única letra de la app: neutra, con cifras limpias y de ancho fijo.
  *
- * Geist para leer: neutra, técnica y con cifras de ancho fijo limpias —la app
- * es casi toda importes—. Outfit para los titulares: geométrica y redonda, en
- * peso ligero (300) da el titular grande y sereno del estilo que pidió el
- * dueño, y es la alternativa abierta a la fuente propietaria de la referencia.
- *
- * `next/font/google` las descarga al compilar y las sirve desde el propio
- * dominio, así que cumplen el `font-src 'self'` del CSP (next.config.ts) sin
- * tocarlo y sin una sola petición a un tercero en tiempo de ejecución. Las dos
- * son variables: un archivo por familia cubre todos los pesos.
+ * `next/font/google` la descarga al compilar y la sirve desde el propio
+ * dominio, así que cumple el `font-src 'self'` del CSP (next.config.ts) sin
+ * tocarlo y sin una petición a un tercero. Es variable: un archivo cubre todos
+ * los pesos.
  */
 const geist = Geist({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-geist',
-});
-
-const outfit = Outfit({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-outfit',
 });
 
 export const metadata: Metadata = {
@@ -48,8 +37,8 @@ export const viewport: Viewport = {
   // Antes el claro era #f8fafc y el fondo real #f0f6fd: en Android se veía una
   // franja de otro gris justo encima de la app.
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f7f7f8' },
-    { media: '(prefers-color-scheme: dark)', color: '#13131f' },
+    { media: '(prefers-color-scheme: light)', color: '#f6f7f9' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a121e' },
   ],
   width: 'device-width',
   initialScale: 1,
@@ -70,7 +59,7 @@ export default function RootLayout({
   readonly children: React.ReactNode;
 }) {
   return (
-    <html lang="es" className={`${geist.variable} ${outfit.variable}`} suppressHydrationWarning>
+    <html lang="es" className={geist.variable} suppressHydrationWarning>
       <head>
         {/* Preconnect to external image CDN to reduce LCP latency */}
         <link rel="preconnect" href="https://foody-uploads.s3.amazonaws.com" />

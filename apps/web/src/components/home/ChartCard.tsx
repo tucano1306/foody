@@ -1,3 +1,4 @@
+import Icono from '@/components/ui/Icono';
 import type { ReactNode } from 'react';
 import ChartZoom from './ChartZoom';
 
@@ -46,7 +47,7 @@ export function ChartEmpty({
 }) {
   return (
     <div className="flex flex-col items-center justify-center py-12">
-      <span className="text-4xl mb-3 opacity-40" aria-hidden="true">{emoji}</span>
+      <span className="text-4xl mb-3 opacity-40" aria-hidden="true"><Icono e={emoji} className="h-9 w-9" /></span>
       <p className="text-sm font-medium text-[var(--ink-subtle)] text-center">{message}</p>
     </div>
   );

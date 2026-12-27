@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import type { ReactNode } from 'react';
 import type { CardStatementInfo, DebtWithProjection } from '@/lib/debt-data';
 import { enPromocion, montoSinIntereses } from '@/lib/card-payment';
@@ -84,13 +85,13 @@ export default function ComoFuncionaLaTarjeta({ tramos, estado, condiciones }: P
   return (
     <details className="group rounded-2xl bg-white ring-1 ring-sky-100">
       <summary className="flex cursor-pointer list-none items-center justify-between px-3.5 py-3 text-sm font-bold text-black">
-        💡 Cómo funciona esta tarjeta
+        Cómo funciona esta tarjeta
         <span aria-hidden="true" className="text-slate-400 transition-transform group-open:rotate-180">⌄</span>
       </summary>
       <ul className="space-y-3 border-t border-sky-50 px-3.5 py-3">
         {reglas.map((r) => (
           <li key={r.titulo} className="flex gap-3">
-            <span aria-hidden="true">{r.emoji}</span>
+            <span aria-hidden="true"><Icono e={r.emoji} className="h-4 w-4" /></span>
             <span className="min-w-0">
               <span className="block text-sm font-bold text-black">{r.titulo}</span>
               <span className="block text-xs leading-snug text-slate-600">{r.texto}</span>

@@ -16,7 +16,7 @@ export default function Calendario({ hoy, vencimientos }: { readonly hoy: string
       {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((d) => <span key={d} aria-hidden="true" className="text-[11px] font-bold text-slate-500">{d}</span>)}
       {Array.from({ length: semanas * 7 }, (_, i) => sumarDias(lunes, i)).map((dia) => {
         const monto = por.get(dia);
-        const color = monto ? 'bg-[#4a4af4] font-black text-white' : dia < hoy ? 'text-slate-400' : 'text-slate-700';
+        const color = monto ? 'bg-[#1b3a63] font-black text-white' : dia < hoy ? 'text-slate-400' : 'text-slate-700';
         return (
           <span key={dia} className={`grid h-9 place-items-center rounded-full text-xs tabular-nums ${color} ${dia === hoy ? 'ring-2 ring-[var(--accent)]' : ''}`} title={monto ? fmtMoneyFine(monto) : undefined}>
             <span aria-hidden="true">{Number(dia.slice(8))}</span>

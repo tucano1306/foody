@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import type { CreatePaymentDto } from '@foody/types';
@@ -175,7 +176,7 @@ export default function PaymentForm() {
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-black flex items-center gap-1.5">
-              ⚡ Monto variable (por consumo)
+              Monto variable (por consumo)
             </p>
             <p className="text-xs text-slate-500 mt-0.5">
               Ej: luz, agua, gas. El monto del recibo cambia cada mes; al pagar te pediremos el valor exacto.
@@ -214,7 +215,7 @@ export default function PaymentForm() {
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-black flex items-center gap-1.5">
-              🤖 Pago automatizado
+              Pago automatizado
             </p>
             <p className="text-xs text-slate-500 mt-0.5">
               El pago se cobra automáticamente (domiciliación, débito). La app lo marcará como pagado el día de vencimiento y te avisará.
@@ -309,7 +310,7 @@ export default function PaymentForm() {
                   : 'bg-white border-sky-200 text-slate-600 hover:border-brand-300 hover:bg-brand-50'
               }`}
             >
-              <span>{cat.label}</span>
+              <Icono e={cat.label} className="h-4 w-4" />
               <span>{cat.name}</span>
             </button>
           ))}

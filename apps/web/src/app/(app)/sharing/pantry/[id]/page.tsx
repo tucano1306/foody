@@ -1,3 +1,4 @@
+import Icono from '@/components/ui/Icono';
 import { getSession } from '@/lib/session';
 import { redirect, notFound } from 'next/navigation';
 import { sql } from '@/lib/db';
@@ -75,7 +76,7 @@ export default async function SharedPantryPage({ params }: { readonly params: Pr
       {/* Products grid */}
       {products.length === 0 ? (
         <div className="text-center py-16 text-slate-400">
-          <div className="text-5xl mb-2">📦</div>
+          <div className="text-5xl mb-2"><Icono e="📦" className="h-10 w-10" /></div>
           <p>Esta despensa está vacía</p>
         </div>
       ) : (
@@ -89,7 +90,7 @@ export default async function SharedPantryPage({ params }: { readonly params: Pr
                   {p.photo_url ? (
                     <Image src={p.photo_url} alt={p.name} fill className="object-cover" sizes="25vw" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-3xl opacity-40">🥑</div>
+                    <div className="w-full h-full flex items-center justify-center text-3xl opacity-40"><Icono e="🥑" className="h-8 w-8" /></div>
                   )}
                   <span className="absolute top-2 right-2 flex items-center gap-1 bg-white/95 rounded-full px-2 py-0.5 text-[11px] font-bold text-slate-700 shadow-sm">
                     <span className={`w-1.5 h-1.5 rounded-full ${cfg.dot}`} />

@@ -154,7 +154,7 @@ describe('las condiciones, con el saldo de cada uno', () => {
   it('tocar el % ya no es Bank of America: es «a tu medida»', async () => {
     await abrirCondiciones();
     fireEvent.change(screen.getByLabelText('Porcentaje del saldo'), { target: { value: '2' } });
-    expect(screen.getByText('✏️ A tu medida')).toBeInTheDocument();
+    expect(screen.getByText('A tu medida')).toBeInTheDocument();
   });
 
   it('el ejemplo del reparto sigue la regla elegida', async () => {

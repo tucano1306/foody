@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useEffect, useState } from 'react';
 import type { MesDeAhorro, TicketDelMes, TipoDeSalida } from '@/lib/ahorro';
 import { expenseKindMeta } from '@/lib/expense-kind';
@@ -69,7 +70,7 @@ export default function AhorroMesSheet({ mes, hoy, onCambio, onClose }: Props) {
         body: JSON.stringify({ paidWithCredit: nuevo }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      toast.show(`Guardado: ${t.tienda} ${nuevo ? 'con tarjeta 💳' : 'de la cuenta'}`, 'success');
+      toast.show(`Guardado: ${t.tienda} ${nuevo ? 'con tarjeta' : 'de la cuenta'}`, 'success');
       onCambio();
     } catch {
       marcar(t.id, !nuevo);
@@ -93,7 +94,7 @@ export default function AhorroMesSheet({ mes, hoy, onCambio, onClose }: Props) {
       <div className="space-y-5">
         <section aria-label="Entró">
           <div className="flex items-baseline justify-between">
-            <h3 className={`text-xs font-black ${LABEL}`}>💼 Entró</h3>
+            <h3 className={`text-xs font-black ${LABEL}`}>Entró</h3>
             <span className={`text-base font-black tabular-nums ${NUM}`}>{fmtMoney(mes.entro)}</span>
           </div>
           {mes.sueltos >= 0.5 && fijo >= 0.5 && (
@@ -112,7 +113,7 @@ export default function AhorroMesSheet({ mes, hoy, onCambio, onClose }: Props) {
           <ul className="mt-1 space-y-0.5">
             {FILAS_DE_SALIDA.map((f) => (
               <li key={f.tipo} className={`flex justify-between text-xs ${LABEL}`}>
-                <span><span aria-hidden="true">{f.emoji}</span> {f.label}</span>
+                <span><span aria-hidden="true"><Icono e={f.emoji} className="h-4 w-4" /></span> {f.label}</span>
                 <span className="tabular-nums">{fmtMoney(mes.salio[f.tipo])}</span>
               </li>
             ))}
@@ -121,7 +122,7 @@ export default function AhorroMesSheet({ mes, hoy, onCambio, onClose }: Props) {
               fuera de la suma, para que el total no parezca equivocado. */}
           {mes.conTarjeta >= 0.5 && (
             <p className="mt-1 flex justify-between text-xs text-slate-400">
-              <span><span aria-hidden="true">💳</span> Tickets con tarjeta, aparte</span>
+              <span><span aria-hidden="true"><Icono e="💳" className="h-4 w-4" /></span> Tickets con tarjeta, aparte</span>
               <span className="tabular-nums">{fmtMoney(mes.conTarjeta)}</span>
             </p>
           )}
@@ -152,7 +153,7 @@ export default function AhorroMesSheet({ mes, hoy, onCambio, onClose }: Props) {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-bold text-slate-800">{t.tienda}</p>
                       <p className="text-[11px] text-slate-500">
-                        {fechaCorta(t.dia, hoy)} · <span aria-hidden="true">{tipo.emoji}</span> {tipo.label}
+                        {fechaCorta(t.dia, hoy)} · <span aria-hidden="true"><Icono e={tipo.emoji} className="h-4 w-4" /></span> {tipo.label}
                       </p>
                     </div>
                     <span className={`shrink-0 text-sm font-black tabular-nums ${NUM}`}>{fmtMoneyFine(t.total)}</span>
@@ -165,10 +166,10 @@ export default function AhorroMesSheet({ mes, hoy, onCambio, onClose }: Props) {
                       className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold transition active:scale-95 disabled:opacity-60 ${
                         t.conTarjeta
                           ? 'bg-sky-600 text-white shadow-sm'
-                          : 'border border-sky-200 bg-white text-slate-400'
+                          : 'border border-sky-200 bg-[var(--surface-2)] text-slate-400'
                       }`}
                     >
-                      💳
+                      <Icono e="💳" />
                     </button>
                   </li>
                 );

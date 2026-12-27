@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import type { CashFlow, HealthBreakdown } from '@/lib/finance-engine';
 import ModalShell from './ModalShell';
 import { HEALTH_TIERS, LABEL, NUM, fmtMoney, healthColor, healthLabel, palabraDelResto } from './finance-ui';
@@ -60,7 +61,7 @@ export default function HealthDetailSheet({ breakdown, cash, businessIncluded, o
       onClose={onClose}
     >
       {/* ── La nota, situada en su escala ──────────────────────────────── */}
-      <div className="rounded-2xl bg-white p-4">
+      <div className="rounded-2xl bg-[var(--surface-2)] p-4">
         <div className="flex items-center gap-4">
           <span
             className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-full border-[5px] bg-sky-50"
@@ -112,10 +113,10 @@ export default function HealthDetailSheet({ breakdown, cash, businessIncluded, o
       {/* ── Las tres partes ────────────────────────────────────────────── */}
       <div className="mt-3 space-y-2.5">
         {parts.map((part) => (
-          <div key={part.key} className="rounded-2xl bg-white p-4">
+          <div key={part.key} className="rounded-2xl bg-[var(--surface-2)] p-4">
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-sm font-black text-slate-800">
-                <span aria-hidden="true">{part.emoji}</span> {part.label}
+                <span aria-hidden="true"><Icono e={part.emoji} className="h-4 w-4" /></span> {part.label}
               </span>
               <span className={`shrink-0 text-sm font-black tabular-nums ${NUM}`}>
                 {part.points}
@@ -141,9 +142,9 @@ export default function HealthDetailSheet({ breakdown, cash, businessIncluded, o
       </p>
 
       {/* ── Las dos cifras que acompañan al anillo ─────────────────────── */}
-      <div className="mt-4 overflow-hidden rounded-2xl bg-white">
+      <div className="mt-4 overflow-hidden rounded-2xl bg-[var(--surface-2)]">
         <div className="border-b border-sky-100 bg-sky-50/70 px-4 py-2.5 text-xs font-black text-slate-600">
-          🔢 Las dos cifras de la cabecera
+          Las dos cifras de la cabecera
         </div>
         <div className="space-y-3 px-4 py-3.5">
           <div>
@@ -179,8 +180,8 @@ export default function HealthDetailSheet({ breakdown, cash, businessIncluded, o
       {businessIncluded !== null && (
         <p className="mt-3 px-1 text-[11px] text-slate-500">
           {businessIncluded
-            ? '🏢 Estas cifras incluyen lo que factura y gasta el negocio. Apaga el interruptor de la cabecera para ver solo tu dinero personal.'
-            : '🏠 Estas cifras son solo de tu dinero personal. El interruptor de la cabecera mete el negocio y la nota cambia.'}
+            ? 'Estas cifras incluyen lo que factura y gasta el negocio. Apaga el interruptor de la cabecera para ver solo tu dinero personal.'
+            : 'Estas cifras son solo de tu dinero personal. El interruptor de la cabecera mete el negocio y la nota cambia.'}
         </p>
       )}
     </ModalShell>

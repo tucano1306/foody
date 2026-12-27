@@ -97,7 +97,7 @@ describe('PaymentCard — un recibo de cada varios meses fuera de su mes', () =>
     abrirHoja();
     expect(await screen.findByText('No toca este mes')).toBeInTheDocument();
     expect(screen.queryByText('Pagado este mes')).not.toBeInTheDocument();
-    expect(screen.queryByText('🚨 Acumulado')).not.toBeInTheDocument();
+    expect(screen.queryByText('Acumulado')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: '✓ Pagar por adelantado' }));
     await modalAbierto();
@@ -120,7 +120,7 @@ describe('PaymentCard — un recibo de cada varios meses fuera de su mes', () =>
     expect(screen.getByRole('button', { name: '↩ Desmarcar como pagado' })).toBeInTheDocument();
     // Lo que viene es el cobro siguiente: abril ya está.
     expect(queda.daysUntilDue).toBe(315);
-    expect(screen.getByText('🗓️ Vence el 12 oct 2027')).toBeInTheDocument();
+    expect(screen.getByText('Vence el 12 oct 2027')).toBeInTheDocument();
   });
 
   it('ya pagado por adelantado: lo dice, y «Desmarcar» manda el DELETE sin abrir el pago', async () => {
@@ -128,19 +128,19 @@ describe('PaymentCard — un recibo de cada varios meses fuera de su mes', () =>
     abrirHoja({ cicloPagado: true, daysUntilDue: 315, nextDueDate: new Date(2027, 9, 12, 12).toISOString() });
     expect(await screen.findByText('Abril 2027 pagado por adelantado')).toBeInTheDocument();
     expect(screen.queryByText('No toca este mes')).not.toBeInTheDocument();
-    expect(screen.getByText('🗓️ Vence el 12 oct 2027')).toBeInTheDocument();
+    expect(screen.getByText('Vence el 12 oct 2027')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: '↩ Desmarcar como pagado' }));
     await waitFor(() => expect(llamadas.some((l) => l.method === 'DELETE')).toBe(true));
     expect(screen.getByText('Registrar pago').closest('dialog')).not.toHaveAttribute('open');
     expect(await screen.findByText('No toca este mes')).toBeInTheDocument();
-    expect(screen.getByText('🗓️ Vence el 12 abr 2027')).toBeInTheDocument();
+    expect(screen.getByText('Vence el 12 abr 2027')).toBeInTheDocument();
   });
 
   it('con un atraso: lo enseña y el botón salda ese atraso, no el próximo cobro', async () => {
     const atraso = { unpaidMonths: [{ month: 10, year: 2026 }], missedMonths: 1, accumulatedDebt: 40 };
     abrirHoja(atraso);
-    expect(await screen.findByText('🚨 Acumulado')).toBeInTheDocument();
+    expect(await screen.findByText('Acumulado')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '✓ Pagar por adelantado' })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: '✓ Pagar octubre 2026' }));

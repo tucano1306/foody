@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useEffect, useRef, useState } from 'react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import type { MonthlyPayment, PaymentMethod } from '@foody/types';
@@ -118,7 +119,7 @@ export default function MarkPaidModal({ payment, open, onClose, onConfirmed, rec
       }
       const data = (await res.json().catch(() => ({}))) as { targetMonth?: number; targetYear?: number };
       playSound('payment');
-      confettiRain(['💸', '🎉', '✨']);
+      confettiRain();
       onConfirmed({
         month: data.targetMonth ?? targetMonth.month,
         year: data.targetYear ?? targetMonth.year,
@@ -191,18 +192,18 @@ export default function MarkPaidModal({ payment, open, onClose, onConfirmed, rec
             {isSettlingOldMonth ? (
               <div className="px-3.5 py-3 bg-sky-50 border border-sky-200 rounded-2xl">
                 <p className="text-xs font-semibold text-sky-800">
-                  📅 Se abonará al mes más antiguo pendiente:{' '}
+                  Se abonará al mes más antiguo pendiente:{' '}
                   <span className="font-extrabold">{formatMonthLong(targetMonth.month, targetMonth.year)}</span>
                 </p>
                 <p className="text-[11px] text-sky-700 mt-1">
                   {monthsLeftAfter > 0
                     ? `Después de este pago seguirás debiendo ${payment.currency} ${debtLeftAfter.toFixed(2)} (${monthsLeftAfter} ${monthsLeftAfter === 1 ? 'mes' : 'meses'}).`
-                    : 'Con este pago quedas al día en los meses vencidos 🎉'}
+                    : 'Con este pago quedas al día en los meses vencidos'}
                 </p>
               </div>
             ) : (
               <div className="px-3.5 py-2.5 bg-sky-50/70 border border-sky-200 rounded-2xl flex items-center gap-2">
-                <span aria-hidden="true">📅</span>
+                <span aria-hidden="true"><Icono e="📅" className="h-4 w-4" /></span>
                 <p className="text-xs font-semibold text-slate-600">
                   Se registrará para{' '}
                   <span className="text-black">{formatMonthLong(targetMonth.month, targetMonth.year)}</span>
@@ -222,7 +223,7 @@ export default function MarkPaidModal({ payment, open, onClose, onConfirmed, rec
                 Monto pagado <span className="text-brand-500">*</span>
                 {payment.isVariableAmount && (
                   <span className="ml-2 text-[11px] font-medium px-1.5 py-0.5 rounded bg-sky-100 text-sky-700">
-                    ⚡ Variable
+                    Variable
                   </span>
                 )}
               </label>
@@ -244,7 +245,7 @@ export default function MarkPaidModal({ payment, open, onClose, onConfirmed, rec
               </div>
               {payment.isVariableAmount && (
                 <p className="text-[11px] text-slate-500 mt-1.5">
-                  💡 Este pago es por consumo. Ingresa el monto exacto que aparece en el recibo.
+                  Este pago es por consumo. Ingresa el monto exacto que aparece en el recibo.
                 </p>
               )}
             </div>
@@ -270,7 +271,7 @@ export default function MarkPaidModal({ payment, open, onClose, onConfirmed, rec
                       }`}
                     >
                       <span className="flex items-center gap-1.5 text-sm font-semibold">
-                        <span aria-hidden="true">{m.icon}</span>
+                        <span aria-hidden="true"><Icono e={m.icon} className="h-4 w-4" /></span>
                         <span>{m.shortLabel}</span>
                       </span>
                       {m.hint && (
@@ -307,7 +308,7 @@ export default function MarkPaidModal({ payment, open, onClose, onConfirmed, rec
                                 : 'bg-white/70 border-sky-200 text-slate-700 hover:border-brand-300'
                             }`}
                           >
-                            🏦 {b}
+                            {b}
                           </button>
                         );
                       })}
@@ -355,7 +356,7 @@ export default function MarkPaidModal({ payment, open, onClose, onConfirmed, rec
                 </div>
                 {isCard && (
                   <p className="text-[11px] text-sky-600 flex items-start gap-1.5">
-                    <span>🔒</span>
+                    <span><Icono e="🔒" className="h-4 w-4" /></span>
                     <span>Por seguridad, solo guardamos los <strong>últimos 4 dígitos</strong>. Nunca ingreses el número completo.</span>
                   </p>
                 )}

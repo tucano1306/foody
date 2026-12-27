@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useMemo, useState } from 'react';
 import { BTN_SOFT, fmtMoney, fmtMoneyFine } from '@/components/finance/finance-ui';
 import { conSigno, fechaCorta, mesCorto, nombreDelMes } from '@/components/finance/ahorro-ui';
@@ -98,7 +99,7 @@ export function Gasto({ d, onVer }: P & { readonly onVer: (titulo: string, f: Fi
           >
             <span className="flex h-20 w-full items-end justify-center">
               <span
-                className={`block w-6 rounded-t ${m.mes === mes ? 'bg-[#4a4af4]' : 'bg-[#a8b9ff]'}`}
+                className={`block w-6 rounded-t ${m.mes === mes ? 'bg-[var(--accent)]' : 'bg-[var(--line-strong)]'}`}
                 style={{ height: `${m.total > 0 ? Math.max(4, (m.total / tope) * 100) : 0}%` }}
               />
             </span>
@@ -108,7 +109,7 @@ export function Gasto({ d, onVer }: P & { readonly onVer: (titulo: string, f: Fi
       </div>
 
       {conNegocio && (
-        <div className="mt-4 grid grid-cols-2 gap-1 rounded-full bg-white/70 p-1">
+        <div className="mt-4 grid grid-cols-2 gap-1 rounded-full bg-[var(--surface-2)] p-1">
           {([['todo', 'Todo'], ['personal', 'Sin el negocio']] as const).map(([id, nombre]) => (
             <button key={id} type="button" aria-pressed={ambito === id} onClick={() => setAmbito(id)} className={`rounded-full py-2 text-xs font-bold ${ambito === id ? 'bg-[var(--ink)] text-[var(--surface)]' : 'text-slate-600'}`}>
               {nombre}
@@ -124,7 +125,7 @@ export function Gasto({ d, onVer }: P & { readonly onVer: (titulo: string, f: Fi
             <li key={l.categoria}>
               <button type="button" onClick={() => onVer(`${c.nombre} en ${nombreDelMes(mes)}`, { tipo: 'gasto', mes, categoria: l.categoria })} className="block w-full text-left">
                 <span className="mb-1.5 flex items-baseline justify-between gap-3">
-                  <span className="min-w-0 text-sm font-bold text-black">{c.emoji} {c.nombre}</span>
+                  <span className="flex min-w-0 items-center gap-2.5 text-sm font-bold text-black"><Icono e={c.emoji} /> {c.nombre}</span>
                   <span className="shrink-0 text-sm font-black tabular-nums text-black">{fmtMoneyFine(l.total)} <span aria-hidden="true" className="font-medium text-slate-400">›</span></span>
                 </span>
                 <Barra parte={l.parte} />
@@ -137,7 +138,7 @@ export function Gasto({ d, onVer }: P & { readonly onVer: (titulo: string, f: Fi
       </ul>
       {d.movimientos.length > 0 && (
         <button type="button" onClick={() => onVer('Todos los movimientos', {})} className={`mt-4 w-full rounded-2xl py-3 text-sm font-bold ${BTN_SOFT}`}>
-          🔎 Buscar un movimiento
+          Buscar un movimiento
         </button>
       )}
     </Bloque>
@@ -233,7 +234,7 @@ export function Presupuesto({ d, onEditar }: P & { readonly onEditar: () => void
           return (
             <li key={f.id}>
               <div className="mb-1.5 flex items-baseline justify-between gap-3">
-                <span className="text-sm font-bold text-black">{c.emoji} {c.nombre}</span>
+                <span className="flex items-center gap-2.5 text-sm font-bold text-black"><Icono e={c.emoji} /> {c.nombre}</span>
                 <span className="text-sm font-black tabular-nums text-black">{fmtMoney(van)} <span className="font-medium text-slate-600">de {fmtMoney(f.tope)}</span></span>
               </div>
               <Barra parte={van / f.tope} pasada={van > f.tope} />
@@ -250,9 +251,9 @@ export function Presupuesto({ d, onEditar }: P & { readonly onEditar: () => void
 }
 
 const VEREDICTO = {
-  cabe: '✅ Cabe',
-  justo: '🎯 Cabe, pero vas justo',
-  no_cabe: '⚠️ Hoy no alcanza',
+  cabe: 'Cabe',
+  justo: 'Cabe, pero vas justo',
+  no_cabe: 'Hoy no alcanza',
 } as const;
 
 export function GastoGrande({ d }: P) {
@@ -276,7 +277,7 @@ export function GastoGrande({ d }: P) {
         aria-label="Cuánto cuesta"
         value={texto}
         onChange={(e) => setTexto(e.target.value)}
-        className="w-full rounded-2xl border border-sky-200 bg-white px-4 py-3 text-xl font-black tabular-nums text-black placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-300"
+        className="w-full rounded-2xl border border-sky-200 bg-[var(--surface-2)] px-4 py-3 text-xl font-black tabular-nums text-black placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-300"
       />
       {monto > 0 && (
         <div className="mt-4 space-y-3">
@@ -290,7 +291,7 @@ export function GastoGrande({ d }: P) {
               </p>
             </div>
           )}
-          <div className="grid grid-cols-3 gap-1 rounded-full bg-white/70 p-1" role="group" aria-label="En cuánto tiempo">
+          <div className="grid grid-cols-3 gap-1 rounded-full bg-[var(--surface-2)] p-1" role="group" aria-label="En cuánto tiempo">
             {[3, 6, 12].map((m) => (
               <button key={m} type="button" aria-pressed={meses === m} onClick={() => setMeses(m)} className={`rounded-full py-2 text-xs font-bold ${meses === m ? 'bg-[var(--ink)] text-[var(--surface)]' : 'text-slate-600'}`}>
                 {m} meses
@@ -343,7 +344,7 @@ export function Metas({ d }: P) {
           return (
             <li key={m.id}>
               <div className="mb-1.5 flex items-baseline justify-between gap-3">
-                <span className="min-w-0 text-sm font-bold text-black">{m.emoji} {m.nombre}</span>
+                <span className="min-w-0 text-sm font-bold text-black">{m.nombre}</span>
                 <span className="shrink-0 text-sm font-black tabular-nums text-black">{fmtMoney(m.guardado)} <span className="font-medium text-slate-600">de {fmtMoney(m.objetivo)}</span></span>
               </div>
               <Barra parte={m.objetivo > 0 ? m.guardado / m.objetivo : 0} />
@@ -361,7 +362,7 @@ export function Deudas({ d }: P) {
   return (
     <Bloque id="deudas" href="/debts" irA="Deudas">
       {orden.length === 0 ? (
-        <p className="text-sm text-slate-600">No debes nada. 🎉</p>
+        <p className="text-sm text-slate-600">No debes nada.</p>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-2">
@@ -375,7 +376,7 @@ export function Deudas({ d }: P) {
               return (
                 <Fila
                   key={t.id}
-                  emoji={['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣'][i] ?? '▫️'}
+                  emoji={String(i + 1)}
                   titulo={t.nombre}
                   detalle={
                     promo
@@ -412,16 +413,16 @@ export function Ingresos({ d }: P) {
               <li key={m.mes} className="grid grid-cols-[2.25rem_1fr_auto] items-center gap-2.5">
                 <span className="text-xs font-bold text-slate-600">{mesCorto(m.mes)}</span>
                 <span className="space-y-0.5">
-                  <span className="block h-2 rounded-r bg-[#4a4af4]" style={{ width: `${(m.entro / tope) * 100}%` }} title={`Entró ${fmtMoney(m.entro)}`} />
-                  <span className="block h-2 rounded-r bg-[#a8b9ff]" style={{ width: `${(m.salio / tope) * 100}%` }} title={`Salió ${fmtMoney(m.salio)}`} />
+                  <span className="block h-2 rounded-r bg-[var(--accent)]" style={{ width: `${(m.entro / tope) * 100}%` }} title={`Entró ${fmtMoney(m.entro)}`} />
+                  <span className="block h-2 rounded-r bg-[var(--line-strong)]" style={{ width: `${(m.salio / tope) * 100}%` }} title={`Salió ${fmtMoney(m.salio)}`} />
                 </span>
                 <span className="text-right text-xs font-black tabular-nums text-black">{conSigno(m.entro - m.salio)}</span>
               </li>
             ))}
           </ul>
           <p className="mt-3 flex gap-4 text-[11px] font-semibold text-slate-600">
-            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-[#4a4af4]" /> Entró</span>
-            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-[#a8b9ff]" /> Salió</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-[var(--accent)]" /> Entró</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-[var(--line-strong)]" /> Salió</span>
           </p>
         </>
       )}
@@ -456,9 +457,9 @@ export function Credito({ d }: P) {
         <p className="mt-3 text-xs text-slate-600">Falta el límite de {u.sinLimite.join(' y ')}. Ponlo en Deudas para contarla.</p>
       )}
       <ul className="mt-4 space-y-2 text-sm text-slate-800">
-        <li>{atrasada ? '⏰ Tienes un mínimo atrasado: es lo que más daña tu crédito.' : '✅ Ningún mínimo atrasado. Pagar a tiempo es lo que más cuenta.'}</li>
-        <li>📅 El banco suele reportar tu saldo al cerrar el estado: pagar antes del cierre baja el uso.</li>
-        <li>🗂️ No cierres la tarjeta más vieja, aunque no la uses.</li>
+        <li>{atrasada ? 'Tienes un mínimo atrasado: es lo que más daña tu crédito.' : 'Ningún mínimo atrasado. Pagar a tiempo es lo que más cuenta.'}</li>
+        <li>El banco suele reportar tu saldo al cerrar el estado: pagar antes del cierre baja el uso.</li>
+        <li>No cierres la tarjeta más vieja, aunque no la uses.</li>
       </ul>
     </Bloque>
   );
@@ -489,7 +490,7 @@ export function Impuestos({ d }: P) {
 
   return (
     <Bloque id="impuestos">
-      <div className="mb-3 grid grid-cols-2 gap-1 rounded-full bg-white/70 p-1">
+      <div className="mb-3 grid grid-cols-2 gap-1 rounded-full bg-[var(--surface-2)] p-1">
         {[String(Number(esteAnio) - 1), esteAnio].map((a) => (
           <button key={a} type="button" aria-pressed={anio === a} onClick={() => setAnio(a)} className={`rounded-full py-2 text-xs font-bold ${anio === a ? 'bg-[var(--ink)] text-[var(--surface)]' : 'text-slate-600'}`}>
             {a}

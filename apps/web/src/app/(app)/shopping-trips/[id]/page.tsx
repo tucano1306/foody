@@ -11,7 +11,7 @@ export async function generateMetadata({
     const { id } = await params;
     const trip = await api.shoppingTrips.get(id);
     const store = trip?.storeName ?? 'Compra';
-    return { title: `🧾 ${store}` };
+    return { title: `${store}` };
   } catch {
     return { title: 'Compra' };
   }

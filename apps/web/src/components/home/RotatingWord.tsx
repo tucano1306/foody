@@ -17,7 +17,7 @@ export default function RotatingWord({
   return (
     <span
       key={`${words[i]}-${i}`}
-      className={`inline-block animate-fade-up text-brand-500 ${className}`}
+      className={`inline-block animate-fade-up text-brand-300 ${className}`}
     >
       {words[i]}
     </span>

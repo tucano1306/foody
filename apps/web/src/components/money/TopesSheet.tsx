@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useState } from 'react';
 import ModalShell from '@/components/finance/ModalShell';
 import { BTN_PRIMARY, fmtMoney } from '@/components/finance/finance-ui';
@@ -57,7 +58,7 @@ export default function TopesSheet({ topes, gastos, mes, onClose, onGuardado }: 
         {CATEGORIAS_CON_TOPE.map((c) => (
           <label key={c} className="flex items-center justify-between gap-3">
             <span className="min-w-0">
-              <span className="block text-sm font-bold text-black">{categoria(c).emoji} {categoria(c).nombre}</span>
+              <span className="flex items-center gap-3 text-sm font-bold text-black"><Icono e={categoria(c).emoji} /> {categoria(c).nombre}</span>
               <span className="block text-[11px] text-slate-600">El mes pasado {fmtMoney(pasado.get(c) ?? 0)}</span>
             </span>
             <input
@@ -67,7 +68,7 @@ export default function TopesSheet({ topes, gastos, mes, onClose, onGuardado }: 
               aria-label={`Tope de ${categoria(c).nombre}`}
               value={textos[c]}
               onChange={(e) => setTextos((p) => ({ ...p, [c]: e.target.value }))}
-              className="w-32 rounded-2xl border border-sky-200 bg-white px-3 py-2.5 text-right font-bold tabular-nums text-black placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-300"
+              className="w-32 rounded-2xl border border-sky-200 bg-[var(--surface-2)] px-3 py-2.5 text-right font-bold tabular-nums text-black placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-300"
             />
           </label>
         ))}

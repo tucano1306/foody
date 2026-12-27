@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { motion } from 'framer-motion';
 import { ChevronRightIcon } from '@heroicons/react/24/solid';
 import type { CashFlow } from '@/lib/finance-engine';
@@ -216,7 +217,7 @@ export default function CashFlowCard({
 
   return (
     <section className={`rounded-3xl shadow-sm p-5 ${CARD}`}>
-      <h2 className={`text-sm font-black mb-4 ${NUM}`}>💵 Tu mes</h2>
+      <h2 className={`text-sm font-black mb-4 ${NUM}`}>Tu mes</h2>
 
       <div className="space-y-3">
         {rows.map((row, i) => {
@@ -238,7 +239,7 @@ export default function CashFlowCard({
             >
               <div className="flex items-baseline justify-between gap-3 mb-1">
                 <span className="min-w-0 text-xs font-bold text-slate-600 flex items-center gap-1.5">
-                  <span aria-hidden="true">{row.emoji}</span>
+                  <span aria-hidden="true"><Icono e={row.emoji} className="h-4 w-4" /></span>
                   {row.label}
                   <span className={`font-normal text-slate-400 ${row.hintAlways ? '' : 'hidden sm:inline'}`}>
                     · {row.hint}
@@ -251,7 +252,7 @@ export default function CashFlowCard({
                   {Math.round(shown) === 0 ? '' : row.amount >= 0 ? '+' : '−'}{fmtMoney(shown)}
                 </span>
               </div>
-              <div className="relative h-2.5 rounded-full bg-white/80 overflow-hidden">
+              <div className="relative h-2.5 rounded-full bg-[var(--surface-2)] overflow-hidden">
                 {/* Lo previsto, translúcido debajo de lo gastado: el mismo
                     lenguaje que el ritmo de las tarjetas de comida. */}
                 {row.spent !== undefined && (
@@ -309,7 +310,7 @@ export default function CashFlowCard({
                   onClick={d.onClick}
                   className="flex w-full items-center gap-2 py-1.5 text-left"
                 >
-                  <span aria-hidden="true">{d.emoji}</span>
+                  <span aria-hidden="true"><Icono e={d.emoji} className="h-4 w-4" /></span>
                   <span className={`min-w-0 flex-1 text-xs font-bold ${LABEL}`}>{d.label}</span>
                   <span className={`text-sm font-black tabular-nums ${NUM}`}>{fmtMoney(d.amount)}</span>
                   <ChevronRightIcon aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-slate-400" />
@@ -326,7 +327,7 @@ export default function CashFlowCard({
           onClick={onRepartir}
           className={`mt-4 w-full rounded-2xl py-3 text-sm font-bold ${BTN_SOFT}`}
         >
-          💸 Repartir un cheque
+          Repartir un cheque
         </button>
       )}
     </section>

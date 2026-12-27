@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import type React from 'react';
 import type { MonthlyPayment } from '@foody/types';
@@ -60,19 +61,20 @@ function getUrgency(isPaid: boolean, daysUntilDue: number): Urgency {
  * Cuanto más oscuro, más urgente. Lo pagado se apaga hasta casi desaparecer,
  * que es exactamente la jerarquía que interesa: lo pendiente destaca solo.
  */
+function corre(urgency: Urgency): boolean {
+  return urgency === 'overdue' || urgency === 'today' || urgency === 'urgent';
+}
+
 function getCircleColor(urgency: Urgency, isPaid: boolean): string {
-  if (isPaid) return '#d3daff';       // sky-200, apagado
-  if (urgency === 'overdue') return '#6230c4'; // blue-700, lo más oscuro
-  if (urgency === 'today') return '#7640e6';   // blue-600
-  if (urgency === 'urgent') return '#8a57f7';  // blue-500
-  if (urgency === 'upcoming') return '#1a6fe6'; // sky-500
-  return '#a8b9ff';                    // sky-300, sin prisa
+  // Marino lleno solo lo que urge; lo demás, el tinte suave del tema.
+  if (!isPaid && corre(urgency)) return 'var(--color-brand-600)';
+  return 'var(--accent-soft)';
 }
 
 function getUrgencyBadge(urgency: Urgency, daysUntilDue: number): string {
-  if (urgency === 'overdue') return `⚠️ Venció hace ${dayLabel(Math.abs(daysUntilDue))}`;
-  if (urgency === 'today') return '⚡ Vence hoy';
-  return `⏰ En ${dayLabel(daysUntilDue)}`;
+  if (urgency === 'overdue') return `Venció hace ${dayLabel(Math.abs(daysUntilDue))}`;
+  if (urgency === 'today') return 'Vence hoy';
+  return `En ${dayLabel(daysUntilDue)}`;
 }
 
 function getUrgencyBadgeCls(urgency: Urgency): string {
@@ -96,7 +98,7 @@ function renderStatusBadge(
   if (venceEl) {
     return (
       <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/70 text-slate-500">
-        🗓️ Vence el {venceEl}
+        Vence el {venceEl}
       </span>
     );
   }
@@ -112,7 +114,7 @@ function renderStatusBadge(
     // dos estados distintos con el mismo icono en la misma lista.
     return (
       <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/70 text-slate-500">
-        ⏰ Pospuesto 3 días
+        Pospuesto 3 días
       </span>
     );
   }
@@ -132,9 +134,9 @@ function fechaCorta(iso: string | undefined): string | null {
 }
 
 function getSnoozeBtnLabel(pending: boolean, error: boolean): string {
-  if (pending) return '⏳ Posponiendo...';
+  if (pending) return 'Posponiendo...';
   if (error) return '❌ Error, intenta de nuevo';
-  return '⏰ Posponer 3d';
+  return 'Posponer 3d';
 }
 
 export default function PaymentCard({ payment, autoOpen, onDeleted, onUpdated, onSnoozed }: Props) {
@@ -174,7 +176,8 @@ export default function PaymentCard({ payment, autoOpen, onDeleted, onUpdated, o
   // entera con un `undefined`.
   const frequency = normalizeFrequency(currentPayment.frequency);
   const urgency = getUrgency(isPaid, currentPayment.daysUntilDue);
-  const circleColor = pausado ? '#e2e8f0' : getCircleColor(urgency, isPaid);
+  const circleColor = pausado ? 'var(--surface-3)' : getCircleColor(urgency, isPaid);
+  const circuloLleno = !pausado && !isPaid && corre(urgency);
   const showQuickActions = !isPaid && !isSnoozed && !pausado;
   const nextDueLabel = formatNextDue(currentPayment.nextDueDate);
   const unpaidMonths = currentPayment.unpaidMonths ?? [];
@@ -358,7 +361,7 @@ export default function PaymentCard({ payment, autoOpen, onDeleted, onUpdated, o
             className="rounded-full flex items-center justify-center text-2xl shrink-0"
             style={{ backgroundColor: circleColor, width: '52px', height: '52px' }}
           >
-            {icon}
+            <Icono e={icon} className={`h-6 w-6 ${circuloLleno ? 'text-white' : ''}`} />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-black font-bold text-base truncate">{currentPayment.name}</p>
@@ -414,7 +417,7 @@ export default function PaymentCard({ payment, autoOpen, onDeleted, onUpdated, o
               className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/70 text-slate-700"
               title={`${currentPayment.currency} ${diario.alMes.toFixed(2)} ÷ ${diario.dias} días`}
             >
-              🎯 {currentPayment.isVariableAmount && '≈'}{currentPayment.currency} {diario.porDia.toFixed(2)} al día
+              {currentPayment.isVariableAmount && '≈'}{currentPayment.currency} {diario.porDia.toFixed(2)} al día
             </span>
           )}
           <span
@@ -424,7 +427,7 @@ export default function PaymentCard({ payment, autoOpen, onDeleted, onUpdated, o
                 : 'bg-white/70 text-slate-500'
             }`}
           >
-            {currentPayment.isAutoPay ? '🤖 Automático' : '✋ Manual'}
+            {currentPayment.isAutoPay ? 'Automático' : 'Manual'}
           </span>
 
           {/* El ámbito solo se anuncia cuando NO es personal: marcar cada gasto
@@ -433,8 +436,8 @@ export default function PaymentCard({ payment, autoOpen, onDeleted, onUpdated, o
           {scope !== 'personal' && (
             <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-100 text-blue-700">
               {scope === 'business'
-                ? '🏢 Negocio'
-                : `⚖️ ${Math.round(currentPayment.businessShare ?? 0)} % negocio`}
+                ? 'Negocio'
+                : `${Math.round(currentPayment.businessShare ?? 0)} % negocio`}
             </span>
           )}
         </div>
@@ -447,7 +450,7 @@ export default function PaymentCard({ payment, autoOpen, onDeleted, onUpdated, o
           <div className="mt-3 bg-blue-50 border border-blue-200 rounded-xl px-3 py-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-blue-700">
-                🚨 Ya llevas acumulado
+                Ya llevas acumulado
               </span>
               <span className="text-sm font-extrabold text-blue-700 shrink-0">
                 {currentPayment.currency} {(unpaidMonths.length * currentPayment.amount).toFixed(2)}
@@ -466,7 +469,7 @@ export default function PaymentCard({ payment, autoOpen, onDeleted, onUpdated, o
         {isPaid && !pausado && currentPayment.daysUntilDue > 0 && (
           <div className="mt-3 flex items-center justify-between gap-2 bg-sky-50 border border-sky-200 rounded-xl px-3 py-2">
             <div className="flex items-center gap-1.5">
-              <span className="text-base">🔄</span>
+              <span className="text-base"><Icono e="🔄" className="h-4 w-4" /></span>
               <span className="text-xs font-semibold text-sky-700">
                 Próximo pago
               </span>
@@ -487,7 +490,7 @@ export default function PaymentCard({ payment, autoOpen, onDeleted, onUpdated, o
             onClick={(e) => { e.stopPropagation(); togglePaid(); }}
             className="flex-1 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 active:scale-95 text-white text-sm font-semibold transition-all"
           >
-            ✅ Pagado
+            Pagado
           </button>
           <button
             type="button"

@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useMemo, useState } from 'react';
 import type { CardStatementInfo, DebtWithProjection, DebtsSnapshot } from '@/lib/debt-data';
 import { allocateCardPayment, cardTitle, enPromocion, tasaVigente, type CardTramo } from '@/lib/card-payment';
@@ -257,7 +258,7 @@ export default function CreditTermsSheet({ tramos, condiciones, estado = null, o
                 })}
               </div>
               {actuales.plantilla === 'propia' && (
-                <p className="mt-2 text-[11px] font-semibold text-sky-700">✏️ A tu medida</p>
+                <p className="mt-2 text-[11px] font-semibold text-sky-700">A tu medida</p>
               )}
             </section>
 
@@ -350,7 +351,7 @@ export default function CreditTermsSheet({ tramos, condiciones, estado = null, o
                           elegida ? 'border-sky-500 bg-sky-500 text-white shadow-md' : 'border-sky-200 bg-white text-black'
                         }`}
                       >
-                        <span className="text-xl leading-none" aria-hidden="true">{r.emoji}</span>
+                        <span className="text-xl leading-none" aria-hidden="true"><Icono e={r.emoji} className="h-5 w-5" /></span>
                         <span className="min-w-0">
                           <span className="block text-sm font-bold leading-tight">{r.titulo}</span>
                           <span className={`block text-[11px] leading-snug ${elegida ? 'text-white/85' : 'text-slate-500'}`}>{r.detalle}</span>
@@ -496,7 +497,7 @@ export default function CreditTermsSheet({ tramos, condiciones, estado = null, o
           </div>
           {atraso && (
             <p className="mt-3 rounded-2xl bg-white px-3.5 py-2.5 text-xs leading-snug text-black" aria-live="polite">
-              ⚠️ Un atraso te costaría
+              Un atraso te costaría
               {atraso.cargo != null && <> <strong>{fmtMoney(atraso.cargo, currency)}</strong></>}
               {atraso.cargo != null && atraso.tasaPenal != null && ' y'}
               {atraso.tasaPenal != null && (
@@ -519,7 +520,7 @@ export default function CreditTermsSheet({ tramos, condiciones, estado = null, o
             aria-expanded={pistas}
             className="flex w-full items-center justify-between rounded-2xl px-1 py-1 text-xs font-bold text-sky-700"
           >
-            <span>📄 Dónde está en tu estado de cuenta</span>
+            <span>Dónde está en tu estado de cuenta</span>
             <span aria-hidden="true">{pistas ? '−' : '+'}</span>
           </button>
           {pistas && (

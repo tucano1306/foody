@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
@@ -82,7 +83,7 @@ export default function HouseholdManager() {
       haptic([20, 30, 20]);
       // Founding a home is a big moment — full celebration
       playSound('levelup');
-      confettiRain(['🏡', '🎉', '✨']);
+      confettiRain();
       setNewName('');
       await refresh();
       router.refresh();
@@ -104,7 +105,7 @@ export default function HouseholdManager() {
       });
       haptic([20, 30, 20]);
       playSound('levelup');
-      confettiRain(['🏡', '🤝', '🎉']);
+      confettiRain();
       setJoinCode('');
       await refresh();
       router.refresh();
@@ -168,7 +169,7 @@ export default function HouseholdManager() {
       setInviteCode(res.code);
       haptic(15);
       playSound('pop');
-      burstFromElement(btn, ['🎟️', '✨']);
+      burstFromElement(btn);
     } catch (e2) {
       setError((e2 as Error).message);
     } finally {
@@ -229,7 +230,7 @@ export default function HouseholdManager() {
 
         {/* Hero */}
         <div className="text-center pt-2">
-          <span className="text-6xl inline-block animate-bounce" aria-hidden="true">🏡</span>
+          <span className="text-6xl inline-block animate-bounce" aria-hidden="true"><Icono e="🏡" className="h-10 w-10" /></span>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-2">
             Aún no formas parte de un hogar compartido
           </p>
@@ -237,7 +238,7 @@ export default function HouseholdManager() {
 
         {/* Create */}
         <section className={cardCls}>
-          <h3 className="font-bold text-slate-800 dark:text-slate-100 mb-1">🏡 Crea tu hogar</h3>
+          <h3 className="font-bold text-slate-800 dark:text-slate-100 mb-1">Crea tu hogar</h3>
           <p className="text-sm text-slate-500 dark:text-slate-400 mb-3">
             Invita a tu familia a compartir la despensa y la lista del súper.
           </p>
@@ -269,7 +270,7 @@ export default function HouseholdManager() {
 
         {/* Join */}
         <section className={cardCls}>
-          <h3 className="font-bold text-slate-800 dark:text-slate-100 mb-1">🔑 Únete a un hogar</h3>
+          <h3 className="font-bold text-slate-800 dark:text-slate-100 mb-1">Únete a un hogar</h3>
           <p className="text-sm text-slate-500 dark:text-slate-400 mb-3">
             Pide el código de invitación a alguien de tu familia.
           </p>
@@ -354,7 +355,7 @@ export default function HouseholdManager() {
                     {m.name ?? m.email}
                     {m.id === household.ownerId && (
                       <span className="ml-2 text-[11px] bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-400 px-1.5 py-0.5 rounded-full font-bold">
-                        👑 Dueño
+                        Dueño
                       </span>
                     )}
                     {m.id === state.userId && (
@@ -373,7 +374,7 @@ export default function HouseholdManager() {
       </section>
 
       <section className={cardCls}>
-        <h3 className="font-bold text-slate-800 dark:text-slate-100 mb-1">📨 Invitar a alguien</h3>
+        <h3 className="font-bold text-slate-800 dark:text-slate-100 mb-1">Invitar a alguien</h3>
         <p className="text-sm text-slate-500 dark:text-slate-400 mb-3">
           Genera un código. Válido 7 días, un solo uso.
         </p>
@@ -393,7 +394,7 @@ export default function HouseholdManager() {
                 aria-label={copied ? 'Código copiado' : 'Copiar código'}
                 className="btn-primary px-4 py-3 rounded-xl whitespace-nowrap"
               >
-                {copied ? '✓ Copiado' : '📋'}
+                {copied ? '✓ Copiado' : <Icono e="📋" />}
               </button>
             </div>
             <div className="flex items-center justify-between gap-2">
@@ -403,7 +404,7 @@ export default function HouseholdManager() {
                   onClick={shareCode}
                   className="flex-1 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-sm font-semibold transition"
                 >
-                  📤 Compartir código
+                  Compartir código
                 </button>
               ) : <span />}
               <button
@@ -423,7 +424,7 @@ export default function HouseholdManager() {
             disabled={working}
             className="btn-primary w-full py-3 rounded-xl disabled:opacity-50"
           >
-            {working ? 'Generando…' : '🎟️ Generar código'}
+            {working ? 'Generando…' : 'Generar código'}
           </button>
         )}
       </section>

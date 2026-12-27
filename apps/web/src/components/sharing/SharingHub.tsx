@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useState, useTransition } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
@@ -105,7 +106,7 @@ function PantryInviteForm({ onSuccess }: { readonly onSuccess: () => void }) {
       });
       if (res.ok) {
         playSound('pop');
-        burstFromElement(formEl, ['💌', '✨']);
+        burstFromElement(formEl);
         setEmail(''); setMessage('');
         onSuccess();
       } else {
@@ -182,7 +183,7 @@ function PantryCard({
       if (res.ok) {
         if (action === 'accept') {
           playSound('pop');
-          burstAt(window.innerWidth / 2, window.innerHeight / 3, ['🤝', '🏠', '✨']);
+          burstAt(window.innerWidth / 2, window.innerHeight / 3);
         }
         onAction();
       }
@@ -201,7 +202,7 @@ function PantryCard({
     <div className="relative rounded-2xl overflow-hidden">
       {swipeable && (
         <div className="absolute inset-0 flex items-center justify-between px-5 bg-linear-to-r from-sky-200 to-blue-200" aria-hidden="true">
-          <span className="text-xs font-black text-black">✅ Aceptar</span>
+          <span className="text-xs font-black text-black">Aceptar</span>
           <span className="text-xs font-black text-black">Rechazar</span>
         </div>
       )}
@@ -242,7 +243,7 @@ function PantryCard({
             onClick={() => doAction('accept')}
             className="flex-1 py-2 text-sm font-semibold rounded-xl bg-sky-600 hover:bg-sky-700 text-white disabled:opacity-50 transition"
           >
-            ✅ Aceptar
+            Aceptar
           </button>
           <button
             type="button"
@@ -261,7 +262,7 @@ function PantryCard({
           href={`/sharing/pantry/${share.id}`}
           className="block text-center py-2 text-sm font-semibold rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 transition"
         >
-          👀 Ver despensa
+          Ver despensa
         </Link>
       )}
 
@@ -312,7 +313,7 @@ function GiftCard({
         if (action === 'accept') {
           // Unwrapping a gift is a big win — full celebration
           playSound('levelup');
-          confettiRain(['🎁', '🎉', '💝']);
+          confettiRain();
         }
         onAction();
       }
@@ -335,7 +336,7 @@ function GiftCard({
             className="w-13 h-13 rounded-xl object-cover shrink-0"
           />
         ) : (
-          <div className="w-13 h-13 rounded-xl bg-slate-100 flex items-center justify-center text-2xl shrink-0">🥑</div>
+          <div className="w-13 h-13 rounded-xl bg-slate-100 flex items-center justify-center text-2xl shrink-0"><Icono e="🥑" className="h-6 w-6" /></div>
         )}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
@@ -368,7 +369,7 @@ function GiftCard({
             onClick={() => doAction('accept')}
             className="flex-1 py-2 text-sm font-semibold rounded-xl bg-sky-600 hover:bg-sky-700 text-white disabled:opacity-50 transition"
           >
-            ✅ Aceptar producto
+            Aceptar producto
           </button>
           <button
             type="button"
@@ -401,7 +402,7 @@ function GiftCard({
 function EmptyState({ icon, text }: { readonly icon: string; readonly text: string }) {
   return (
     <div className="text-center py-10 text-slate-400">
-      <div className="text-4xl mb-2"><span className="inline-block animate-bounce">{icon}</span></div>
+      <div className="text-4xl mb-2"><Icono e={icon} className="h-9 w-9" /></div>
       <p className="text-sm">{text}</p>
     </div>
   );
@@ -452,7 +453,7 @@ export default function SharingHub({ initialPantrySent, initialPantryReceived, i
           onClick={() => setTab('pantry')}
           className={`flex-1 py-2 text-sm font-semibold rounded-xl transition ${tab === 'pantry' ? 'bg-white shadow text-slate-900' : 'text-slate-500 hover:text-slate-700'}`}
         >
-          🏠 Despensa
+          Despensa
           {pendingPantry > 0 && (
             <span className="ml-1.5 inline-flex items-center justify-center w-5 h-5 bg-blue-500 text-white text-[11px] font-bold rounded-full animate-pulse">{pendingPantry}</span>
           )}
@@ -462,7 +463,7 @@ export default function SharingHub({ initialPantrySent, initialPantryReceived, i
           onClick={() => setTab('gifts')}
           className={`flex-1 py-2 text-sm font-semibold rounded-xl transition ${tab === 'gifts' ? 'bg-white shadow text-slate-900' : 'text-slate-500 hover:text-slate-700'}`}
         >
-          🎁 Productos
+          Productos
           {pendingGifts > 0 && (
             <span className="ml-1.5 inline-flex items-center justify-center w-5 h-5 bg-blue-500 text-white text-[11px] font-bold rounded-full animate-pulse">{pendingGifts}</span>
           )}

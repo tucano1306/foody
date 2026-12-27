@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useMemo, useState } from 'react';
 import type { PlanInput } from '@/lib/finance-engine';
 import { parseMoney } from '@/lib/money-input';
@@ -63,7 +64,7 @@ export default function RepartoSheet({ montoInicial, input, onClose }: Props) {
           placeholder="0.00"
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
-          className="w-full rounded-2xl border border-sky-200 bg-white py-3 pl-9 pr-4 text-2xl font-black tabular-nums text-black placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-300"
+          className="w-full rounded-2xl border border-sky-200 bg-[var(--surface-2)] py-3 pl-9 pr-4 text-2xl font-black tabular-nums text-black placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-300"
         />
       </div>
       <p className={`mt-1.5 text-[11px] ${LABEL}`}>Si te queda dinero de otro cheque, súmalo aquí.</p>
@@ -110,7 +111,7 @@ export default function RepartoSheet({ montoInicial, input, onClose }: Props) {
                 const completo = l.recibe >= l.pide;
                 return (
                   <li key={l.key} className="flex items-center gap-3 border-b border-sky-100 py-2 last:border-b-0">
-                    <span aria-hidden="true">{l.emoji}</span>
+                    <span aria-hidden="true"><Icono e={l.emoji} className="h-4 w-4" /></span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-bold text-slate-800">{l.nombre}</p>
                       {nota && <p className="text-[11px] text-slate-500">{nota}</p>}

@@ -27,7 +27,7 @@ export default function ConTarjetaToggle({ value, onChange, disabled = false }: 
       className="flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left transition active:scale-[0.99] disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800"
     >
       <span className="min-w-0 flex-1 text-sm font-semibold text-slate-700 dark:text-slate-200">
-        💳 Con tarjeta de crédito
+        Con tarjeta de crédito
       </span>
       <span
         aria-hidden="true"

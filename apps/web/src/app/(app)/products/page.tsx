@@ -1,3 +1,4 @@
+import Icono from '@/components/ui/Icono';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { api } from '@/lib/api';
@@ -39,7 +40,7 @@ export default async function ProductsPage() {
       {/* ─── Filter badges ──────────────────────────────────────────────────── */}
       {products.length === 0 ? (
         <div className="text-center py-20">
-          <p className="text-6xl mb-4">🛒</p>
+          <p className="text-6xl mb-4"><Icono e="🛒" className="h-10 w-10" /></p>
           <h2 className="text-xl font-semibold text-slate-600 mb-2">
             Tu despensa está vacía
           </h2>

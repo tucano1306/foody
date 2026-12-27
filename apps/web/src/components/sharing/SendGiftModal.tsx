@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useState, useTransition, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { lockBodyScroll } from '@/lib/scroll-lock';
@@ -60,7 +61,7 @@ export default function SendGiftModal({ productId, productName, onClose }: Props
         <div className="pointer-events-auto w-full sm:max-w-sm max-h-[92dvh] overflow-y-auto bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-6 space-y-4 animate-fade-up">
           {success ? (
             <div className="text-center py-4 space-y-3">
-              <div className="text-5xl">🎁</div>
+              <div className="text-5xl"><Icono e="🎁" className="h-10 w-10" /></div>
               <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">¡Regalo enviado!</h2>
               <p className="text-sm text-slate-500 dark:text-slate-400">El destinatario recibirá una notificación en Compartir.</p>
               <button
@@ -75,7 +76,7 @@ export default function SendGiftModal({ productId, productName, onClose }: Props
             <>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">🎁 Enviar producto</h2>
+                  <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">Enviar producto</h2>
                   <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
                     Envía <span className="font-semibold text-slate-700 dark:text-slate-200">{productName}</span> a otro usuario de Foody
                   </p>

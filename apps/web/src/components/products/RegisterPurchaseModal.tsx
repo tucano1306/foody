@@ -117,7 +117,7 @@ export default function RegisterPurchaseModal(props: Readonly<Props>) {
       const body = (await res.json()) as { product: Product };
       haptic([15, 40, 20]);
       playSound('purchase');
-      confettiRain(['🛒', '🎉']);
+      confettiRain();
       onSaved?.(body.product);
       router.refresh();
       onClose();
@@ -138,7 +138,7 @@ export default function RegisterPurchaseModal(props: Readonly<Props>) {
           <div className="flex items-start justify-between mb-3">
             <div>
               <p className="text-xs text-brand-600 font-semibold">
-                🛒 Registrar compra
+                Registrar compra
               </p>
               <h2 className="text-lg font-bold text-slate-800 truncate">{product.name}</h2>
             </div>

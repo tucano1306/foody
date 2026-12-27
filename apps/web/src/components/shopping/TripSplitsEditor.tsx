@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { PlusIcon, TrashIcon } from '@heroicons/react/24/solid';
@@ -69,7 +70,7 @@ export default function TripSplitsEditor({ total, mainKind, splits, onChange }: 
         onClick={add}
         className="flex w-full items-center gap-3 rounded-2xl border border-dashed border-sky-300 bg-sky-50/50 px-4 py-3 text-left transition active:scale-[0.99]"
       >
-        <span className="text-xl" aria-hidden="true">🧾</span>
+        <span className="text-xl" aria-hidden="true"><Icono e="🧾" className="h-5 w-5" /></span>
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-bold text-slate-800">
             ¿Este ticket trae algo que no es {main.groupLabel.toLowerCase()}?
@@ -108,7 +109,7 @@ export default function TripSplitsEditor({ total, mainKind, splits, onChange }: 
                       : 'bg-slate-50 text-slate-500 ring-1 ring-slate-200'
                   }`}
                 >
-                  <span aria-hidden="true">{k.emoji}</span> {k.label}
+                  <span aria-hidden="true"><Icono e={k.emoji} className="h-4 w-4" /></span> {k.label}
                 </button>
               ))}
             </div>

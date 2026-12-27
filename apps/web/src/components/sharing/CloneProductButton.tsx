@@ -35,7 +35,7 @@ export default function CloneProductButton({ shareId, productId }: Props) {
   if (done) {
     return (
       <span className="block w-full py-1.5 text-center text-[11px] font-semibold rounded-xl bg-sky-100 text-sky-700">
-        ✅ Añadido
+        Añadido
       </span>
     );
   }

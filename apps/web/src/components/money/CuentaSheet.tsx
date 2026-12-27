@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useState } from 'react';
 import ModalShell from '@/components/finance/ModalShell';
 import { BTN_PRIMARY, BTN_SOFT } from '@/components/finance/finance-ui';
@@ -37,7 +38,7 @@ export default function CuentaSheet({ cuenta, onClose, onGuardado }: Props) {
     }
   }
 
-  const campo = 'w-full rounded-2xl border border-sky-200 bg-white px-4 py-3 font-bold text-black placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-300';
+  const campo = 'w-full rounded-2xl border border-sky-200 bg-[var(--surface-2)] px-4 py-3 font-bold text-black placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-300';
 
   return (
     <ModalShell
@@ -85,9 +86,9 @@ export default function CuentaSheet({ cuenta, onClose, onGuardado }: Props) {
               type="button"
               aria-pressed={tipo === t.id}
               onClick={() => setTipo(t.id)}
-              className={`rounded-2xl border-2 px-3 py-3 text-sm font-bold text-black ${tipo === t.id ? 'border-[var(--accent)] bg-white' : 'border-sky-100 bg-white'}`}
+              className={`rounded-2xl border-2 px-3 py-3 text-sm font-bold text-black ${tipo === t.id ? 'border-[var(--accent)] bg-[var(--surface-2)]' : 'border-sky-100 bg-[var(--surface-2)]'}`}
             >
-              <span aria-hidden="true">{t.emoji}</span> {t.nombre}
+              <Icono e={t.emoji} /> {t.nombre}
             </button>
           ))}
         </div>

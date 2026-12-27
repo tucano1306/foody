@@ -50,7 +50,6 @@ export default function ContributeModal({ goal, onContribute, onClose }: Props) 
       title={`Aportar a ${goal.name}`}
       subtitle={`Llevas ${fmtMoney(goal.savedAmount)} de ${fmtMoney(goal.targetAmount)}`}
       emoji={goal.emoji || meta.emoji}
-      headerClass={meta.gradient}
       onClose={onClose}
       footer={
         <div className="flex gap-3">
@@ -67,7 +66,7 @@ export default function ContributeModal({ goal, onContribute, onClose }: Props) 
             disabled={busy || !valid}
             className="flex-[1.4] py-3 rounded-2xl bg-linear-to-r from-sky-500 to-blue-500 hover:from-sky-600 hover:to-blue-600 text-white font-bold text-sm shadow-lg shadow-sky-500/20 transition disabled:opacity-50"
           >
-            {busy ? 'Guardando…' : '💰 Registrar aporte'}
+            {busy ? 'Guardando…' : 'Registrar aporte'}
           </button>
         </div>
       }
@@ -85,7 +84,7 @@ export default function ContributeModal({ goal, onContribute, onClose }: Props) 
               inputMode="decimal"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="w-full pl-9 pr-4 py-3.5 rounded-2xl border border-sky-200 bg-white/70 text-black text-2xl font-black tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-300 transition"
+              className="w-full pl-9 pr-4 py-3.5 rounded-2xl border border-sky-200 bg-[var(--surface-2)] text-black text-2xl font-black tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-300 transition"
             />
           </div>
         </div>
@@ -109,7 +108,7 @@ export default function ContributeModal({ goal, onContribute, onClose }: Props) 
         </div>
 
         {/* Cómo queda la meta */}
-        <div className="rounded-2xl bg-white/70 p-4">
+        <div className="rounded-2xl bg-[var(--surface-2)] p-4">
           <div className="flex items-baseline justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500">Quedaría en</span>
             <span className="text-sm font-black text-black tabular-nums">
@@ -124,7 +123,7 @@ export default function ContributeModal({ goal, onContribute, onClose }: Props) 
           </div>
           <p className="text-xs text-slate-500 mt-2">
             {pctAfter >= 100
-              ? '🎉 ¡Con este aporte completas la meta!'
+              ? '¡Con este aporte completas la meta!'
               : `Avanzas al ${Math.round(pctAfter)}% — te faltarían ${fmtMoney(Math.max(0, goal.targetAmount - after))}.`}
           </p>
         </div>
@@ -138,7 +137,7 @@ export default function ContributeModal({ goal, onContribute, onClose }: Props) 
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Bono de julio"
-            className="w-full px-3 py-2.5 rounded-xl border border-sky-200 bg-white/70 text-black text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-300"
+            className="w-full px-3 py-2.5 rounded-xl border border-sky-200 bg-[var(--surface-2)] text-black text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-300"
             maxLength={500}
           />
         </div>

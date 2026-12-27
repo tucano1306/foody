@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useMemo, useState } from 'react';
 import type { DebtWithProjection } from '@/lib/debt-data';
 import type { DebtKind, PayoffStrategy, RatePeriod } from '@/lib/debt-engine';
@@ -269,7 +270,7 @@ export default function DebtEditModal({ debt, onClose, onSaved }: Props) {
                   selected ? 'border-sky-500 bg-sky-500 text-white' : 'border-sky-200 bg-white text-slate-700'
                 }`}
               >
-                <span className="text-base leading-none" aria-hidden="true">{KIND_META[k].emoji}</span>
+                <span className="text-base leading-none" aria-hidden="true"><Icono e={KIND_META[k].emoji} className="h-4 w-4" /></span>
                 <span className="text-[11px] font-bold leading-tight">{KIND_META[k].label}</span>
               </button>
             );
@@ -329,7 +330,7 @@ export default function DebtEditModal({ debt, onClose, onSaved }: Props) {
                   }`}
                 >
                   <span className="text-xs font-bold">
-                    <span aria-hidden="true">{STRATEGY_META[s].emoji}</span> {STRATEGY_META[s].label}
+                    <span aria-hidden="true"><Icono e={STRATEGY_META[s].emoji} className="h-4 w-4" /></span> {STRATEGY_META[s].label}
                   </span>
                   <span className={`text-[11px] ${selected ? 'text-white/75' : 'text-slate-400'}`}>
                     {STRATEGY_META[s].hint}
@@ -649,7 +650,7 @@ export default function DebtEditModal({ debt, onClose, onSaved }: Props) {
           />
           <div className="mt-4 flex items-center justify-between gap-2 border-t border-sky-200/70 pt-3">
             <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${status.chip}`}>
-              {status.emoji} {status.label}
+              <Icono e={status.emoji} className="h-4 w-4" />{' '}{status.label}
             </span>
             <span className="text-right text-xs font-semibold text-slate-600">
               {projection.neverPaysOff ? (

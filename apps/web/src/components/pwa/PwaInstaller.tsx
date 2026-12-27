@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useEffect, useState } from 'react';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -69,7 +70,7 @@ export default function PwaInstaller() {
   return (
     <div className="fixed bottom-4 inset-x-4 md:left-auto md:right-4 md:w-80 z-50 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-100 p-4 animate-fade-up">
       <div className="flex items-start gap-3">
-        <span className="text-3xl">🥑</span>
+        <span className="text-3xl"><Icono e="🥑" className="h-8 w-8" /></span>
         <div className="flex-1">
           <p className="font-bold text-slate-800 text-sm">Instala Foody</p>
           <p className="text-xs text-slate-500 mt-0.5">

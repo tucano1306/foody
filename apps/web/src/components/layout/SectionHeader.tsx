@@ -1,3 +1,5 @@
+import Icono from '@/components/ui/Icono';
+
 /** Se conserva la firma `tone` porque cuatro pantallas la pasan. Hoy todos los
  *  tonos comparten la misma gama azul, así que lo único que cambia es si la
  *  sección lleva marca de acento o no. */
@@ -45,16 +47,16 @@ export default function SectionHeader({
       {ACCENTED[tone] && (
         <span
           aria-hidden="true"
-          className="mt-1 w-1 self-stretch min-h-6 rounded-full bg-[var(--accent)] shrink-0"
+          className="mt-1 w-px self-stretch min-h-6 rounded-full bg-[var(--accent)] shrink-0"
         />
       )}
       {emoji && (
-        <span aria-hidden="true" className="text-xl leading-7 shrink-0">
-          {emoji}
+        <span className="leading-7 shrink-0">
+          <Icono e={emoji} />
         </span>
       )}
       <div className="min-w-0">
-        <h2 className="text-lg sm:text-xl font-extrabold text-[var(--ink)]">{title}</h2>
+        <h2 className="text-lg sm:text-xl font-normal text-[var(--ink)]">{title}</h2>
         {subtitle && <p className="t-meta mt-0.5">{subtitle}</p>}
       </div>
     </div>

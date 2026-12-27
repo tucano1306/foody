@@ -108,7 +108,7 @@ describe('ComputoChip', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Computo: 1 por enviar' }));
     expect(await screen.findByText('Personal → Leonardo · Negocio → Venecoro')).toBeInTheDocument();
     const lista = within(screen.getByRole('list', { name: 'Por enviar' }));
-    expect(lista.getByText('💼 Venecoro')).toBeInTheDocument();
+    expect(lista.getByText('Venecoro')).toBeInTheDocument();
     // La categoría de Foody no se enseña: en Venecoro manda la que usa el usuario.
     expect(lista.queryByText('Otros gastos')).not.toBeInTheDocument();
 

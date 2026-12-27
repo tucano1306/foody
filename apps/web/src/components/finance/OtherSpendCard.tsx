@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { haptic } from '@/lib/haptic';
@@ -51,7 +52,7 @@ export default function OtherSpendCard({ other: o, onChanged }: Props) {
       <div className="flex items-start justify-between gap-3 mb-4">
         <div className="min-w-0">
           <h2 className="text-sm font-black text-black">
-            🍔 Fuera del super
+            Fuera del super
           </h2>
           <p className="text-xs text-slate-500 mt-1">
             {o.countThisMonth > 0
@@ -81,7 +82,7 @@ export default function OtherSpendCard({ other: o, onChanged }: Props) {
           promedio: lo que la barra clara pase de ella es lo que este mes va
           por encima de lo normal. */}
       {o.paceIsMeaningful && (
-        <div className="rounded-2xl bg-white/70 p-4 mb-4">
+        <div className="rounded-2xl bg-[var(--surface-2)] p-4 mb-4">
           <div className="flex items-baseline justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500">
               Ritmo del mes · día {o.daysElapsed} de {o.daysInMonth}
@@ -131,8 +132,8 @@ export default function OtherSpendCard({ other: o, onChanged }: Props) {
           {o.avgMonthly > 0 && (
             <p className="text-xs mt-2.5 text-slate-700">
               {diferencia > 0
-                ? `⚠️ A este ritmo cierras ${fmtMoneyFine(diferencia)} por encima de tu promedio.`
-                : `✅ A este ritmo cierras ${fmtMoneyFine(-diferencia)} por debajo de tu promedio.`}
+                ? `A este ritmo cierras ${fmtMoneyFine(diferencia)} por encima de tu promedio.`
+                : `A este ritmo cierras ${fmtMoneyFine(-diferencia)} por debajo de tu promedio.`}
             </p>
           )}
         </div>
@@ -151,7 +152,7 @@ export default function OtherSpendCard({ other: o, onChanged }: Props) {
                   onClick={() => { haptic(); setOpenKind(k.kind); }}
                   className="flex w-full items-center gap-2.5 rounded-xl -mx-1.5 px-1.5 py-1.5 text-left transition active:scale-[0.99] active:bg-white/70"
                 >
-                  <span className="text-base shrink-0" aria-hidden="true">{meta.emoji}</span>
+                  <span className="text-base shrink-0" aria-hidden="true"><Icono e={meta.emoji} className="h-4 w-4" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2">
                       <span className="text-xs font-bold text-slate-700 truncate">
@@ -169,7 +170,7 @@ export default function OtherSpendCard({ other: o, onChanged }: Props) {
                         )}
                       </span>
                     </span>
-                    <span className="block h-1.5 rounded-full bg-white mt-1 overflow-hidden">
+                    <span className="block h-1.5 rounded-full bg-[var(--surface-2)] mt-1 overflow-hidden">
                       <motion.span
                         className="block h-full rounded-full bg-linear-to-r from-sky-300 to-blue-400"
                         initial={{ width: 0 }}

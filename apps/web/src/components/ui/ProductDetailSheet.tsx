@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import type { Product } from '@foody/types';
@@ -101,12 +102,12 @@ export default function ProductDetailSheet({ product, open, onClose, lastPurchas
                   )}
                   {/* Amazon-style magnify badge */}
                   <span className="absolute bottom-2 right-2 flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/40 text-white backdrop-blur-sm text-[11px] font-medium opacity-0 group-hover:opacity-80 group-active:opacity-100 transition-opacity">
-                    🔍 <span className="hidden sm:inline">Ver detalle</span>
+                    <span className="hidden sm:inline">Ver detalle</span>
                   </span>
                 </button>
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-6xl bg-linear-to-br from-sky-50 to-slate-100 opacity-60">
-                  🥑
+                  <Icono e="🥑" className="h-10 w-10" />
                 </div>
               )}
 
@@ -151,7 +152,7 @@ export default function ProductDetailSheet({ product, open, onClose, lastPurchas
                         {formatRelativeTime(latestPurchaseDate(lastPurchase?.purchasedAt, product.lastPurchaseDate)!)}
                       </p>
                       {lastPurchase?.storeName && (
-                        <p className="text-[11px] text-slate-400 truncate mt-0.5">🏪 {lastPurchase.storeName}</p>
+                        <p className="text-[11px] text-slate-400 truncate mt-0.5">{lastPurchase.storeName}</p>
                       )}
                     </div>
                   )}
@@ -163,7 +164,7 @@ export default function ProductDetailSheet({ product, open, onClose, lastPurchas
                 href={`/products/${product.id}`}
                 className="block text-center w-full py-3 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 font-semibold transition text-sm"
               >
-                ✏️ Editar producto
+                Editar producto
               </a>
             </div>
           </section>

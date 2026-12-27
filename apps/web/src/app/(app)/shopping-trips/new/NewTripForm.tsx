@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
@@ -436,10 +437,10 @@ export default function NewTripForm({
       // esperaría verlo en Compras y no está, y descubrirlo por su cuenta es
       // exactamente la confusión que este cambio venía a quitar.
       const msg = !isGrocery
-        ? 'Gasto guardado ✨ Lo ves en tu Plan financiero'
+        ? 'Gasto guardado Lo ves en tu Plan financiero'
         : unlinkedCount > 0
-          ? `Compra guardada ✨ (${unlinkedCount} del recibo sin vincular se omitieron)`
-          : 'Compra guardada ✨';
+          ? `Compra guardada (${unlinkedCount} del recibo sin vincular se omitieron)`
+          : 'Compra guardada';
       toast.show(msg, 'success');
 
       // Qué le hizo este gasto a las metas. Va después del aviso de éxito y
@@ -468,7 +469,7 @@ export default function NewTripForm({
 
       <header className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">🧾 Nueva compra</h1>
+          <h1 className="text-2xl font-bold text-slate-800">Nueva compra</h1>
           <p className="text-sm text-slate-500">
             Captura tu ticket, pon precios donde recuerdes y Foody estima el resto.
           </p>
@@ -480,7 +481,7 @@ export default function NewTripForm({
             className="flex items-center gap-1.5 rounded-xl bg-brand-50 border border-brand-200 text-brand-700 px-3 py-2 text-xs font-semibold hover:bg-brand-100 transition"
             title="Escanear recibo con OCR"
           >
-            <span aria-hidden="true">📄</span>
+            <span aria-hidden="true"><Icono e="📄" className="h-4 w-4" /></span>
             <span className="hidden sm:inline">Escanear recibo</span>
             <span className="sm:hidden">Escanear</span>
           </button>
@@ -594,7 +595,7 @@ export default function NewTripForm({
         {smartSuggestions.length > 0 && (
           <div className="rounded-xl bg-brand-50/50 border border-brand-100 p-3">
             <p className="text-[11px] font-semibold text-brand-700 mb-2 flex items-center gap-1">
-              ✨ Sugerencias para ti{' '}
+              Sugerencias para ti{' '}
               <span className="text-slate-400 font-normal normal-case tracking-normal ml-1">
                 (productos bajos o agotados)
               </span>
@@ -612,7 +613,7 @@ export default function NewTripForm({
                       : 'Queda poco — agrégalo'
                   }
                 >
-                  <span>{p.stockLevel === 'empty' ? '🚨' : '⚠️'}</span>
+                  <Icono e={p.stockLevel === 'empty' ? '🚨' : '⚠️'} className="h-4 w-4" />
                   <span className="truncate max-w-36">{p.name}</span>
                   <span className="text-[11px] text-slate-400">+</span>
                 </button>
@@ -633,7 +634,7 @@ export default function NewTripForm({
             aria-expanded={itemsExpanded}
             className="w-full flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-3 text-left transition active:scale-[0.99]"
           >
-            <span className="text-lg shrink-0" aria-hidden="true">🧾</span>
+            <span className="text-lg shrink-0" aria-hidden="true"><Icono e="🧾" className="h-5 w-5" /></span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-semibold text-slate-800">
                 {items.length} {items.length === 1 ? 'producto del ticket' : 'productos del ticket'}

@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useState } from 'react';
 import type { ScopeBreakdown } from '@/lib/finance-engine';
 import { haptic } from '@/lib/haptic';
@@ -17,7 +18,7 @@ function Row({ emoji, label, value }: { emoji: string; label: string; value: str
   return (
     <div className="flex items-center justify-between gap-3 py-2">
       <span className="flex items-center gap-1.5 text-xs font-bold text-slate-600">
-        <span aria-hidden="true">{emoji}</span>
+        <span aria-hidden="true"><Icono e={emoji} className="h-4 w-4" /></span>
         {label}
       </span>
       <span className={`text-sm font-black tabular-nums ${NUM}`}>{value}</span>
@@ -56,7 +57,7 @@ export default function BusinessPanel({ scopes, items }: Props) {
     <section className="rounded-3xl border border-sky-200 bg-linear-to-br from-sky-100 to-blue-100 p-5">
       <div className="mb-4">
         <h2 className={`text-sm font-black ${NUM}`}>
-          🏢 Personal y negocio
+          Personal y negocio
         </h2>
         <p className={`mt-1 text-xs ${LABEL}`}>
           En qué se reparte lo que sale de tu cuenta cada mes
@@ -71,11 +72,11 @@ export default function BusinessPanel({ scopes, items }: Props) {
             key={t.side}
             type="button"
             onClick={() => { haptic(); setOpenSide(t.side); }}
-            className="rounded-2xl bg-white/70 px-3.5 py-3 text-left transition active:scale-[0.98] hover:bg-white"
+            className="rounded-2xl bg-[var(--surface-2)] px-3.5 py-3 text-left transition active:scale-[0.98] hover:bg-white"
           >
             <span className="flex items-center justify-between gap-1">
               <span className="text-[11px] font-bold text-slate-500">
-                {t.emoji} {t.label}
+                <Icono e={t.emoji} className="h-4 w-4" />{' '}{t.label}
               </span>
               <span aria-hidden="true" className="text-sm text-slate-300">›</span>
             </span>
@@ -103,7 +104,7 @@ export default function BusinessPanel({ scopes, items }: Props) {
           </p>
         </div>
 
-        <div className="divide-y divide-white/70 rounded-2xl bg-white/70 px-4">
+        <div className="divide-y divide-white/70 rounded-2xl bg-[var(--surface-2)] px-4">
           <Row emoji="💼" label="Factura al mes" value={fmtMoney(business.income)} />
           <Row emoji="📄" label="Pagos fijos del negocio" value={`−${fmtMoney(business.fixedPayments)}`} />
           {business.creditPayments > 0 && (

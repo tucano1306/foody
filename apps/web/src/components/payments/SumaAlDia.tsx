@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { ChevronRightIcon } from '@heroicons/react/24/solid';
@@ -76,7 +77,7 @@ export default function SumaAlDia({ pagos, ambito, onAmbito, mes, ahora, formato
           className="grid place-items-center w-10 h-10 shrink-0 rounded-2xl text-lg shadow-[var(--glow)]"
           style={{ backgroundImage: 'var(--aurora)' }}
         >
-          🎯
+          <Icono e="🎯" className="h-5 w-5" />
         </span>
         <span className="flex-1 min-w-0">
           <span className="block text-sm font-bold text-[var(--ink)]">Al día</span>
@@ -116,7 +117,7 @@ export default function SumaAlDia({ pagos, ambito, onAmbito, mes, ahora, formato
                       aria-hidden="true"
                       className="grid place-items-center w-9 h-9 shrink-0 rounded-xl bg-[var(--surface-2)] text-base"
                     >
-                      {iconoDe(linea.category)}
+                      <Icono e={iconoDe(linea.category)} />
                     </span>
                     <span className="flex-1 min-w-0">
                       <span className="block text-sm font-semibold text-[var(--ink)] truncate">{linea.name}</span>

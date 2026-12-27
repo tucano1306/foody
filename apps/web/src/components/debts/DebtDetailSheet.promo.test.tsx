@@ -132,14 +132,14 @@ describe('DebtDetailSheet — el resumen de la 5386 con los datos del banco', ()
     // 24/09/2027, tres dias antes. Contando meses completos desde un 30 de
     // agosto salian doce, y la hoja avisaba de un descubierto que no existe.
     abrir();
-    expect(screen.getByText(/0 % hasta el/)).toHaveTextContent('✅');
+    expect(screen.getByText(/0 % hasta el/).querySelector('[data-icono]')).toHaveAttribute('data-icono', '✅');
     // Y lo dice de forma comprobable: ahi esta el margen entero, tres dias.
     expect(screen.getByText(/la última cuota cae el/)).toHaveTextContent('24 sep 2027');
   });
 
   it('a $400 avisa, y dice con cuánto se arregla', () => {
     abrir(400);
-    expect(screen.getByText(/0 % hasta el/)).toHaveTextContent('⏳');
+    expect(screen.getByText(/0 % hasta el/).querySelector('[data-icono]')).toHaveAttribute('data-icono', '⏳');
     expect(screen.getByText(/llegarás a esa fecha debiendo/)).toHaveTextContent('$1,040.00');
     // 6240 / 13 vencimientos = 480.
     expect(screen.getByText(/la liquidas a tiempo/)).toHaveTextContent('$480.00');

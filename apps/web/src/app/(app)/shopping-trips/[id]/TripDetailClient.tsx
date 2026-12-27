@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -132,7 +133,7 @@ export default function TripDetailClient({ trip, products }: Readonly<Props>) {
         body: JSON.stringify({ paidWithCredit: nuevo }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      toast.show(nuevo ? 'Guardado: con tarjeta 💳' : 'Guardado: de la cuenta', 'success');
+      toast.show(nuevo ? 'Guardado: con tarjeta' : 'Guardado: de la cuenta', 'success');
       router.refresh();
     } catch {
       setTarjetaTocada(null);
@@ -273,10 +274,10 @@ export default function TripDetailClient({ trip, products }: Readonly<Props>) {
       if (movedOut) {
         // Sacarlo de Compras sin decirlo dejaría al usuario buscando un ticket
         // que ya no está en esta lista.
-        toast.show('Movido a tu Plan financiero ✨', 'success');
+        toast.show('Movido a tu Plan financiero', 'success');
         router.push('/plan');
       } else {
-        toast.show('Ticket actualizado ✨', 'success');
+        toast.show('Ticket actualizado', 'success');
       }
       router.refresh();
     } catch (e) {
@@ -412,7 +413,7 @@ export default function TripDetailClient({ trip, products }: Readonly<Props>) {
         ) : (
           <>
             <h1 className="text-2xl font-bold text-slate-800 mt-1">
-              🏪 {trip.storeName ?? 'Sin tienda'}
+              {trip.storeName ?? 'Sin tienda'}
             </h1>
             <p className="text-sm text-slate-500 mt-1">{formatDate(trip.purchasedAt)}</p>
             <div className="mt-3 flex items-center justify-between">
@@ -464,14 +465,14 @@ export default function TripDetailClient({ trip, products }: Readonly<Props>) {
             onClick={startEdit}
             className="flex items-center justify-center gap-2 rounded-xl bg-brand-600 text-white px-4 py-3 text-sm font-semibold shadow hover:bg-brand-700 active:scale-[0.98] transition"
           >
-            ✏️ Editar ticket
+            Editar ticket
           </button>
           <button
             type="button"
             onClick={() => setConfirmingDelete(true)}
             className="flex items-center justify-center gap-2 rounded-xl border border-blue-200 text-blue-600 px-4 py-3 text-sm font-semibold hover:bg-blue-50 active:scale-[0.98] transition"
           >
-            🗑️ Eliminar
+            Eliminar
           </button>
         </div>
       )}
@@ -667,7 +668,7 @@ export default function TripDetailClient({ trip, products }: Readonly<Props>) {
                 disabled={!canSave}
                 className="rounded-xl bg-brand-600 text-white px-6 py-3 text-sm font-semibold shadow hover:bg-brand-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition"
               >
-                {saving ? 'Guardando…' : '💾 Guardar cambios'}
+                {saving ? 'Guardando…' : 'Guardar cambios'}
               </button>
             </div>
           </div>
@@ -686,7 +687,7 @@ export default function TripDetailClient({ trip, products }: Readonly<Props>) {
           />
           <div className="relative w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl animate-fade-up">
             <div className="text-center">
-              <span className="text-4xl">🗑️</span>
+              <span className="text-4xl"><Icono e="🗑️" className="h-9 w-9" /></span>
               <h3 className="text-lg font-bold text-slate-800 mt-2">¿Eliminar este ticket?</h3>
               <p className="text-sm text-slate-500 mt-1">
                 Se borrará el ticket de {trip.storeName ?? 'esta compra'} y sus{' '}

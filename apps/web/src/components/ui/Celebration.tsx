@@ -1,18 +1,19 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import ModalLayer from './ModalLayer';
 
 export interface CelebrationInput {
-  /** El dibujo del momento: un emoji grande, que es toda la ilustración. */
+  /** El dibujo del momento: un emoji, que se pinta como icono. */
   readonly emoji: string;
   /** Una línea, en voz de quien celebra: «¡Compra hecha!». */
   readonly title: string;
   /** El dato que da orgullo: «12 artículos · $48.20». */
   readonly detail?: string;
-  /** Emojis que salen disparados alrededor. Sin esto, solo el dibujo. */
-  readonly confetti?: readonly string[];
+  /** Papelillos marinos alrededor. Sin esto, solo el dibujo. */
+  readonly confetti?: boolean;
   /** Cuánto se queda en pantalla. Por defecto, lo justo para leerlo. */
   readonly ms?: number;
 }
@@ -40,17 +41,16 @@ const FADE_MS = 220;
  * Se calculan UNA vez por celebración: si se recalcularan en cada fotograma,
  * las partículas cambiarían de sitio a mitad del vuelo.
  */
-function Sparks({ emojis }: { readonly emojis: readonly string[] }) {
+function Sparks() {
   const bits = useMemo(
     () =>
       Array.from({ length: 14 }, (_, i) => ({
-        emoji: emojis[i % emojis.length],
         angle: (Math.PI * 2 * i) / 14 + Math.random() * 0.5,
         distance: 110 + Math.random() * 90,
-        size: 20 + Math.random() * 16,
+        size: 8 + Math.random() * 8,
         delay: Math.random() * 0.12,
       })),
-    [emojis],
+    [],
   );
 
   return (
@@ -60,7 +60,7 @@ function Sparks({ emojis }: { readonly emojis: readonly string[] }) {
           key={i}
           aria-hidden="true"
           className="pointer-events-none absolute select-none"
-          style={{ fontSize: b.size }}
+          style={{ width: b.size, height: b.size / 3, background: 'var(--accent)', borderRadius: 2 }}
           initial={{ opacity: 0, x: 0, y: 0, scale: 0.3 }}
           animate={{
             opacity: [0, 1, 1, 0],
@@ -71,7 +71,6 @@ function Sparks({ emojis }: { readonly emojis: readonly string[] }) {
           }}
           transition={{ duration: 1.1, delay: b.delay, ease: [0.22, 0.61, 0.36, 1] }}
         >
-          {b.emoji}
         </motion.span>
       ))}
     </>
@@ -105,18 +104,18 @@ function CelebrationOverlay({
       }`}
     >
       <div className="relative flex items-center justify-center">
-        {data.confetti && !reduced && <Sparks emojis={data.confetti} />}
+        {data.confetti && !reduced && <Sparks />}
 
         <motion.span
           aria-hidden="true"
-          className="select-none text-[7rem] leading-none drop-shadow-2xl"
+          className="select-none leading-none"
           initial={reduced ? { opacity: 0 } : { scale: 0.3, opacity: 0, rotate: -12 }}
           animate={reduced ? { opacity: 1 } : { scale: 1, opacity: 1, rotate: 0 }}
           transition={
             reduced ? { duration: 0.2 } : { type: 'spring', stiffness: 300, damping: 14, mass: 0.7 }
           }
         >
-          {data.emoji}
+          <span className="grid h-28 w-28 place-items-center rounded-full bg-[var(--cta)]"><Icono e={data.emoji} className="h-12 w-12 text-[var(--on-cta)]" /></span>
         </motion.span>
       </div>
 

@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useState } from 'react';
 import type { MonthlyPayment } from '@foody/types';
 import { useToast } from '@/components/ui/Toast';
@@ -40,7 +41,7 @@ export default function NotificationsTestPanel({ payments, onSnoozed }: Props) {
       });
       const data = (await res.json().catch(() => ({}))) as ApiResp;
       if (res.ok && data.sent) {
-        toast.show('✅ Notificación de prueba enviada', 'success');
+        toast.show('Notificación de prueba enviada', 'success');
       } else {
         const msg = data.error ?? data.message ?? `Error ${res.status}`;
         toast.show(msg, 'error');
@@ -98,7 +99,7 @@ export default function NotificationsTestPanel({ payments, onSnoozed }: Props) {
         return;
       }
       try { localStorage.setItem('foody_webpush_endpoint', sub.endpoint); } catch { /* ignore */ }
-      toast.show('✅ Re-suscrito. Prueba la notificación de nuevo.', 'success');
+      toast.show('Re-suscrito. Prueba la notificación de nuevo.', 'success');
       setNeedsResubscribe(false);
     } catch (err) {
       toast.show(`No se pudo re-suscribir: ${(err as Error).message}`, 'error');
@@ -119,7 +120,7 @@ export default function NotificationsTestPanel({ payments, onSnoozed }: Props) {
       if (res.ok && data.ok) {
         const n = typeof data.sent === 'number' ? data.sent : 0;
         if (n > 0) {
-          toast.show(`✅ Se enviaron ${n} notificación(es)`, 'success');
+          toast.show(`Se enviaron ${n} notificación(es)`, 'success');
         } else {
           toast.show(data.message ?? 'No hay pagos pendientes activos', 'info');
         }
@@ -155,7 +156,7 @@ export default function NotificationsTestPanel({ payments, onSnoozed }: Props) {
         }
       }
       if (snoozedCount > 0) {
-        toast.show(`⏰ ${snoozedCount} pago(s) pospuestos 5 min`, 'success');
+        toast.show(`${snoozedCount} pago(s) pospuestos 5 min`, 'success');
       } else {
         toast.show('No se pudo posponer ningún pago', 'error');
       }
@@ -173,7 +174,7 @@ export default function NotificationsTestPanel({ payments, onSnoozed }: Props) {
         aria-expanded={open}
       >
         <div className="flex items-center gap-2">
-          <span className="text-lg">🧪</span>
+          <span className="text-lg"><Icono e="🧪" className="h-5 w-5" /></span>
           <span className="text-sm font-semibold text-slate-700">
             Probar notificaciones
           </span>
@@ -198,7 +199,7 @@ export default function NotificationsTestPanel({ payments, onSnoozed }: Props) {
                 onClick={handleResubscribe}
                 className="shrink-0 px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold transition disabled:opacity-50"
               >
-                {busy === 'resubscribe' ? '…' : '🔄 Re-suscribir'}
+                {busy === 'resubscribe' ? '…' : 'Re-suscribir'}
               </button>
             </div>
           )}
@@ -210,7 +211,7 @@ export default function NotificationsTestPanel({ payments, onSnoozed }: Props) {
               onClick={handleTest}
               className="px-3 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold transition active:scale-95 disabled:opacity-50"
             >
-              {busy === 'test' ? '…' : '🔔 Push de prueba'}
+              {busy === 'test' ? '…' : 'Push de prueba'}
             </button>
 
             <button
@@ -219,7 +220,7 @@ export default function NotificationsTestPanel({ payments, onSnoozed }: Props) {
               onClick={handleTrigger}
               className="px-3 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-sm font-semibold transition active:scale-95 disabled:opacity-50"
             >
-              {busy === 'trigger' ? '…' : '⚡ Disparar recordatorios'}
+              {busy === 'trigger' ? '…' : 'Disparar recordatorios'}
             </button>
 
             <button
@@ -228,7 +229,7 @@ export default function NotificationsTestPanel({ payments, onSnoozed }: Props) {
               onClick={handleSnoozeAll5Min}
               className="px-3 py-2.5 rounded-xl bg-white/70 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition active:scale-95 disabled:opacity-50"
             >
-              {busy === 'snooze' ? '…' : `⏰ Posponer 5 min (${activePending.length})`}
+              {busy === 'snooze' ? '…' : `Posponer 5 min (${activePending.length})`}
             </button>
           </div>
 

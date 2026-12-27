@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { AnimatePresence } from 'framer-motion';
@@ -85,7 +86,7 @@ export default function TiendasView({ inicial }: { readonly inicial: TiendasDelU
 
       {datos.tiendas.length === 0 ? (
         <div className="rounded-3xl bg-[var(--surface)] border border-[var(--line)] px-6 py-12 text-center">
-          <p className="text-4xl" aria-hidden="true">🏪</p>
+          <p className="text-4xl" aria-hidden="true"><Icono e="🏪" className="h-9 w-9" /></p>
           <p className="mt-3 font-extrabold text-lg">Tus tiendas salen de tus compras</p>
           <p className="t-meta mt-1">Al cerrar la primera, aparece aquí.</p>
         </div>
@@ -156,7 +157,7 @@ function FilaTienda({
   let detalle: string;
   if (ubicadas.length === 0) detalle = 'Sin ubicación';
   else if (masCerca !== null) detalle = textoDistancia(masCerca);
-  else detalle = ubicadas.length === 1 ? '📍 Ubicada' : `📍 ${ubicadas.length} sucursales`;
+  else detalle = ubicadas.length === 1 ? 'Ubicada' : `${ubicadas.length} sucursales`;
 
   return (
     <button
@@ -165,7 +166,7 @@ function FilaTienda({
       className="w-full flex items-center gap-3 rounded-3xl bg-[var(--surface)] border border-[var(--line)] px-4 py-3.5 text-left shadow-[var(--shadow-xs)] transition active:scale-[0.98]"
     >
       <span className="shrink-0 grid place-items-center w-11 h-11 rounded-2xl bg-[var(--surface-2)] text-xl" aria-hidden="true">
-        {kind.emoji}
+        <Icono e={kind.emoji} className="h-5 w-5" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block font-extrabold truncate">{tienda.nombre}</span>

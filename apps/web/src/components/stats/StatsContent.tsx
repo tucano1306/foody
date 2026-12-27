@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import Image from 'next/image';
 import { useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -79,7 +80,7 @@ function CardHeader({
         className={`w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0 ${chipClass}`}
         aria-hidden="true"
       >
-        {emoji}
+        <Icono e={emoji} className="h-5 w-5" />
       </span>
       <div className="min-w-0 flex-1">
         <h3 className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100">{title}</h3>
@@ -193,7 +194,7 @@ export default function StatsContent({
                         className={`w-full rounded-t-lg grow-bar-y transition-colors duration-300 ${
                           isCurrent
                             ? 'shadow-[var(--glow)] group-hover:brightness-110'
-                            : 'bg-brand-200 dark:bg-brand-900 group-hover:brightness-105'
+                            : 'bg-brand-200 dark:bg-navy-500 group-hover:brightness-105'
                         }`}
                         style={{
                           height: `${heightPct}%`,
@@ -227,7 +228,6 @@ export default function StatsContent({
               {topProducts.map((p, i) => {
                 const maxPurchases = topProducts[0].purchases;
                 const pct = Math.round((p.purchases / maxPurchases) * 100);
-                const medals = ['🥇', '🥈', '🥉'];
                 return (
                   <button
                     key={p.name}
@@ -239,7 +239,7 @@ export default function StatsContent({
                   >
                     <div className="flex justify-between text-sm mb-1">
                       <span className="text-slate-800 dark:text-slate-100 font-medium flex items-center gap-1.5 group-hover:text-brand-500 dark:group-hover:text-brand-400 transition">
-                        <span className="inline-block transition-transform duration-300 group-hover:scale-125 group-hover:-rotate-12">{medals[i] ?? `${i + 1}.`}</span>
+                        <span className="inline-block transition-transform duration-300 group-hover:scale-125 group-hover:-rotate-12">{`${i + 1}.`}</span>
                         {p.name}
                       </span>
                       <span className="text-slate-500 dark:text-slate-400 text-xs">
@@ -296,13 +296,13 @@ export default function StatsContent({
             {/* Lleno */}
             <button
               type="button"
-              onClick={() => openDetail('stock', 'full', `✅ Lleno (${stock.full})`)}
+              onClick={() => openDetail('stock', 'full', `Lleno (${stock.full})`)}
               disabled={stock.full === 0}
               className="w-full text-left group disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <div className="flex justify-between text-sm mb-1">
                 <span className="text-[var(--ink)] font-medium">
-                  ✅ Lleno
+                  Lleno
                 </span>
                 <span className="text-slate-500 dark:text-slate-400">
                   {stock.full} · {fullPct}%
@@ -310,7 +310,7 @@ export default function StatsContent({
               </div>
               <div className="h-3 bg-slate-100 dark:bg-white/10 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-brand-200 dark:bg-brand-900 rounded-full grow-bar group-hover:brightness-105"
+                  className="h-full bg-brand-200 dark:bg-navy-500 rounded-full grow-bar group-hover:brightness-105"
                   style={{ width: `${fullPct}%` }}
                 />
               </div>
@@ -319,13 +319,13 @@ export default function StatsContent({
             {/* Queda poco */}
             <button
               type="button"
-              onClick={() => openDetail('stock', 'half', `⚠️ Queda poco (${stock.half})`)}
+              onClick={() => openDetail('stock', 'half', `Queda poco (${stock.half})`)}
               disabled={stock.half === 0}
               className="w-full text-left group disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <div className="flex justify-between text-sm mb-1">
                 <span className="text-[var(--ink)] font-medium">
-                  ⚠️ Queda poco
+                  Queda poco
                 </span>
                 <span className="text-slate-500 dark:text-slate-400">
                   {stock.half} · {halfPct}%
@@ -342,13 +342,13 @@ export default function StatsContent({
             {/* Se acabó */}
             <button
               type="button"
-              onClick={() => openDetail('stock', 'empty', `🚨 Se acabó (${stock.empty})`)}
+              onClick={() => openDetail('stock', 'empty', `Se acabó (${stock.empty})`)}
               disabled={stock.empty === 0}
               className="w-full text-left group disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <div className="flex justify-between text-sm mb-1">
                 <span className="text-[var(--ink)] font-medium">
-                  🚨 Se acabó
+                  Se acabó
                 </span>
                 <span className="text-slate-500 dark:text-slate-400">
                   {stock.empty} · {emptyPct}%
@@ -380,13 +380,12 @@ export default function StatsContent({
             <div className="space-y-3">
               {topStores.map((store, i) => {
                 const pct = Math.round((store.trips / maxTrips) * 100);
-                const medals = ['🥇', '🥈', '🥉'];
                 return (
                   <button
                     key={store.name}
                     type="button"
                     onClick={() =>
-                      openDetail('store', store.name, `🛒 ${store.name}`)
+                      openDetail('store', store.name, `${store.name}`)
                     }
                     className="w-full text-left group"
                   >
@@ -399,7 +398,7 @@ export default function StatsContent({
                               <Image src={logo} alt={store.name} width={20} height={20} className="object-contain w-full h-full" />
                             </span>
                           ) : (
-                            <span className="inline-block transition-transform duration-300 group-hover:scale-125 group-hover:-rotate-12">{medals[i] ?? `${i + 1}.`}</span>
+                            <span className="inline-block transition-transform duration-300 group-hover:scale-125 group-hover:-rotate-12">{`${i + 1}.`}</span>
                           );
                         })()}
                         {store.name}

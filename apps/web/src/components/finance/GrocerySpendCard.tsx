@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { motion } from 'framer-motion';
 import type { GroceryInsight, MonthTotal } from '@/lib/grocery-insights';
 import { fmtMoneyFine } from './finance-ui';
@@ -48,7 +49,7 @@ export default function GrocerySpendCard({ groceries: g, history }: Props) {
         {/* El título entero en su línea: con el chip al lado se partía en
             «Gastos en comida ·» / «septiembre». */}
         <h2 className="text-sm font-black text-black">
-          🛒 Gastos en comida <span className="text-slate-500 font-bold">· {mesEnCurso}</span>
+          Gastos en comida <span className="text-slate-500 font-bold">· {mesEnCurso}</span>
         </h2>
 
         {/* El chip va junto a la cifra, que es a lo que se refiere. */}
@@ -84,8 +85,8 @@ export default function GrocerySpendCard({ groceries: g, history }: Props) {
           compras todavía, mostraba "cerrarás en $0" y "vas $500 por debajo del
           límite", que es ruido disfrazado de dato. */}
       {!g.paceIsMeaningful ? (
-        <div className="rounded-2xl bg-white/70 p-4 flex items-center gap-3">
-          <span className="text-2xl" aria-hidden="true">🧾</span>
+        <div className="rounded-2xl bg-[var(--surface-2)] p-4 flex items-center gap-3">
+          <span className="text-2xl" aria-hidden="true"><Icono e="🧾" className="h-6 w-6" /></span>
           <p className="text-sm text-slate-600">
             {g.spentThisMonth > 0
               ? `Llevas ${fmtMoneyFine(g.spentThisMonth)} este mes.`
@@ -93,7 +94,7 @@ export default function GrocerySpendCard({ groceries: g, history }: Props) {
           </p>
         </div>
       ) : (
-      <div className="rounded-2xl bg-white/70 p-4">
+      <div className="rounded-2xl bg-[var(--surface-2)] p-4">
         <div className="flex items-baseline justify-between mb-2">
           <span className="text-[11px] font-bold text-slate-500">
             Ritmo del mes · día {g.daysElapsed} de {g.daysInMonth}
@@ -143,8 +144,8 @@ export default function GrocerySpendCard({ groceries: g, history }: Props) {
         {g.limit > 0 && (
           <p className="text-xs mt-2.5 text-slate-700">
             {overLimit
-              ? `⚠️ A este ritmo te pasas ${fmtMoneyFine(g.overLimit)} — ese dinero deja de ir a tus metas.`
-              : `✅ Vas ${fmtMoneyFine(Math.abs(g.overLimit))} por debajo del límite: es dinero libre para tus metas.`}
+              ? `A este ritmo te pasas ${fmtMoneyFine(g.overLimit)} — ese dinero deja de ir a tus metas.`
+              : `Vas ${fmtMoneyFine(Math.abs(g.overLimit))} por debajo del límite: es dinero libre para tus metas.`}
           </p>
         )}
       </div>

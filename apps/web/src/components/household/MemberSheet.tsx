@@ -130,7 +130,7 @@ export default function MemberSheet({
                   <div className="flex gap-1.5 mt-1">
                     {isHouseholdOwner && (
                       <span className="text-[11px] bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-400 px-1.5 py-0.5 rounded-full font-bold">
-                        👑 Dueño
+                        Dueño
                       </span>
                     )}
                     {isSelf && (
@@ -193,7 +193,7 @@ export default function MemberSheet({
                   onClick={() => setConfirmRemove(true)}
                   className="mt-4 w-full py-3 rounded-2xl bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-blue-600 dark:text-blue-400 font-semibold text-sm transition disabled:opacity-50"
                 >
-                  🚪 Sacar del hogar
+                  Sacar del hogar
                 </button>
               )}
               {/* My own card: the same action, but on me. Named after what it
@@ -206,7 +206,7 @@ export default function MemberSheet({
                     onClick={() => setConfirmRemove(true)}
                     className="mt-4 w-full py-3 rounded-2xl bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-blue-600 dark:text-blue-400 font-semibold text-sm transition disabled:opacity-50"
                   >
-                    {dissolves ? '💥 Disolver el hogar' : '🚪 Salir del hogar'}
+                    {dissolves ? 'Disolver el hogar' : 'Salir del hogar'}
                   </button>
                   {dissolves && (
                     <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">

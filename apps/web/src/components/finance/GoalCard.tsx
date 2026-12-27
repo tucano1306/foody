@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { motion } from 'framer-motion';
 import { PencilSquareIcon, TrashIcon, PlusCircleIcon, CheckCircleIcon } from '@heroicons/react/24/solid';
 import { haptic } from '@/lib/haptic';
@@ -40,8 +41,8 @@ interface Props {
  * Ahora: hoy, mañana, faltan N días, o cuánto hace que venció.
  */
 function cuandoVence(goal: GoalProjection): string {
-  if (!goal.targetDate) return '🗓️ Sin fecha límite';
-  const fecha = `📅 ${formatDateKey(goal.targetDate, true)}`;
+  if (!goal.targetDate) return 'Sin fecha límite';
+  const fecha = `${formatDateKey(goal.targetDate, true)}`;
   const d = goal.daysLeft;
   if (d === null) return fecha;
   if (d < 0) return `${fecha} · venció hace ${-d} ${d === -1 ? 'día' : 'días'}`;
@@ -61,27 +62,27 @@ function Diagnostico({ goal }: { readonly goal: GoalProjection }) {
   if (goal.cuotaTarjeta !== null) {
     return goal.shortfallMonthly > 0 ? (
       <span>
-        ⚠️ La cuota de la tarjeta (<strong className="text-black">{fmtMoneyFine(goal.cuotaTarjeta)}</strong>) no llega:
+        La cuota de la tarjeta (<strong className="text-black">{fmtMoneyFine(goal.cuotaTarjeta)}</strong>) no llega:
         faltan <strong className="text-black">{fmtMoneyFine(goal.shortfallMonthly)}</strong> al mes
         {fecha && ` para el ${fecha}`}.
       </span>
     ) : (
-      <span>💳 La cuota de la tarjeta la liquida a tiempo: no hace falta apartar nada más.</span>
+      <span>La cuota de la tarjeta la liquida a tiempo: no hace falta apartar nada más.</span>
     );
   }
   if (goal.daysLeft !== null && goal.daysLeft < 0) {
     return (
       <span>
-        ⚠️ La fecha pasó y faltan <strong className="text-black">{fmtMoney(goal.remaining)}</strong>. Ponle una fecha nueva.
+        La fecha pasó y faltan <strong className="text-black">{fmtMoney(goal.remaining)}</strong>. Ponle una fecha nueva.
       </span>
     );
   }
   if (sinMesPorDelante(goal)) {
     return goal.allocatedMonthly + 0.01 >= goal.remaining ? (
-      <span>💡 El plan de este mes cubre lo que falta.</span>
+      <span>El plan de este mes cubre lo que falta.</span>
     ) : (
       <span>
-        ⚠️ Faltan <strong className="text-black">{fmtMoney(goal.remaining)}</strong>
+        Faltan <strong className="text-black">{fmtMoney(goal.remaining)}</strong>
         {goal.daysLeft === 0 ? ' hoy' : fecha ? ` antes del ${fecha}` : ''}.
       </span>
     );
@@ -89,7 +90,7 @@ function Diagnostico({ goal }: { readonly goal: GoalProjection }) {
   if (goal.shortfallMonthly > 0) {
     return (
       <span>
-        ⚠️ Te faltan <strong className="text-black">{fmtMoneyFine(goal.shortfallMonthly)}</strong> al mes.
+        Te faltan <strong className="text-black">{fmtMoneyFine(goal.shortfallMonthly)}</strong> al mes.
         {goal.projectedDate && ` A este ritmo la lograrías el ${formatDateKey(goal.projectedDate, true)}`}
         {goal.monthsLate > 0 && ` (${goal.monthsLate} ${goal.monthsLate === 1 ? 'mes' : 'meses'} tarde).`}
       </span>
@@ -97,7 +98,7 @@ function Diagnostico({ goal }: { readonly goal: GoalProjection }) {
   }
   return (
     <span>
-      💡 Aparta <strong className="text-black">{fmtMoneyFine(goal.requiredWeekly)}</strong> por semana
+      Aparta <strong className="text-black">{fmtMoneyFine(goal.requiredWeekly)}</strong> por semana
       {goal.requiredDaily > 0 && ` o ${fmtMoneyFine(goal.requiredDaily)} al día`} y llegas a tiempo.
     </span>
   );
@@ -110,7 +111,7 @@ function ProgressRing({ pct, color, emoji }: { readonly pct: number; readonly co
   return (
     <div className="relative w-20 h-20 shrink-0">
       <svg viewBox="0 0 80 80" className="w-full h-full -rotate-90" aria-hidden="true">
-        <circle cx="40" cy="40" r={RADIUS} fill="none" stroke="currentColor" className="text-slate-200" strokeWidth="7" />
+        <circle cx="40" cy="40" r={RADIUS} fill="none" stroke="var(--surface-3)" strokeWidth="7" />
         <motion.circle
           cx="40"
           cy="40"
@@ -126,7 +127,7 @@ function ProgressRing({ pct, color, emoji }: { readonly pct: number; readonly co
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-lg leading-none" aria-hidden="true">{emoji}</span>
+        <span className="text-lg leading-none" aria-hidden="true"><Icono e={emoji} className="h-5 w-5" /></span>
         <span className="text-[11px] font-black text-black tabular-nums mt-0.5">{Math.round(pct)}%</span>
       </div>
     </div>
@@ -166,14 +167,14 @@ export default function GoalCard({ goal, index, onContribute, onEdit, onDelete, 
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="text-base font-black text-black truncate">{goal.name}</h3>
               <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${feas.chip}`}>
-                {feas.icon} {feas.label}
+                <Icono e={feas.icon} className="h-4 w-4" />{' '}{feas.label}
               </span>
             </div>
             <p className="text-sm font-bold text-slate-700 tabular-nums mt-1">
               {fmtMoney(goal.savedAmount)}
               <span className="text-slate-500 font-medium"> de {fmtMoney(goal.targetAmount)}</span>
             </p>
-            <p className="text-[11px] text-slate-600/80 mt-0.5">{cuandoVence(goal)}</p>
+            <p className="text-[11px] text-[var(--ink-muted)] mt-0.5">{cuandoVence(goal)}</p>
           </div>
 
           {dragHandle}
@@ -206,7 +207,7 @@ export default function GoalCard({ goal, index, onContribute, onEdit, onDelete, 
 
       {/* Diagnóstico */}
       {!done && (
-        <div className="px-4 py-2.5 text-xs text-slate-600 bg-white/60">
+        <div className="px-4 py-2.5 text-xs text-slate-600 bg-[var(--surface-2)]">
           <Diagnostico goal={goal} />
         </div>
       )}
@@ -215,9 +216,9 @@ export default function GoalCard({ goal, index, onContribute, onEdit, onDelete, 
           dinero para lo mismo. Enlazarla la mueve con cada abono y hace que el
           plan la pague con la cuota de la tarjeta. */}
       {!done && goal.kind === 'debt' && !goal.debtId && sugerencia && onLink ? (
-        <div className="flex items-center gap-3 border-t border-sky-100 bg-white/60 px-4 py-2.5">
+        <div className="flex items-center gap-3 border-t border-sky-100 bg-[var(--surface-2)] px-4 py-2.5">
           <p className="flex-1 text-xs text-slate-600">
-            💳 ¿Es <strong className="font-bold text-black">{sugerencia.name}</strong>? Enlázala y se moverá con cada abono.
+            ¿Es <strong className="font-bold text-black">{sugerencia.name}</strong>? Enlázala y se moverá con cada abono.
           </p>
           <button
             type="button"
@@ -228,14 +229,14 @@ export default function GoalCard({ goal, index, onContribute, onEdit, onDelete, 
           </button>
         </div>
       ) : !done && puedeEnlazar && goal.kind === 'debt' && !goal.debtId && (
-        <div className="flex items-center gap-3 border-t border-sky-100 bg-white/60 px-4 py-2.5">
+        <div className="flex items-center gap-3 border-t border-sky-100 bg-[var(--surface-2)] px-4 py-2.5">
           <p className="flex-1 text-xs text-slate-600">
-            💳 ¿Es una de tus tarjetas? Enlázala y el plan no contará la deuda dos veces.
+            ¿Es una de tus tarjetas? Enlázala y el plan no contará la deuda dos veces.
           </p>
           <button
             type="button"
             onClick={() => { haptic(8); onEdit(); }}
-            className="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-bold text-sky-700 shadow-sm"
+            className="shrink-0 rounded-full bg-[var(--surface-2)] px-3 py-1 text-xs font-bold text-sky-700 shadow-sm"
           >
             Enlazar
           </button>
@@ -271,7 +272,7 @@ export default function GoalCard({ goal, index, onContribute, onEdit, onDelete, 
           onClick={() => { haptic(8); onEdit(); }}
           title="Editar meta"
           aria-label="Editar meta"
-          className="p-2.5 rounded-2xl bg-white/70 text-slate-500 hover:bg-slate-100 transition"
+          className="p-2.5 rounded-2xl bg-[var(--surface-2)] text-slate-500 hover:bg-slate-100 transition"
         >
           <PencilSquareIcon className="w-4 h-4" />
         </button>
@@ -280,7 +281,7 @@ export default function GoalCard({ goal, index, onContribute, onEdit, onDelete, 
           onClick={() => { haptic(14); onDelete(); }}
           title="Eliminar meta"
           aria-label="Eliminar meta"
-          className="p-2.5 rounded-2xl bg-white/70 text-slate-400 hover:text-blue-500 hover:bg-blue-50 transition"
+          className="p-2.5 rounded-2xl bg-[var(--surface-2)] text-slate-400 hover:text-blue-500 hover:bg-blue-50 transition"
         >
           <TrashIcon className="w-4 h-4" />
         </button>

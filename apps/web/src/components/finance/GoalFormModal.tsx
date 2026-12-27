@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useMemo, useState } from 'react';
 import { haptic } from '@/lib/haptic';
 import ModalShell from './ModalShell';
@@ -69,7 +70,7 @@ const TEMPLATES: readonly Template[] = [
 const EMOJI_CHOICES = ['✈️', '🏖️', '💳', '🏠', '🚗', '💻', '🎓', '💍', '🛟', '🎸', '🏥', '🎁'];
 
 const inputCls =
- 'w-full px-3 py-2.5 rounded-xl border border-sky-200 bg-white/70 text-black text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-300 transition';
+ 'w-full px-3 py-2.5 rounded-xl border border-sky-200 bg-[var(--surface-2)] text-black text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-300 transition';
 
 const labelCls = 'block text-xs font-bold text-slate-600 mb-1.5';
 
@@ -160,7 +161,6 @@ export default function GoalFormModal({ goal, preset, monthlyAvailable, debts, o
  <ModalShell
  title={editing ? 'Editar meta' : 'Nueva meta'}
  emoji={emoji}
- headerClass={meta.gradient}
  onClose={onClose}
  footer={
  <div className="flex gap-3">
@@ -177,7 +177,7 @@ export default function GoalFormModal({ goal, preset, monthlyAvailable, debts, o
  disabled={saving}
  className="flex-[1.4] py-3 rounded-2xl bg-linear-to-r from-sky-500 to-blue-500 hover:from-sky-600 hover:to-blue-600 text-white font-bold text-sm shadow-lg shadow-sky-500/20 transition disabled:opacity-50"
  >
- {saving ? 'Guardando…' : editing ? '✓ Guardar cambios' : '✨ Crear meta'}
+ {saving ? 'Guardando…' : editing ? '✓ Guardar cambios' : 'Crear meta'}
  </button>
  </div>
  }
@@ -197,10 +197,10 @@ export default function GoalFormModal({ goal, preset, monthlyAvailable, debts, o
  className={`flex flex-col items-center gap-1 py-2.5 rounded-2xl border text-[11px] font-semibold transition ${
                     active
                       ? `${KIND_META[t.kind].chip} border-transparent shadow-sm scale-[1.03]`
-                      : 'bg-white/70 border-sky-200 text-slate-500 hover:bg-slate-100'
+                      : 'bg-[var(--surface-2)] border-sky-200 text-slate-500 hover:bg-slate-100'
                   }`}
                 >
-                  <span className="text-lg leading-none" aria-hidden="true">{t.emoji}</span>
+                  <span className="text-lg leading-none" aria-hidden="true"><Icono e={t.emoji} className="h-5 w-5" /></span>
                   {t.label}
                 </button>
               );
@@ -225,12 +225,12 @@ export default function GoalFormModal({ goal, preset, monthlyAvailable, debts, o
                 key={e}
                 type="button"
                 onClick={() => { setEmoji(e); haptic(6); }}
-                className={`w-8 h-8 rounded-xl text-base transition ${
-                  emoji === e ? 'bg-sky-100 ring-2 ring-sky-300 scale-110' : 'bg-white/70 hover:bg-slate-100'
+                className={`grid place-items-center w-8 h-8 rounded-xl text-base transition ${
+                  emoji === e ? 'bg-sky-100 ring-2 ring-sky-300 scale-110' : 'bg-[var(--surface-2)] hover:bg-slate-100'
                 }`}
                 aria-label={`Usar ${e}`}
               >
-                {e}
+                <Icono e={e} />
               </button>
             ))}
           </div>
@@ -250,7 +250,7 @@ export default function GoalFormModal({ goal, preset, monthlyAvailable, debts, o
               {debts.map((d, i) => (
                 <div key={d.id} className="space-y-1.5">
                 {d.tarjeta && d.tarjeta !== debts[i - 1]?.tarjeta && (
-                  <p className="px-1 pt-1 text-[11px] font-bold text-slate-500">💳 {d.tarjeta}</p>
+                  <p className="px-1 pt-1 text-[11px] font-bold text-slate-500">{d.tarjeta}</p>
                 )}
                 <button
                   key={d.id}
@@ -267,7 +267,7 @@ export default function GoalFormModal({ goal, preset, monthlyAvailable, debts, o
                   className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition ${
                     debtId === d.id
                       ? 'bg-sky-500 text-white'
-                      : 'bg-white text-slate-600 ring-1 ring-sky-200'
+                      : 'bg-[var(--surface-2)] text-slate-600 ring-1 ring-sky-200'
                   }`}
                 >
                   <span className="min-w-0">
@@ -355,10 +355,10 @@ export default function GoalFormModal({ goal, preset, monthlyAvailable, debts, o
               aria-pressed={sigueFecha}
               onClick={() => { haptic(6); setSigueFecha(!sigueFecha); }}
               className={`mt-2 rounded-full px-3 py-1.5 text-xs font-bold transition active:scale-95 ${
-                sigueFecha ? 'bg-sky-500 text-white' : 'bg-white text-slate-600 ring-1 ring-sky-200'
+                sigueFecha ? 'bg-sky-500 text-white' : 'bg-[var(--surface-2)] text-slate-600 ring-1 ring-sky-200'
               }`}
             >
-              🔗 La fecha de la tarjeta
+              La fecha de la tarjeta
             </button>
           )}
         </div>
@@ -375,7 +375,7 @@ export default function GoalFormModal({ goal, preset, monthlyAvailable, debts, o
             }`}
           >
             {preview.remaining === 0 ? (
-              <p className="text-sm font-bold text-sky-700">🎉 ¡Ya tienes el monto completo!</p>
+              <p className="text-sm font-bold text-sky-700">¡Ya tienes el monto completo!</p>
             ) : (
               <>
                 <p className="text-[11px] font-bold text-slate-500 mb-2">
@@ -387,7 +387,7 @@ export default function GoalFormModal({ goal, preset, monthlyAvailable, debts, o
                     { label: 'por semana', value: preview.weekly },
                     { label: 'por día', value: preview.daily },
                   ].map((row) => (
-                    <div key={row.label} className="rounded-xl bg-white/70 py-2">
+                    <div key={row.label} className="rounded-xl bg-[var(--surface-2)] py-2">
                       <p className="text-base font-black text-black tabular-nums leading-tight">
                         {fmtMoneyFine(Math.round(row.value * 100) / 100)}
                       </p>
@@ -399,10 +399,10 @@ export default function GoalFormModal({ goal, preset, monthlyAvailable, debts, o
                   {preview.days === null
                     ? 'Sin fecha límite calculo un horizonte de 12 meses. Ponle fecha para un plan exacto.'
                     : preview.days <= 0
-                      ? '⚠️ Esa fecha ya pasó — elige una futura.'
+                      ? 'Esa fecha ya pasó — elige una futura.'
                       : preview.fits
-                        ? `✅ Faltan ${preview.days} días y cabe en tus ${fmtMoney(monthlyAvailable)} libres al mes.`
-                        : `⚠️ Faltan ${preview.days} días, pero excede tus ${fmtMoney(monthlyAvailable)} libres al mes. Te lo diré en el plan con opciones para lograrlo.`}
+                        ? `Faltan ${preview.days} días y cabe en tus ${fmtMoney(monthlyAvailable)} libres al mes.`
+                        : `Faltan ${preview.days} días, pero excede tus ${fmtMoney(monthlyAvailable)} libres al mes. Te lo diré en el plan con opciones para lograrlo.`}
                 </p>
               </>
             )}
@@ -412,7 +412,7 @@ export default function GoalFormModal({ goal, preset, monthlyAvailable, debts, o
         {/* Avanzado */}
         <details className="group">
           <summary className="cursor-pointer text-xs font-bold text-slate-500 hover:text-slate-700 select-none">
-            ⚙️ Opciones avanzadas
+            Opciones avanzadas
           </summary>
           <div className="mt-3 space-y-3">
             <div>

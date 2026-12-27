@@ -260,9 +260,9 @@ export default function VoiceAssistant() {
     void startRecognition();
   }
 
-  let buttonColor = '#1a6fe6';
-  if (state === 'listening') buttonColor = '#6230c4';
-  else if (state === 'processing') buttonColor = '#8a57f7';
+  let buttonColor = '#3d5f8c';
+  if (state === 'listening') buttonColor = '#313f53';
+  else if (state === 'processing') buttonColor = '#56677f';
 
   return (
     <div className="fixed bottom-24 right-4 z-70 flex flex-col items-end gap-2 md:bottom-8 md:right-8">

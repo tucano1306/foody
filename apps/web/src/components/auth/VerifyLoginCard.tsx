@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 interface Props {
   readonly email: string;
   readonly callbackUrl?: string;
@@ -19,7 +20,7 @@ export default function VerifyLoginCard(props: Readonly<Props>) {
     <div className="w-full max-w-md mx-4">
       <div className="bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
         <div className="bg-linear-to-br from-brand-500 to-brand-600 p-8 text-center text-white">
-          <div className="text-6xl mb-3">🔐</div>
+          <div className="text-6xl mb-3"><Icono e="🔐" className="h-10 w-10" /></div>
           <h1 className="text-3xl font-bold">Verifica tu acceso</h1>
           <p className="text-brand-100 mt-2 text-sm">Introduce el codigo de verificacion</p>
         </div>

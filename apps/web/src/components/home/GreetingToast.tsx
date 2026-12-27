@@ -13,12 +13,6 @@ function getGreeting(h: number): string {
   return 'Buenas noches';
 }
 
-function getGreetingEmoji(h: number): string {
-  if (h >= 5 && h < 12) return '🌅';
-  if (h >= 12 && h < 19) return '☀️';
-  return '🌙';
-}
-
 /** One playful phrase per day — feels alive without being random on every visit. */
 const DAILY_PHRASES = [
   '¡A darle al día!',
@@ -71,7 +65,6 @@ export default function GreetingToast({ firstName }: Props) {
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
       className="flex items-center gap-1.5 text-[13px] leading-[18px] truncate"
     >
-      <span aria-hidden="true">{getGreetingEmoji(hour)}</span>
       <span className="font-semibold text-[var(--ink-muted)]">
         {getGreeting(hour)}
         {firstName ? `, ${firstName}` : ''}

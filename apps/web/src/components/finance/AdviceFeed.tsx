@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { ChevronDownIcon, ChevronRightIcon } from '@heroicons/react/24/solid';
@@ -46,7 +47,7 @@ function AdviceRow({ item, onOpen }: { readonly item: Advice; readonly onOpen: (
           aria-hidden="true"
           className={`grid h-10 w-10 shrink-0 place-items-center rounded-2xl text-xl ${TONE_TILE[item.tone]}`}
         >
-          {item.icon}
+          <Icono e={item.icon} className="h-5 w-5" />
         </span>
         <span className="min-w-0 flex-1">
           <span className={`block text-[15px] font-black leading-snug ${NUM}`}>
@@ -107,7 +108,7 @@ function AdviceSheet({
       <p className="font-reading text-[16px] leading-relaxed text-slate-800">{item.body}</p>
 
       {item.figures && item.figures.length > 0 && (
-        <dl className="mt-4 overflow-hidden rounded-2xl bg-white">
+        <dl className="mt-4 overflow-hidden rounded-2xl bg-[var(--surface-2)]">
           {item.figures.map((f) => (
             <div
               key={f.label}
@@ -156,8 +157,8 @@ export default function AdviceFeed({ advice, onAction }: Props) {
   const ocultos = advice.length - A_LA_VISTA;
 
   return (
-    <section className={`rounded-3xl p-5 shadow-sm ${CARD}`}>
-      <h2 className={`text-sm font-black ${NUM}`}>🧠 Tu consejero</h2>
+    <section className={`rounded-3xl p-5 ${CARD}`}>
+      <h2 className={`text-sm font-black ${NUM}`}>Tu consejero</h2>
 
       <ul className="mt-1">
         {visibles.map((item) => (

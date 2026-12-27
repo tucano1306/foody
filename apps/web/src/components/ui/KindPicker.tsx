@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { haptic } from '@/lib/haptic';
 import { EXPENSE_KINDS, type ExpenseKind } from '@/lib/expense-kind';
 
@@ -46,7 +47,7 @@ export default function KindPicker({ value, onChange, autoDetected = false }: Pr
                   : 'border-sky-200 bg-white text-slate-700 hover:border-sky-300'
               }`}
             >
-              <span className="text-lg leading-none" aria-hidden="true">{opt.emoji}</span>
+              <span className="text-lg leading-none" aria-hidden="true"><Icono e={opt.emoji} className="h-5 w-5" /></span>
               <span className="text-[11px] font-bold leading-tight">{opt.label}</span>
             </button>
           );
@@ -57,7 +58,7 @@ export default function KindPicker({ value, onChange, autoDetected = false }: Pr
           Es la pregunta que el usuario tiene de verdad ("¿esto sale en
           Compras?"), y responderla aquí evita que la descubra al no encontrarlo. */}
       <p className="mt-2 text-[11px] text-slate-500">
-        {autoDetected && '✨ '}
+        
         {isGrocery
           ? 'Va a Compras y cuenta para tu presupuesto de super.'
           : 'Va al Plan financiero como gasto del mes, no a Compras.'}

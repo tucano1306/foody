@@ -49,7 +49,7 @@ export default function CardLinkPicker({ debt, candidates, onChanged }: Props) {
   return (
     <div className="rounded-2xl border border-sky-100 bg-white px-4 py-3">
       <label htmlFor={`card-${debt.id}`} className="flex items-center justify-between gap-3">
-        <span className="text-xs font-bold text-slate-600">💳 Otro saldo de la tarjeta</span>
+        <span className="text-xs font-bold text-slate-600">Otro saldo de la tarjeta</span>
         <select
           id={`card-${debt.id}`}
           value={actual}
