@@ -728,6 +728,24 @@ están en `lib/ahorro.ts` (puro, con sus pruebas); las consultas, en
 - Fechas con la regla de `app-time.ts`. El interruptor del negocio del Plan
   elige entre los dos ámbitos, que el servidor calcula ya hechos.
 
+## Lo ya abonado y el reparto de un cheque
+
+El dueño cobra por cheques, de montos muy variados y sin fecha fija: no hay
+«ingreso normal» ni promedio que valga, y el Plan parte de lo ya cobrado.
+
+- **Lo que ya salió resta** (`lib/cuota-del-mes.ts`): `paidThisMonth` en cada
+  crédito, `settledCredits` para las liquidadas este mes y
+  `contributedThisMonth` en cada meta. `creditMinimums` incluye lo abonado;
+  `creditPaidExtra` es la parte que fue decisión suya, y la salud no baja por
+  ella. No restes la cuota a secas: tras un abono el saldo baja, la cuota con
+  él, y lo libre subía al soltar el dinero.
+- **Reparto** (`lib/reparto-cheque.ts`, `RepartoSheet.tsx`): atrasado y lo que
+  vence pronto → comida y gastos → tarjetas al 0 % → lo que sobra. Mira hasta
+  fin de mes, y como mínimo 14 días. No guarda ni paga nada. Se abre al cerrar
+  los ingresos tras apuntar un cheque y desde «Repartir un cheque» en «Tu mes».
+- Un recibo tiene DOS importes: `amount` es lo que cuesta al mes (lo resta el
+  Plan) y `chargeAmount` lo que se cobra ese día (lo pide el reparto).
+
 ---
 
 ## Decisiones tomadas

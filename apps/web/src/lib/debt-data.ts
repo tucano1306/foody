@@ -48,6 +48,7 @@ import {
 import { normalizeShare } from './expense-scope';
 import { allocateCardPayment, ultimosDeLaTarjeta, type CardAllocation } from './card-payment';
 import { agrupacionesAutomaticas } from './tarjetas-auto';
+import { APP_TZ, diaDeHoy } from './app-time';
 import { minimosDelBanco } from './plan-tarjetas';
 import type { DeudaEnPapelera } from './papelera-deudas';
 import { ajustesDeCuadre, diaDeVencimiento, diaDelEstado, momentoDelCuadre, nombreDeSaldoNuevo, saldosAlCierre } from './cuadre-tarjeta';
@@ -1074,6 +1075,50 @@ export interface CreditForPlan {
   minimumPayment: number;
   /** Día del mes en que vence: decide cuántas cuotas caben antes del fin del 0 %. */
   dueDay: number | null;
+  /** Lo abonado este mes. Lo pone `finance-data.ts` con `abonosDelMes`. */
+  paidThisMonth?: number;
+}
+
+/** Lo que se abonó este mes a una deuda, siga viva o ya esté liquidada. */
+export interface AbonoDelMes {
+  debtId: string;
+  name: string;
+  total: number;
+  businessShare: number;
+  linkedPaymentId: string | null;
+}
+
+/**
+ * Los abonos del mes en curso, por deuda.
+ *
+ * Con las reglas del ahorro (`ahorro-data.ts`), para que las dos tarjetas del
+ * Plan digan lo mismo: el día se lee en Miami, y una deuda en la papelera no
+ * cuenta.
+ */
+export async function abonosDelMes(userId: string, now: Date = new Date()): Promise<AbonoDelMes[]> {
+  await ensureDebtSchema();
+  const { year, month } = diaDeHoy(now);
+  const mes = `${year}-${String(month).padStart(2, '0')}`;
+  const rows = await sql`
+    SELECT d.id, d.name, d.business_share, d.linked_payment_id, SUM(m.amount) AS total
+      FROM debt_movements m
+      JOIN debts d ON d.id = m.debt_id
+     WHERE m.user_id = ${userId} AND m.kind = 'payment'
+       AND COALESCE(d.status, 'active') <> 'archived'
+       -- Un día de más: el día 1 de Miami empieza dentro del día 1 de UTC.
+       AND m.occurred_at >= ${`${mes}-01`}::date - 1
+       AND TO_CHAR(CASE WHEN m.occurred_at = DATE_TRUNC('day', m.occurred_at AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'
+                        THEN m.occurred_at AT TIME ZONE 'UTC'
+                        ELSE m.occurred_at AT TIME ZONE ${APP_TZ}::text END, 'YYYY-MM') = ${mes}
+     GROUP BY d.id, d.name, d.business_share, d.linked_payment_id
+  `;
+  return (rows as Record<string, unknown>[]).map((r) => ({
+    debtId: String(r.id),
+    name: String(r.name ?? ''),
+    total: num(r.total),
+    businessShare: normalizeShare(r.business_share),
+    linkedPaymentId: (r.linked_payment_id as string | null) ?? null,
+  }));
 }
 
 /**
@@ -1132,6 +1177,10 @@ export async function listCreditsForPlan(
       promoEndsOn: dateKey(row.promo_ends_on),
       rateAfterPromo: numOrNull(row.rate_after_promo),
       cycleDays: numOrNull(row.cycle_days),
+      // Sin el día de vencimiento, «antes de una fecha» contaba meses de
+      // calendario y salía una cuota de más: el Plan pedía la mitad que Deudas
+      // de una tarjeta a la que solo le quedaba un vencimiento.
+      dueDay: numOrNull(row.due_day),
       now,
     });
     return {

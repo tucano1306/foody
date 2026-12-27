@@ -163,7 +163,7 @@ export default function HealthDetailSheet({ breakdown, cash, businessIncluded, o
             <p className="text-[11px] text-slate-500">
               Lo que entra menos pagos fijos ({fmtMoney(cash.fixedPayments)}), súper (
               {fmtMoney(cash.groceriesEstimate)}), gasto fuera del súper ({fmtMoney(cash.otherExpenses)}) y
-              los mínimos de tus tarjetas y créditos ({fmtMoney(cash.creditMinimums)}).
+              {cash.creditPaid > 0 ? 'lo abonado y los mínimos' : 'los mínimos'} de tus tarjetas y créditos ({fmtMoney(cash.creditMinimums)}).
               {/* Sin esto, quien sabe lo que abona a su tarjeta no encontraba
                   esa cifra en la cuenta y creía que la app la había olvidado. */}
               {cash.creditPlanExtra > 0 &&

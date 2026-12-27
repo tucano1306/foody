@@ -14,8 +14,9 @@
  * Módulo PURO: sin SQL, sin React. Se prueba en scope-items.test.ts.
  */
 import { normalizeShare, splitAmount } from './expense-scope';
-import type { CreditInput, FixedPaymentInput, IncomeSource } from './finance-engine';
-import { incomeThisMonth } from './finance-engine';
+import { cuotaDelMes } from './cuota-del-mes';
+import type { CreditInput, FixedPaymentInput, IncomeSource, SettledCreditInput } from './finance-engine';
+import { incomeThisMonth, isCoveredByPayment } from './finance-engine';
 
 export type ScopeSideKey = 'personal' | 'business';
 
@@ -59,6 +60,8 @@ export interface ScopeItemsInput {
   incomes: readonly IncomeSource[];
   fixedPayments: readonly FixedPaymentInput[];
   credits: readonly CreditInput[];
+  /** Las liquidadas a las que se abonó este mes: su dinero también salió. */
+  settledCredits?: readonly SettledCreditInput[];
   /** Estimado mensual de super y su porcentaje de negocio ponderado. */
   groceriesMonthly: number;
   groceriesBusinessShare: number;
@@ -94,19 +97,6 @@ function forSide(full: number, businessShare: unknown, side: ScopeSideKey) {
   const amount = side === 'business' ? split.business : split.personal;
   const pct = side === 'business' ? share : 100 - share;
   return { amount, pct, isSplit: share > 0 && share < 100 };
-}
-
-/**
- * La misma regla que el motor: una cuota que ya cobra un recibo de Pagos no se
- * cuenta otra vez. Si el enlace apunta a un recibo que ya no existe, vuelve a
- * contar — el dinero no puede desaparecer.
- */
-function isCoveredByPayment(
-  credit: CreditInput,
-  fixedPayments: readonly FixedPaymentInput[],
-): boolean {
-  if (!credit.linkedPaymentId) return false;
-  return fixedPayments.some((p) => p.id === credit.linkedPaymentId);
 }
 
 /** Solo las líneas que aportan algo: un $0 en la lista es ruido. */
@@ -156,16 +146,24 @@ export function itemizeScope(input: ScopeItemsInput, side: ScopeSideKey): ScopeI
 
   // ── Cuotas de crédito ──────────────────────────────────────────────────────
   const credits: ScopeItem[] = [];
-  for (const c of input.credits) {
-    if (isCoveredByPayment(c, input.fixedPayments)) continue;
-    const { amount, pct, isSplit } = forSide(c.installment, c.businessShare, side);
+  // Lo ya abonado más lo que falta, como lo suma el motor: con la cuota a secas
+  // las líneas dejaban de cuadrar con el total en cuanto había un abono.
+  const delMes = input.credits
+    .filter((c) => !isCoveredByPayment(c, input.fixedPayments))
+    .map((c) => {
+      const mes = cuotaDelMes(c, input.now ?? new Date());
+      return { id: c.id, name: c.name, businessShare: c.businessShare, total: mes.abonado + mes.faltaCuota };
+    });
+  const liquidadas = (input.settledCredits ?? []).map((c) => ({ ...c, total: Math.max(0, c.paidThisMonth) }));
+  for (const c of [...delMes, ...liquidadas]) {
+    const { amount, pct, isSplit } = forSide(c.total, c.businessShare, side);
     push(credits, {
       id: `credit-${c.id}`,
       label: c.name || 'Crédito',
       emoji: '💳',
       group: 'credit',
       amount: round2(amount),
-      fullAmount: round2(Math.max(0, c.installment)),
+      fullAmount: round2(c.total),
       sharePct: pct,
       isSplit,
     });
