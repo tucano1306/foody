@@ -1,0 +1,82 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import Link from 'next/link';
+import { ChevronRightIcon } from '@heroicons/react/24/solid';
+import { CARD, NUM } from '@/components/finance/finance-ui';
+
+/** Un bloque de «Mi dinero»: su título y, si hay más que ver, a dónde lleva. */
+export function Bloque({ id, titulo, href, irA, children }: {
+  readonly id: string;
+  readonly titulo: string;
+  readonly href?: string;
+  readonly irA?: string;
+  readonly children: ReactNode;
+}) {
+  return (
+    <section aria-labelledby={`dinero-${id}`} className={`rounded-3xl p-5 shadow-sm ${CARD}`}>
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 id={`dinero-${id}`} className={`text-base font-black ${NUM}`}>{titulo}</h2>
+        {href && (
+          <Link href={href} className="-my-2 flex shrink-0 items-center gap-0.5 py-2 text-xs font-bold text-[var(--accent)]">
+            {irA} <ChevronRightIcon aria-hidden="true" className="h-3.5 w-3.5" />
+          </Link>
+        )}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+export function Fila({ emoji, titulo, detalle, valor, nota, onClick }: {
+  readonly emoji?: string;
+  readonly titulo: string;
+  readonly detalle?: ReactNode;
+  readonly valor: string;
+  readonly nota?: string;
+  readonly onClick?: () => void;
+}) {
+  const dentro = (
+    <>
+      {emoji && <span aria-hidden="true" className="text-lg">{emoji}</span>}
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-bold leading-snug text-black">{titulo}</span>
+        {detalle && <span className="block text-xs text-slate-600">{detalle}</span>}
+      </span>
+      <span className="shrink-0 text-right">
+        <span className="block text-sm font-black tabular-nums text-black">{valor}</span>
+        {nota && <span className="block text-[11px] text-slate-600">{nota}</span>}
+      </span>
+    </>
+  );
+  return (
+    <li>
+      {onClick ? (
+        <button type="button" onClick={onClick} className="flex w-full items-center gap-3 py-2.5 text-left">{dentro}</button>
+      ) : (
+        <div className="flex items-center gap-3 py-2.5">{dentro}</div>
+      )}
+    </li>
+  );
+}
+
+/** Una barra sobre su carril. `parte` va de 0 a 1; pasarse se dice con texto. */
+export function Barra({ parte, pasada = false }: { readonly parte: number; readonly pasada?: boolean }) {
+  return (
+    <span className="block h-2 w-full overflow-hidden rounded-full bg-sky-100">
+      <span
+        className={`block h-full rounded-full ${pasada ? 'bg-[var(--ink)]' : 'bg-[#6162f6]'}`}
+        style={{ width: `${Math.min(100, Math.max(2, parte * 100))}%` }}
+      />
+    </span>
+  );
+}
+
+export function Dato({ etiqueta, valor }: { readonly etiqueta: string; readonly valor: string }) {
+  return (
+    <div className="min-w-0 rounded-2xl bg-white/80 px-3.5 py-3">
+      <p className="text-[11px] font-bold text-slate-600">{etiqueta}</p>
+      <p className="text-lg font-black tabular-nums text-black">{valor}</p>
+    </div>
+  );
+}

@@ -164,7 +164,9 @@ tablas (`debts`, `credit_terms`, `finance_goals`, `budget_settings`, `pantry_sha
 crea `ensure-schema.ts` sino los `ensure*` de `debt-data.ts`, `finance-data.ts` y
 `ensure-sharing-schema.ts`. Las dos del ahorro (`ahorro_saldos`,
 `ahorro_ingresos_fijos`) las crea `ensureAhorroSchema` de `ahorro-data.ts` en el
-primer Plan tras desplegarlo; hasta entonces no existen.
+primer Plan tras desplegarlo; hasta entonces no existen. Igual las dos de «Mi
+dinero» (`dinero_cuentas`, `dinero_ajustes`), con `ensureDineroSchema` de
+`dinero-data.ts`.
 
 El conector está en modo escritura: tiene herramientas destructivas. No las uses
 sin preguntar al dueño del proyecto.
@@ -727,6 +729,34 @@ están en `lib/ahorro.ts` (puro, con sus pruebas); las consultas, en
   sumado por mes para no gastar cuota de Neon.
 - Fechas con la regla de `app-time.ts`. El interruptor del negocio del Plan
   elige entre los dos ámbitos, que el servidor calcula ya hechos.
+
+## Mi dinero (`/money`)
+
+Lo que ofrecen las finanzas personales de Claude, pero sin banco (pedido del
+dueño, dic 2026). Es la primera de «Finanzas». Cuentas en `lib/dinero.ts` (puro,
+con pruebas), consultas en `lib/dinero-data.ts`, pantalla en `components/money`.
+
+- **Sin IA y sin banco**: todo sale de lo ya apuntado. Las cuentas
+  (`dinero_cuentas`) se teclean a mano y cada una dice de cuándo es su saldo.
+- **Doce objetivos** (`OBJETIVOS`), un bloque por cada uno. Sin elegir se ven
+  todos; eligiendo (`dinero_ajustes`), solo esos.
+- **No repite cálculos**: el mes sale de `getFinancePlan` y las deudas de
+  `listDebts`, en ese orden (el Plan cobra antes el interés pendiente).
+- **Gasto, no salidas**: lo comprado con tarjeta cuenta el día de la compra y el
+  abono no cuenta. Es distinto de «Salió» en Tu ahorro, y es a propósito.
+- El tope del súper es el de `/budget`; aquí no se guarda copia. Desde aquí no
+  se borra ni se cambia ninguna deuda.
+
+## Tarjetas: mínimo, interés y estado viejo
+
+El dueño leyó el mínimo como interés («me iban a cobrar $140»). Desde entonces:
+
+- `MinimoDeLaTarjeta` enseña las dos cifras con su nombre. El interés real del
+  estado se copia al cuadrar (`card_statements.interest_charged`, opcional).
+- `cierreSinCuadrar` (`lib/cuadre-tarjeta.ts`) dice si ya cerró otro ciclo. Con
+  un estado viejo, el mínimo guardado no se usa: se estima y se pide cuadrar.
+- «Apuntar una compra» la manda sola al saldo que cobra (`tramoParaComprar`):
+  en el del 0 % saldría sin interés, y casi nunca lo está.
 
 ## Lo ya abonado y el reparto de un cheque
 
