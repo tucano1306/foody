@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import type { PaymentMethod } from '@foody/types';
 import { PAYMENT_METHODS, bankFieldLabel, isCardMethod, methodNeedsBank, toLast4 } from '@/lib/payment-methods';
 
@@ -71,7 +72,7 @@ export default function PaymentMethodPicker({
               className={`flex flex-col items-start gap-0.5 px-3 py-2.5 rounded-2xl border text-left transition active:scale-95 ${chipClass(selected, variant)}`}
             >
               <span className="flex items-center gap-1.5 text-sm font-semibold">
-                <span aria-hidden="true">{m.icon}</span>
+                <span aria-hidden="true"><Icono e={m.icon} className="h-4 w-4" /></span>
                 <span>{m.shortLabel}</span>
               </span>
               {m.hint && <span className={`text-[11px] ${hintClass(selected, variant)}`}>{m.hint}</span>}
@@ -123,7 +124,7 @@ export default function PaymentMethodPicker({
             </div>
           </div>
           <p className={`text-[11px] flex items-start gap-1.5 ${variant === 'dark' ? 'text-sky-300' : 'text-sky-600'}`}>
-            <span aria-hidden="true">🔒</span>
+            <span aria-hidden="true"><Icono e="🔒" className="h-4 w-4" /></span>
             <span>
               Por seguridad solo guardamos los <strong>últimos 4 dígitos</strong>. Nunca ingreses el número completo.
             </span>

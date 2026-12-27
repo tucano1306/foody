@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useRef, useState, useTransition } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
@@ -229,7 +230,7 @@ export default function ProductCard({ product, showActions = false, compact = fa
       {current.photoUrl ? (
         <ProductPhoto src={current.photoUrl} alt={current.name} />
       ) : (
-        <div className="w-full h-full flex items-center justify-center text-3xl opacity-30">🥑</div>
+        <div className="w-full h-full flex items-center justify-center text-3xl opacity-30"><Icono e="🥑" className="h-8 w-8" /></div>
       )}
       {/* Estado: punto + palabra sobre cristal. Una sola pieza, arriba a la
           derecha, siempre en el mismo sitio de todas las tarjetas. */}

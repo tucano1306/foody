@@ -86,9 +86,9 @@ describe('PaymentCard — la tarjeta en pausa', () => {
     pintar(pago({ pausedAt: PAUSADO_DESDE }));
     const tarjeta = screen.getByRole('button', { name: /Gimnasio/ });
     expect(tarjeta).toHaveTextContent('⏸ En pausa desde 20 nov');
-    expect(tarjeta).not.toHaveTextContent('🎯');
+    expect(tarjeta).not.toHaveTextContent('al día');
     expect(tarjeta).not.toHaveTextContent(/En 3 días/);
-    expect(screen.queryByRole('button', { name: '✅ Pagado' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Pagado' })).toBeNull();
     expect(screen.queryByRole('button', { name: /Posponer/ })).toBeNull();
   });
 
@@ -165,6 +165,6 @@ describe('PaymentCard — la hoja de un recibo en pausa', () => {
     await waitFor(() => expect(onUpdated).toHaveBeenCalled());
     expect(parches()).toEqual([{ paused: false }]);
     expect(screen.getByRole('button', { name: /Gimnasio/ })).not.toHaveTextContent('⏸ En pausa');
-    expect(screen.getByRole('button', { name: '✅ Pagado' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pagado' })).toBeInTheDocument();
   });
 });

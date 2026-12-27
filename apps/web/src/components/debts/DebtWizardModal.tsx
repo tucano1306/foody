@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useMemo, useState } from 'react';
 import { ChevronLeftIcon } from '@heroicons/react/24/solid';
 import type { DebtWithProjection } from '@/lib/debt-data';
@@ -131,7 +132,7 @@ export default function DebtWizardModal({ currency, onClose, onCreated }: Props)
       }
       const debt = (await res.json()) as DebtWithProjection;
       haptic([12, 30, 12]);
-      confettiRain(['📋', '✨']);
+      confettiRain();
       onCreated(debt);
       onClose();
     } catch (err) {
@@ -219,7 +220,7 @@ export default function DebtWizardModal({ currency, onClose, onCreated }: Props)
                         : 'border-sky-100 bg-white hover:border-sky-300 hover:shadow-sm'
                     }`}
                   >
-                    <span className="text-3xl leading-none" aria-hidden="true">{meta.emoji}</span>
+                    <span className="text-3xl leading-none" aria-hidden="true"><Icono e={meta.emoji} className="h-8 w-8" /></span>
                     <span className="text-xs font-bold text-black">{meta.label}</span>
                     <span className="text-[11px] text-slate-400">{meta.hint}</span>
                   </button>
@@ -314,7 +315,7 @@ export default function DebtWizardModal({ currency, onClose, onCreated }: Props)
               {/* La tasa real, en cuanto hay con qué calcularla */}
               {projection && projection.monthlyRate > 0 && (
                 <p className="rounded-2xl bg-sky-50 px-3.5 py-2.5 text-xs font-semibold text-slate-600">
-                  📈 Te cuesta{' '}
+                  Te cuesta{' '}
                   <span className="font-extrabold text-black">
                     {fmtMoney(projection.monthlyInterest, currency)}
                   </span>{' '}
@@ -348,7 +349,7 @@ export default function DebtWizardModal({ currency, onClose, onCreated }: Props)
                       }`}
                     >
                       <span className="text-sm font-bold">
-                        <span aria-hidden="true">{meta.emoji}</span> {meta.label}
+                        <span aria-hidden="true"><Icono e={meta.emoji} className="h-4 w-4" /></span> {meta.label}
                       </span>
                       <span className={`text-[11px] ${selected ? 'text-white/75' : 'text-slate-400'}`}>
                         {meta.hint}
@@ -501,7 +502,7 @@ export default function DebtWizardModal({ currency, onClose, onCreated }: Props)
 
                   <div className="mt-4 flex items-center justify-between gap-2 border-t border-sky-200/70 pt-3">
                     <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${status.chip}`}>
-                      {status.emoji} {status.label}
+                      <Icono e={status.emoji} className="h-4 w-4" />{' '}{status.label}
                     </span>
                     <span className="text-right text-xs font-semibold text-slate-600">
                       {projection.neverPaysOff ? (

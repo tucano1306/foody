@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { TrashIcon, PlusIcon } from '@heroicons/react/24/solid';
@@ -414,7 +415,7 @@ export default function CategoryDetailSheet({ category, onClose, onChanged }: Pr
               onClick={() => { haptic(); router.push(`/shopping-trips/${t.id}`); }}
               className="flex w-full items-center gap-3 rounded-2xl bg-[var(--surface-2)] px-4 py-3 text-left transition active:scale-[0.99]"
             >
-              <span className="shrink-0 text-xl" aria-hidden="true">🏪</span>
+              <span className="shrink-0 text-xl" aria-hidden="true"><Icono e="🏪" className="h-5 w-5" /></span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-bold text-slate-800">
                   {t.storeName ?? 'Sin tienda'}
@@ -519,7 +520,7 @@ export default function CategoryDetailSheet({ category, onClose, onChanged }: Pr
                           onClick={() => void move(item, c)}
                           className="rounded-full border border-sky-200 bg-[var(--surface-2)] px-2.5 py-1.5 text-[11px] font-bold text-slate-600 transition active:scale-95 disabled:opacity-50"
                         >
-                          {CATEGORY_EMOJI[c.toLowerCase()] ?? '📦'} {c}
+                          {c}
                         </button>
                       ))}
                     </div>

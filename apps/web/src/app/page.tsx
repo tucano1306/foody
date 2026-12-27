@@ -1,3 +1,4 @@
+import Icono from '@/components/ui/Icono';
 import Link from 'next/link';
 import Image from 'next/image';
 import { redirect } from 'next/navigation';
@@ -58,7 +59,7 @@ export default async function Home() {
   }
 
   return (
-    <main className="min-h-screen bg-white text-navy-800 flex flex-col">
+    <main className="min-h-screen bg-white text-[var(--ink)] flex flex-col">
       {/* Top nav */}
       <header className="sticky top-0 z-30 bg-navy-900/95 backdrop-blur border-b border-navy-800 text-white">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
@@ -86,7 +87,7 @@ export default async function Home() {
             </Link>
             <Link
               href="/login?mode=register"
-              className="whitespace-nowrap text-sm font-bold rounded-md bg-brand-500 hover:bg-brand-400 text-navy-900 px-3 sm:px-4 py-2 shadow-md shadow-brand-500/30 transition"
+              className="whitespace-nowrap text-sm font-bold rounded-md inline-flex items-center bg-navy-50 hover:bg-navy-100 text-navy-900 px-3 sm:px-4 py-2 transition"
             >
               Comenzar gratis
             </Link>
@@ -117,7 +118,7 @@ export default async function Home() {
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link
                 href="/login?mode=register"
-                className="rounded-md bg-brand-500 hover:bg-brand-400 text-navy-900 font-bold px-6 py-3 shadow-lg shadow-brand-500/30 transition"
+                className="rounded-md inline-flex items-center bg-navy-50 hover:bg-navy-100 text-navy-900 font-bold px-6 py-3 transition"
               >
                 Comenzar gratis →
               </Link>
@@ -135,38 +136,38 @@ export default async function Home() {
 
           {/* Hero stats card */}
           <div className="relative">
-            <div className="relative rounded-2xl bg-white text-navy-800 p-6 shadow-2xl border border-navy-100">
+            <div className="relative rounded-2xl bg-white text-[var(--ink)] p-6 shadow-2xl border border-[var(--line)]">
               <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-boldst text-brand-600">Panel en vivo</span>
+                <span className="text-xs font-bold text-brand-600">Panel en vivo</span>
                 <span className="flex items-center gap-1 text-[11px] text-sky-600 font-semibold">
                   <span className="w-2 h-2 rounded-full bg-sky-500 animate-pulse" />
                   <span>actualizado</span>
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-xl bg-navy-50 p-4">
-                  <p className="text-[11px]r text-navy-500 font-semibold">Ahorro / mes</p>
-                  <p className="text-3xl font-black text-navy-900 mt-1">$124</p>
+                <div className="rounded-xl bg-[var(--surface-2)] p-4">
+                  <p className="text-[11px] text-[var(--ink-muted)] font-semibold">Ahorro / mes</p>
+                  <p className="text-3xl font-black text-[var(--ink)] mt-1">$124</p>
                 </div>
                 <div className="rounded-xl bg-brand-50 p-4">
-                  <p className="text-[11px]r text-brand-700 font-semibold">Productos OK</p>
+                  <p className="text-[11px] text-brand-700 font-semibold">Productos OK</p>
                   <p className="text-3xl font-black text-brand-700 mt-1">87%</p>
                 </div>
                 <div className="rounded-xl bg-sky-50 p-4">
-                  <p className="text-[11px]r text-sky-700 font-semibold">Tickets</p>
+                  <p className="text-[11px] text-sky-700 font-semibold">Tickets</p>
                   <p className="text-3xl font-black text-sky-700 mt-1">24</p>
                 </div>
                 <div className="rounded-xl bg-sky-50 p-4">
-                  <p className="text-[11px]r text-sky-700 font-semibold">Por acabarse</p>
+                  <p className="text-[11px] text-sky-700 font-semibold">Por acabarse</p>
                   <p className="text-3xl font-black text-sky-700 mt-1">3</p>
                 </div>
               </div>
-              <div className="mt-4 flex items-center justify-between text-xs text-navy-500">
+              <div className="mt-4 flex items-center justify-between text-xs text-[var(--ink-muted)]">
                 <span>Supermercado principal</span>
-                <span className="font-bold text-navy-800">Mercadona</span>
+                <span className="font-bold text-[var(--ink)]">Mercadona</span>
               </div>
             </div>
-            <div className="absolute -bottom-4 -right-4 rounded-xl bg-brand-500 text-navy-900 px-4 py-2 font-bold text-sm shadow-lg shadow-brand-500/30">
+            <div className="absolute -bottom-4 -right-4 rounded-xl bg-brand-600 text-white px-4 py-2 font-bold text-sm">
               –18% desperdicio
             </div>
           </div>
@@ -177,10 +178,10 @@ export default async function Home() {
       <section id="solutions" className="bg-white">
         <div className="max-w-6xl mx-auto px-6 py-20">
           <div className="max-w-3xl mb-12">
-            <p className="text-xs font-boldst text-brand-600 mb-2">
+            <p className="text-xs font-bold text-brand-600 mb-2">
               Una plataforma, todo bajo control
             </p>
-            <h2 className="text-3xl md:text-4xl font-black tracking-tight text-navy-900">
+            <h2 className="text-3xl md:text-4xl font-black tracking-tight text-[var(--ink)]">
               De inventario, compras y gastos caóticos → a flujo operativo.
             </h2>
           </div>
@@ -189,13 +190,13 @@ export default async function Home() {
             {SOLUTIONS.map((f) => (
               <div
                 key={f.t}
-                className="group rounded-2xl border border-navy-100 bg-white p-6 hover:border-brand-300 hover:shadow-lg hover:shadow-brand-500/5 transition"
+                className="group rounded-2xl border border-[var(--line)] bg-white p-6 hover:border-brand-300 hover:shadow-lg hover:shadow-brand-500/5 transition"
               >
-                <div className="w-12 h-12 rounded-xl bg-navy-50 group-hover:bg-brand-50 flex items-center justify-center text-2xl mb-4 transition">
-                  {f.icon}
+                <div className="w-12 h-12 rounded-xl bg-[var(--surface-2)] group-hover:bg-brand-50 flex items-center justify-center text-2xl mb-4 transition">
+                  <Icono e={f.icon} className="h-6 w-6" />
                 </div>
-                <h3 className="font-bold text-lg text-navy-900 mb-2">{f.t}</h3>
-                <p className="text-sm text-navy-600 leading-relaxed">{f.d}</p>
+                <h3 className="font-bold text-lg text-[var(--ink)] mb-2">{f.t}</h3>
+                <p className="text-sm text-[var(--ink-muted)] leading-relaxed">{f.d}</p>
               </div>
             ))}
           </div>
@@ -206,7 +207,7 @@ export default async function Home() {
       <section id="features" className="bg-navy-900 text-white">
         <div className="max-w-6xl mx-auto px-6 py-20 grid md:grid-cols-2 gap-12 items-center">
           <div className="space-y-6">
-            <p className="text-xs font-boldst text-brand-300">
+            <p className="text-xs font-bold text-brand-300">
               IA integrada · Personalización predictiva
             </p>
             <h2 className="text-3xl md:text-4xl font-black tracking-tight">
@@ -227,8 +228,8 @@ export default async function Home() {
 
           <div className="relative">
             <div className="rounded-2xl bg-navy-800 border border-navy-700 p-6 shadow-2xl">
-              <p className="text-[11px]st font-bold text-brand-400 mb-4">
-                ✨ Sugerencias para ti
+              <p className="text-[11px] font-bold text-brand-400 mb-4">
+                Sugerencias para ti
               </p>
               <div className="space-y-2">
                 {AI_SUGGESTIONS.map((p) => (
@@ -236,9 +237,9 @@ export default async function Home() {
                     key={p.n}
                     className="flex items-center gap-3 rounded-lg bg-navy-900/60 border border-navy-700 px-3 py-2.5"
                   >
-                    <span className="text-lg">{p.e}</span>
+                    <Icono e={p.e} />
                     <span className="flex-1 text-sm font-semibold">{p.n}</span>
-                    <span className="text-[11px]r text-navy-300">{p.s}</span>
+                    <span className="text-[11px] text-navy-300">{p.s}</span>
                     <span className="text-brand-400 font-black">+</span>
                   </div>
                 ))}
@@ -251,22 +252,22 @@ export default async function Home() {
       {/* Final CTA */}
       <section className="bg-white">
         <div className="max-w-4xl mx-auto px-6 py-20 text-center">
-          <h2 className="text-3xl md:text-4xl font-black tracking-tight text-navy-900 mb-4">
+          <h2 className="text-3xl md:text-4xl font-black tracking-tight text-[var(--ink)] mb-4">
             Foody hace que controlar tu cocina sea simple. Te mostramos cómo.
           </h2>
-          <p className="text-navy-600 mb-8">
+          <p className="text-[var(--ink-muted)] mb-8">
             Empezá gratis hoy. Sin tarjeta, sin compromiso.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link
               href="/login?mode=register"
-              className="rounded-md bg-brand-500 hover:bg-brand-400 text-navy-900 font-bold px-8 py-3.5 shadow-lg shadow-brand-500/30 transition"
+              className="rounded-md inline-flex items-center btn-primary font-bold px-8 py-3.5 transition"
             >
               Crear cuenta gratis →
             </Link>
             <Link
               href="/login"
-              className="rounded-md border border-navy-200 hover:border-navy-400 text-navy-800 font-semibold px-8 py-3.5 transition"
+              className="rounded-md border border-[var(--line)] hover:border-navy-400 text-[var(--ink)] font-semibold px-8 py-3.5 transition"
             >
               Ya tengo cuenta
             </Link>

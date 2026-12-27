@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useEffect, useRef, useState } from 'react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 
@@ -205,7 +206,7 @@ export default function StatsDetailSheet({ open, detail, onClose, knownStores, o
         key={r.id}
         className="flex items-center gap-3 py-3 border-b border-slate-100 dark:border-slate-800 last:border-0"
       >
-        <span className="text-xl">{getCatEmoji(r.category)}</span>
+        <span className="emoji-sobrio text-xl">{getCatEmoji(r.category)}</span>
         <div className="flex-1 min-w-0">
           <p className="font-medium text-slate-800 dark:text-slate-100 text-sm truncate">{r.name}</p>
           {r.category && <p className="text-slate-400 text-xs capitalize">{r.category}</p>}
@@ -230,7 +231,7 @@ export default function StatsDetailSheet({ open, detail, onClose, knownStores, o
         key={r.id}
         className="flex items-center gap-3 py-3 border-b border-slate-100 dark:border-slate-800 last:border-0"
       >
-        <span className="text-xl">{getCatEmoji(r.category)}</span>
+        <span className="emoji-sobrio text-xl">{getCatEmoji(r.category)}</span>
         <div className="flex-1 min-w-0">
           <p className="font-medium text-slate-800 dark:text-slate-100 text-sm truncate">
             {r.product_name}
@@ -254,7 +255,7 @@ export default function StatsDetailSheet({ open, detail, onClose, knownStores, o
         className="flex items-center gap-3 py-3 border-b border-slate-100 dark:border-slate-800 last:border-0"
       >
         <div className="w-9 h-9 rounded-xl bg-brand-50 dark:bg-brand-900/30 flex items-center justify-center shrink-0">
-          <span className="text-base">🛍️</span>
+          <span className="text-base"><Icono e="🛍️" className="h-4 w-4" /></span>
         </div>
         <div className="flex-1 min-w-0">
           <p className="font-medium text-slate-800 dark:text-slate-100 text-sm">{r.store_name}</p>
@@ -280,7 +281,7 @@ export default function StatsDetailSheet({ open, detail, onClose, knownStores, o
         key={r.id}
         className="flex items-center gap-3 py-3 border-b border-slate-100 dark:border-slate-800 last:border-0"
       >
-        <span className="text-xl">{getCatEmoji(r.category)}</span>
+        <span className="emoji-sobrio text-xl">{getCatEmoji(r.category)}</span>
         <div className="flex-1 min-w-0">
           <p className="font-medium text-slate-800 dark:text-slate-100 text-sm truncate">
             {r.product_name}

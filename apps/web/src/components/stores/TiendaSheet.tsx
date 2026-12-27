@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { AnimatePresence } from 'framer-motion';
@@ -148,7 +149,7 @@ export default function TiendaSheet({ tienda, yo, cerca, pedirPosicion, onCambio
               onClick={() => setBuscando(true)}
               className="btn-soft flex-1 py-3.5 text-sm font-bold"
             >
-              🗺️ Buscar en el mapa
+              Buscar en el mapa
             </button>
             <button
               type="button"
@@ -156,7 +157,7 @@ export default function TiendaSheet({ tienda, yo, cerca, pedirPosicion, onCambio
               disabled={ubicando}
               className="btn-primary flex-1 py-3.5 text-sm font-extrabold disabled:opacity-60"
             >
-              {ubicando ? 'Ubicando…' : '📍 Estoy aquí'}
+              {ubicando ? 'Ubicando…' : 'Estoy aquí'}
             </button>
           </div>
         }
@@ -200,7 +201,7 @@ export default function TiendaSheet({ tienda, yo, cerca, pedirPosicion, onCambio
               const distancia = yo && conPunto(s) ? distanciaMetros(yo, s) : null;
               return (
                 <li key={s.id} className="flex items-center gap-2 rounded-2xl bg-[var(--surface-2)] pl-4 pr-2 py-2.5">
-                  <span aria-hidden="true">📍</span>
+                  <span aria-hidden="true"><Icono e="📍" className="h-4 w-4" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-bold truncate">{lugarDeSucursal(s) ?? (conPunto(s) ? 'Ubicación guardada' : 'Sin ubicación')}</span>
                     {distancia !== null && <span className="block t-meta tabular-nums">{textoDistancia(distancia)}</span>}
@@ -232,7 +233,7 @@ export default function TiendaSheet({ tienda, yo, cerca, pedirPosicion, onCambio
 
         {tienda.sucursales.length === 0 && (
           <div className="rounded-3xl bg-[var(--surface-2)] px-5 py-8 text-center">
-            <p className="text-3xl" aria-hidden="true">📍</p>
+            <p className="text-3xl" aria-hidden="true"><Icono e="📍" className="h-8 w-8" /></p>
             <p className="mt-2 font-bold">Aún no sabes dónde está</p>
           </div>
         )}

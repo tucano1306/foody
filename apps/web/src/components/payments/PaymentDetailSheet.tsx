@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import type { MonthlyPayment, CreatePaymentDto, PaymentMethod, PaymentRecord } from '@foody/types';
 import { XMarkIcon, PencilSquareIcon, TrashIcon, ArrowLeftIcon, PauseIcon, PlayIcon } from '@heroicons/react/24/outline';
@@ -44,9 +45,9 @@ const CURRENCIES = ['USD', 'EUR', 'MXN', 'COP', 'ARS', 'CLP', 'PEN'];
 
 /** Background gradient per method for the little icon tile */
 const METHOD_TILE_BG: Record<PaymentMethod, string> = {
-  transfer: 'linear-gradient(135deg,#5f628f,#4b4e78)',
+  transfer: 'linear-gradient(135deg,#56677f,#3f4f66)',
   debit_card: 'linear-gradient(135deg,#7d93b0,#3d5f8c)',
-  credit_card: 'linear-gradient(135deg,#8486ae,#5f628f)',
+  credit_card: 'linear-gradient(135deg,#8290a5,#56677f)',
   bank_account: 'linear-gradient(135deg,#3d5f8c,#2f4d75)',
   cash: 'linear-gradient(135deg,#b3c1d3,#7d93b0)',
   other: 'linear-gradient(135deg,#8f98a5,#626c7a)',
@@ -112,12 +113,12 @@ function formatShortDate(iso: string | undefined): string | null {
 /** Pending-status pill label + classes, handling overdue / due-today / upcoming. */
 function pendingStatus(days: number): { label: string; cls: string } {
   if (days < 0) {
-    return { label: `⏰ Pendiente · Venció hace ${plural(Math.abs(days), 'día')}`, cls: 'bg-blue-500/20 text-blue-300' };
+    return { label: `Pendiente · Venció hace ${plural(Math.abs(days), 'día')}`, cls: 'bg-blue-500/20 text-blue-300' };
   }
   if (days === 0) {
-    return { label: '⚡ Pendiente · Vence hoy', cls: 'bg-blue-500/20 text-blue-300' };
+    return { label: 'Pendiente · Vence hoy', cls: 'bg-blue-500/20 text-blue-300' };
   }
-  return { label: `⏰ Pendiente · En ${plural(days, 'día')}`, cls: 'bg-sky-500/20 text-sky-300' };
+  return { label: `Pendiente · En ${plural(days, 'día')}`, cls: 'bg-sky-500/20 text-sky-300' };
 }
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -746,7 +747,7 @@ export default function PaymentDetailSheet({
         </span>
         {currentPayment.daysUntilDue > 0 && (
           <span className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-white/5 text-slate-300">
-            🔄 Próximo pago en {plural(currentPayment.daysUntilDue, 'día')}
+            Próximo pago en {plural(currentPayment.daysUntilDue, 'día')}
             {formatShortDate(currentPayment.nextDueDate) && (
               <span className="text-slate-500"> · {formatShortDate(currentPayment.nextDueDate)}</span>
             )}
@@ -766,7 +767,7 @@ export default function PaymentDetailSheet({
             className="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shrink-0"
             style={{ backgroundColor: isPaid ? '#7d93b0' : '#3d5f8c' }}
           >
-            {icon}
+            <Icono e={icon} className="h-6 w-6" />
           </div>
           <div className="flex-1 min-w-0">
             <h2 className="text-white font-bold text-lg leading-tight truncate">{currentPayment.name}</h2>
@@ -792,12 +793,12 @@ export default function PaymentDetailSheet({
               : frecuencia === 'monthly' ? 'Monto mensual' : `Monto · ${FREQUENCY_LABEL[frecuencia].toLowerCase()}`}
             {currentPayment.isVariableAmount && (
               <span className="normal-case text-[11px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 tracking-normal">
-                ⚡ Variable
+                Variable
               </span>
             )}
             {currentPayment.isAutoPay && (
               <span className="normal-case text-[11px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 tracking-normal">
-                🤖 Auto
+                Auto
               </span>
             )}
           </p>
@@ -818,7 +819,7 @@ export default function PaymentDetailSheet({
         {(currentPayment.unpaidMonths?.length ?? 0) > 0 && (
           <div className="bg-blue-500/10 border border-blue-500/30 rounded-2xl p-4 mb-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-blue-300 text-xs font-semibold">🚨 Acumulado</p>
+              <p className="text-blue-300 text-xs font-semibold">Acumulado</p>
               <p className="text-blue-300 text-lg font-extrabold">
                 {currentPayment.currency} {((currentPayment.unpaidMonths?.length ?? 0) * currentPayment.amount).toFixed(2)}
               </p>
@@ -963,7 +964,7 @@ export default function PaymentDetailSheet({
                   : 'text-slate-400 hover:bg-white/10 active:bg-white/15'
               }`}
             >
-              🤖 Automático
+              Automático
             </button>
             <button
               type="button"
@@ -976,7 +977,7 @@ export default function PaymentDetailSheet({
                   : 'bg-brand-500 text-white shadow-md'
               }`}
             >
-              ✋ Manual
+              Manual
             </button>
           </div>
           <p className="text-slate-500 text-[11px] mt-2 leading-relaxed">
@@ -1125,7 +1126,7 @@ export default function PaymentDetailSheet({
           onClick={openMethodEditor}
           className="w-full mb-4 flex items-center gap-3 p-3.5 rounded-2xl border border-dashed border-white/20 bg-white/3 hover:bg-white/6 hover:border-brand-500/50 transition text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
         >
-          <div className="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center text-xl shrink-0" aria-hidden="true">💳</div>
+          <div className="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center text-xl shrink-0" aria-hidden="true"><Icono e="💳" className="h-5 w-5" /></div>
           <div className="flex-1 min-w-0">
             <p className="text-white text-sm font-semibold">Agregar método de pago</p>
             <p className="text-slate-500 text-xs">Banco, tarjeta o efectivo</p>
@@ -1148,7 +1149,7 @@ export default function PaymentDetailSheet({
           style={{ background: METHOD_TILE_BG[method] }}
           aria-hidden="true"
         >
-          {info.icon}
+          <Icono e={info.icon} className="h-5 w-5" />
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-slate-400 text-[11px] font-semibold mb-0.5">Método de pago</p>
@@ -1214,7 +1215,7 @@ export default function PaymentDetailSheet({
             onClick={() => saveRecord(rec)}
             className="flex-1 py-2.5 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition disabled:opacity-50"
           >
-            {recBusy ? 'Guardando…' : '💾 Guardar'}
+            {recBusy ? 'Guardando…' : 'Guardar'}
           </button>
           <button
             type="button"
@@ -1226,7 +1227,7 @@ export default function PaymentDetailSheet({
                 : 'bg-blue-500/15 hover:bg-blue-500/25 text-blue-300'
             }`}
           >
-            {recDeleteArmed ? '¿Seguro? Sí, eliminar' : '🗑 Eliminar'}
+            {recDeleteArmed ? '¿Seguro? Sí, eliminar' : 'Eliminar registro'}
           </button>
         </div>
         {recDeleteArmed && (
@@ -1404,7 +1405,7 @@ export default function PaymentDetailSheet({
     return (
       <div className="flex flex-col items-center text-center gap-4 py-4">
         <div className="w-16 h-16 rounded-full bg-blue-500/20 flex items-center justify-center text-3xl">
-          🗑️
+          <Icono e="🗑️" className="h-8 w-8" />
         </div>
         <div>
           <h2 className="text-white font-bold text-lg">¿Eliminar pago?</h2>
@@ -1518,7 +1519,7 @@ export default function PaymentDetailSheet({
               ✓
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-semibold text-white">⚡ Monto variable (por consumo)</p>
+              <p className="text-xs font-semibold text-white">Monto variable (por consumo)</p>
               <p className="text-[11px] text-slate-400 mt-0.5">
                 Al pagar te pediremos el valor exacto del recibo.
               </p>
@@ -1544,7 +1545,7 @@ export default function PaymentDetailSheet({
               ✓
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-semibold text-white">🤖 Pago automatizado</p>
+              <p className="text-xs font-semibold text-white">Pago automatizado</p>
               <p className="text-[11px] text-slate-400 mt-0.5">
                 Se cobra automáticamente. La app lo marcará como pagado el día de vencimiento y te avisará.
               </p>
@@ -1634,7 +1635,7 @@ export default function PaymentDetailSheet({
                     : 'bg-white/5 border-white/10 text-slate-300 hover:border-brand-400 hover:bg-brand-500/10'
                 }`}
               >
-                <span>{cat.label}</span>
+                <Icono e={cat.label} className="h-4 w-4" />
                 <span>{cat.name}</span>
               </button>
             ))}
@@ -1678,7 +1679,7 @@ export default function PaymentDetailSheet({
             disabled={saving}
             className="w-full py-3 rounded-2xl bg-brand-500 text-white font-bold text-sm hover:bg-brand-600 transition disabled:opacity-50"
           >
-            {saving ? 'Guardando…' : '💾 Guardar cambios'}
+            {saving ? 'Guardando…' : 'Guardar cambios'}
           </button>
           <button
             type="button"

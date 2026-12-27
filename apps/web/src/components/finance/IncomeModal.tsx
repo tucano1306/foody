@@ -49,8 +49,8 @@ const FREQUENCIES: readonly IncomeFrequency[] = ['monthly', 'biweekly', 'weekly'
 
 /** Las dos que no son una tasa fija se llevan la fila entera y se explican. */
 const WIDE_LABEL: Partial<Record<IncomeFrequency, string>> = {
-  ytd: '📅 Lo que llevo cobrado este año',
-  one_time: '💵 Un cheque o pago suelto',
+  ytd: 'Lo que llevo cobrado este año',
+  one_time: 'Un cheque o pago suelto',
 };
 
 /** Hoy en YYYY-MM-DD, en hora local: `toISOString` corre el día por la tarde. */
@@ -346,7 +346,7 @@ export default function IncomeModal({ incomes, onCreate, onToggle, onDelete, onU
 
           {incomes.length === 0 && (
             <p className="text-center text-sm text-slate-400 py-6">
-              Aún no registras ingresos. Agrega el primero abajo 👇
+              Aún no registras ingresos. Agrega el primero abajo
             </p>
           )}
         </div>

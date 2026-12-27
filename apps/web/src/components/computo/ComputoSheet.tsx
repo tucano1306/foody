@@ -228,7 +228,7 @@ export default function ComputoSheet({ computo, onClose }: Props) {
                       )}
                       {negocio && (
                         <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-700">
-                          💼 {estado.empresaNegocio ?? 'Negocio'}
+                          {estado.empresaNegocio ?? 'Negocio'}
                         </span>
                       )}
                       {p && (
@@ -273,17 +273,17 @@ export default function ComputoSheet({ computo, onClose }: Props) {
                 </li>
               ))}
               <li className="flex justify-between gap-3 border-t border-sky-50 pt-1">
-                <span className="text-slate-600">💳 Pagos</span>
+                <span className="text-slate-600">Pagos</span>
                 <span className="text-right font-semibold text-black">{estado.categorias.pagos.join(', ')}</span>
               </li>
               <li className="flex justify-between gap-3 border-t border-sky-50 pt-1">
-                <span className="text-slate-600">💵 Cheques y pagos sueltos</span>
+                <span className="text-slate-600">Cheques y pagos sueltos</span>
                 <span className="text-right font-semibold text-black">
                   {estado.empresa ?? 'Tu empresa'}, como apuntas tus ingresos
                 </span>
               </li>
               <li className="flex justify-between gap-3 border-t border-sky-50 pt-1">
-                <span className="text-slate-600">💼 Lo de negocio</span>
+                <span className="text-slate-600">Lo de negocio</span>
                 <span className="text-right font-semibold text-black">
                   {estado.empresaNegocio ?? 'Empresa de negocio'}, como lo apuntas allí
                 </span>

@@ -52,25 +52,25 @@ const cifras = () => screen.queryAllByText(/al día$/);
 describe('PaymentCard — lo que cuesta al día', () => {
   it('el pago entre los días del mes, y el título da la cuenta', () => {
     montar();
-    const cifra = screen.getByText('🎯 USD 10.00 al día');
+    const cifra = screen.getByText('USD 10.00 al día');
     expect(cifra).toHaveAttribute('title', 'USD 310.00 ÷ 31 días');
   });
 
   it('al centavo más cercano, como una calculadora', () => {
     montar({ amount: 250.2 });
-    expect(screen.getByText('🎯 USD 8.07 al día')).toBeInTheDocument(); // 8.0709…
+    expect(screen.getByText('USD 8.07 al día')).toBeInTheDocument(); // 8.0709…
   });
 
   it('en un mes de 30 días, entre 30', () => {
     vi.setSystemTime(new Date(2026, 10, 15, 12));
     montar();
-    const cifra = screen.getByText('🎯 USD 10.33 al día');
+    const cifra = screen.getByText('USD 10.33 al día');
     expect(cifra).toHaveAttribute('title', 'USD 310.00 ÷ 30 días');
   });
 
   it('es un dato fijo del recibo: no cambia con los días que faltan para el cobro', () => {
     montar({ daysUntilDue: 25 });
-    expect(screen.getByText('🎯 USD 10.00 al día')).toBeInTheDocument();
+    expect(screen.getByText('USD 10.00 al día')).toBeInTheDocument();
   });
 
   it('sale también en lo pagado, lo pospuesto, lo que vence hoy y lo vencido', () => {
@@ -81,18 +81,18 @@ describe('PaymentCard — lo que cuesta al día', () => {
       { id: 'vencido', daysUntilDue: -3 },
     ];
     for (const caso of casos) montar(caso);
-    expect(screen.getAllByText('🎯 USD 10.00 al día')).toHaveLength(casos.length);
+    expect(screen.getAllByText('USD 10.00 al día')).toHaveLength(casos.length);
   });
 
   it('lo atrasado no entra: es la división del recibo, y lo acumulado tiene su propio aviso', () => {
     montar({ daysUntilDue: -3, unpaidMonths: [{ month: 11, year: 2026 }] });
-    expect(screen.getByText('🚨 Ya llevas acumulado')).toBeInTheDocument();
-    expect(screen.getByText('🎯 USD 10.00 al día')).toBeInTheDocument();
+    expect(screen.getByText('Ya llevas acumulado')).toBeInTheDocument();
+    expect(screen.getByText('USD 10.00 al día')).toBeInTheDocument();
   });
 
   it('un importe variable lleva su ≈, como el importe de arriba', () => {
     montar({ amount: 93, isVariableAmount: true });
-    expect(screen.getByText('🎯 ≈USD 3.00 al día')).toBeInTheDocument();
+    expect(screen.getByText('≈USD 3.00 al día')).toBeInTheDocument();
   });
 
   it('un recibo de cada varios meses, por su parte mensual', () => {
@@ -105,7 +105,7 @@ describe('PaymentCard — lo que cuesta al día', () => {
       nextDueDate: '2027-04-03T12:00:00.000Z',
     });
     // $480 cada 6 meses = $80 al mes; 8000 ¢ ÷ 31 = 258.06.
-    const cifra = screen.getByText('🎯 USD 2.58 al día');
+    const cifra = screen.getByText('USD 2.58 al día');
     expect(cifra).toHaveAttribute('title', 'USD 80.00 ÷ 31 días');
   });
 

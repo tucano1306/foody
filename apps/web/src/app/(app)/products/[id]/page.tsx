@@ -44,7 +44,7 @@ export default async function EditProductPage({
         <h1 className="text-2xl font-bold text-slate-800 mt-2">Editar {product.name}</h1>
         {!isOwner && (
           <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-brand-50 text-brand-700">
-            🤝 Producto compartido de tu hogar
+            Producto compartido de tu hogar
           </p>
         )}
       </div>

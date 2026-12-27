@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { ShoppingTrip } from '@foody/types';
@@ -155,7 +156,7 @@ export default function TripsScopedList({ trips: recibidos, initialScope = 'all'
   if (trips.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-10 text-center">
-        <p className="text-5xl mb-3">🛒</p>
+        <p className="text-5xl mb-3"><Icono e="🛒" className="h-10 w-10" /></p>
         <p className="text-slate-700 font-semibold">Aún no registras compras del super</p>
         <Link
           href="/shopping-trips/new"
@@ -318,12 +319,12 @@ function TripRow({
             )}
             {cheapest && (
               <span className="inline-block mt-0.5 text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-700">
-                🏆 Más ahorradora
+                Más ahorradora
               </span>
             )}
             {priciest && (
               <span className="inline-block mt-0.5 text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-600">
-                💸 La más cara
+                La más cara
               </span>
             )}
           </div>

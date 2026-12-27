@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useCallback, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence } from 'framer-motion';
@@ -555,7 +556,7 @@ export default function DebtsView({ initial, payments = [], initialScope = 'all'
           }}
           className="card flex w-full items-center gap-3 px-4 py-3.5 text-left transition-all duration-150 active:scale-[0.99] hover:shadow-[var(--shadow-md)]"
         >
-          <span className="text-2xl" aria-hidden="true">🎯</span>
+          <span className="text-2xl" aria-hidden="true"><Icono e="🎯" className="h-6 w-6" /></span>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-bold text-[var(--ink)]">Ataca primero {target.name}</p>
             <p className="t-meta">
@@ -618,7 +619,7 @@ export default function DebtsView({ initial, payments = [], initialScope = 'all'
                   }}
                   className="flex aspect-square flex-col items-center justify-center gap-2 rounded-3xl border border-sky-100 bg-white shadow-sm transition-all duration-150 active:scale-95 active:shadow-inner hover:shadow-md"
                 >
-                  <span className="text-3xl leading-none" aria-hidden="true">{meta.emoji}</span>
+                  <span className="text-3xl leading-none" aria-hidden="true"><Icono e={meta.emoji} className="h-8 w-8" /></span>
                   <span className="text-xs font-bold text-black">{meta.label}</span>
                 </button>
               );

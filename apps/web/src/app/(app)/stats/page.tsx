@@ -164,7 +164,7 @@ export default async function StatsPage() {
   });
   const { fullPct, halfPct, emptyPct } = summary.stock;
   const { maxTrips, maxSpend } = summary;
-  const insights = summary.insights.map((i) => `${i.icon} ${i.text}`);
+  const insights = summary.insights.map((i) => `${i.text}`);
 
   return (
     <div className="space-y-6">

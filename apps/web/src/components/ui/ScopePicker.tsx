@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { haptic } from '@/lib/haptic';
 import { scopeOf, splitAmount, type ExpenseScope } from '@/lib/expense-scope';
 
@@ -77,7 +78,7 @@ export default function ScopePicker({
                   : 'border-sky-200 bg-white text-slate-700 hover:border-sky-300'
               }`}
             >
-              <span className="text-lg leading-none" aria-hidden="true">{opt.emoji}</span>
+              <span className="text-lg leading-none" aria-hidden="true"><Icono e={opt.emoji} className="h-5 w-5" /></span>
               <span className="text-[11px] font-bold leading-tight">{opt.label}</span>
             </button>
           );
@@ -88,10 +89,10 @@ export default function ScopePicker({
         <div className="mt-3 rounded-2xl bg-sky-50 p-3.5">
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-xs font-bold text-slate-600">
-              🏢 {Math.round(value)} % negocio
+              {Math.round(value)} % negocio
             </span>
             <span className="text-xs font-bold text-slate-600">
-              {100 - Math.round(value)} % personal 🏠
+              {100 - Math.round(value)} % personal
             </span>
           </div>
 

@@ -1,3 +1,4 @@
+import Icono from '@/components/ui/Icono';
 import type { DebtKind } from '@/lib/debt-engine';
 import { KIND_META } from './debt-ui';
 
@@ -33,7 +34,7 @@ export default function ChipDeCuenta({ ultimos, kind = null }: Props) {
         aria-hidden="true"
         className="surface-2 grid h-[30px] w-12 shrink-0 place-items-center rounded-lg text-lg leading-none"
       >
-        {KIND_META[kind]?.emoji ?? '📄'}
+        <Icono e={KIND_META[kind]?.emoji ?? '📄'} />
       </span>
     );
   }

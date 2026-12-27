@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useMemo, useState } from 'react';
 import { ChevronDownIcon } from '@heroicons/react/24/solid';
 import { haptic } from '@/lib/haptic';
@@ -41,7 +42,7 @@ export default function PapeleraDeDeudas({ filas, recuperando, onRecuperar }: Pr
         }}
         className="flex w-full items-center gap-2.5 rounded-2xl px-4 py-3 text-left text-sm font-semibold text-slate-500 transition-colors hover:bg-[var(--surface-2)] active:bg-[var(--surface-2)]"
       >
-        <span aria-hidden="true">🗑️</span>
+        <span aria-hidden="true"><Icono e="🗑️" className="h-4 w-4" /></span>
         <span className="flex-1">Papelera</span>
         <span className="surface-2 rounded-full px-2 py-0.5 text-xs font-bold tabular-nums">{entradas.length}</span>
         <ChevronDownIcon

@@ -152,7 +152,7 @@ describe('ProductForm — la foto con la cámara', () => {
     const clickNativo = vi.spyOn(HTMLInputElement.prototype, 'click');
     render(<ProductForm />);
 
-    fireEvent.click(screen.getByRole('button', { name: '📸 Cámara' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cámara' }));
 
     expect(await screen.findByRole('dialog', { name: 'Cámara' })).toBeInTheDocument();
     expect(clickNativo).not.toHaveBeenCalled();
@@ -162,7 +162,7 @@ describe('ProductForm — la foto con la cámara', () => {
     const clickNativo = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => undefined);
     render(<ProductForm />);
 
-    fireEvent.click(screen.getByRole('button', { name: '📸 Cámara' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cámara' }));
 
     expect(clickNativo).toHaveBeenCalledTimes(1);
     const input = clickNativo.mock.contexts[0] as HTMLInputElement;
@@ -174,11 +174,11 @@ describe('ProductForm — la foto con la cámara', () => {
     conCamara(() => Promise.reject(new DOMException('denied', 'NotAllowedError')));
     const clickNativo = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => undefined);
     render(<ProductForm />);
-    fireEvent.click(screen.getByRole('button', { name: '📸 Cámara' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cámara' }));
     await screen.findByRole('alert');
 
     // Dos «Galería»: la del formulario y la de la cámara; la de la cámara es la última.
-    const galerias = screen.getAllByRole('button', { name: '🖼️ Galería' });
+    const galerias = screen.getAllByRole('button', { name: 'Galería' });
     fireEvent.click(galerias[galerias.length - 1]);
 
     expect(screen.queryByRole('dialog', { name: 'Cámara' })).not.toBeInTheDocument();
@@ -210,7 +210,7 @@ describe('ProductForm — la foto con la cámara', () => {
 
     render(<ProductForm />);
     fireEvent.change(screen.getByLabelText(/nombre/i), { target: { value: 'Salsa' } });
-    fireEvent.click(screen.getByRole('button', { name: '📸 Cámara' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cámara' }));
     await screen.findByRole('dialog', { name: 'Cámara' });
 
     const video = document.querySelector('video')!;

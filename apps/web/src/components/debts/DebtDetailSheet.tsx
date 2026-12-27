@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeftIcon, ChevronRightIcon, TrashIcon } from '@heroicons/react/24/outline';
@@ -369,7 +370,7 @@ export default function DebtDetailSheet({
       footer={
         debt.currentBalance > 0 ? (
           <button type="button" onClick={onPay} className={`w-full rounded-2xl py-3.5 text-sm ${BTN_PRIMARY}`}>
-            💸 Abonar
+            Abonar
           </button>
         ) : (
           <button type="button" onClick={onClose} className={`w-full rounded-2xl py-3.5 text-sm ${BTN_SOFT}`}>
@@ -385,7 +386,7 @@ export default function DebtDetailSheet({
           {fmtMoney(debt.currentBalance, debt.currency)}
         </p>
         <span className={`mt-2 inline-block rounded-full px-3 py-1 text-xs font-bold ${status.chip}`}>
-          {status.emoji} {status.label}
+          <Icono e={status.emoji} className="h-4 w-4" />{' '}{status.label}
         </span>
       </div>
 
@@ -412,7 +413,7 @@ export default function DebtDetailSheet({
               />
             )}
             <span className="relative">
-              <span aria-hidden="true">{t.emoji}</span> {t.label}
+              <span aria-hidden="true"><Icono e={t.emoji} className="h-4 w-4" /></span> {t.label}
             </span>
           </button>
         ))}
@@ -459,7 +460,7 @@ export default function DebtDetailSheet({
               }`}
             >
               <p className="text-sm font-bold text-slate-900">
-                {promo.willMissDeadline ? '⏳' : '✅'} 0 % hasta el {fmtDateFull(debt.promoEndsOn)}
+                <Icono e={promo.willMissDeadline ? '⏳' : '✅'} className="mr-1 h-4 w-4" />0 % hasta el {fmtDateFull(debt.promoEndsOn)}
               </p>
               {promo.willMissDeadline ? (
                 <>
@@ -504,7 +505,7 @@ export default function DebtDetailSheet({
               className="rounded-2xl border border-sky-200 border-l-4 border-l-sky-500 bg-sky-50/70 px-4 py-3"
             >
               <p className="text-sm font-bold text-slate-900">
-                <span aria-hidden="true">{a.icon}</span> {a.title}
+                <span aria-hidden="true"><Icono e={a.icon} className="h-4 w-4" /></span> {a.title}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-slate-700">{a.body}</p>
             </div>
@@ -548,7 +549,7 @@ export default function DebtDetailSheet({
             onClick={() => { haptic(); setCharging(true); }}
             className={`w-full rounded-2xl py-3 text-sm ${BTN_SOFT}`}
           >
-            🛒 Registrar un consumo
+            Registrar un consumo
           </button>
 
           {charging && (
@@ -607,14 +608,14 @@ export default function DebtDetailSheet({
               onClick={() => { haptic(); onEdit(); }}
               className={`rounded-2xl py-3 text-sm ${BTN_SOFT}`}
             >
-              ✏️ Editar datos
+              Editar datos
             </button>
             <button
               type="button"
               onClick={() => { haptic(); setAdjusting(true); }}
               className={`rounded-2xl py-3 text-sm ${BTN_SOFT}`}
             >
-              🔧 Corregir saldo
+              Corregir saldo
             </button>
             {onCondiciones && (
               <button
@@ -622,7 +623,7 @@ export default function DebtDetailSheet({
                 onClick={() => { haptic(); onCondiciones(); }}
                 className={`col-span-2 rounded-2xl py-3 text-sm ${BTN_SOFT}`}
               >
-                🏦 Condiciones del banco
+                Condiciones del banco
               </button>
             )}
           </div>
@@ -712,7 +713,7 @@ export default function DebtDetailSheet({
         <div className="flex flex-col gap-3">
           {debt.projection.neverPaysOff ? (
             <div className="rounded-2xl border border-blue-200 bg-blue-50 px-4 py-5 text-center">
-              <p className="text-3xl" aria-hidden="true">🛑</p>
+              <p className="text-3xl" aria-hidden="true"><Icono e="🛑" className="h-8 w-8" /></p>
               <p className="mt-2 text-sm font-bold text-blue-900">Con esta cuota no hay plan que valga</p>
               <p className="mt-1 text-xs text-blue-700">
                 Sube a {fmtMoney(debt.projection.breakEven, debt.currency)} al mes y aquí aparecerá
@@ -955,7 +956,7 @@ export default function DebtDetailSheet({
             return (
               <div key={m.id} className="rounded-2xl bg-white px-3.5 py-3 ring-1 ring-sky-100">
               <div className="flex items-center gap-3">
-                <span className="text-xl" aria-hidden="true">{meta.emoji}</span>
+                <span className="text-xl" aria-hidden="true"><Icono e={meta.emoji} className="h-5 w-5" /></span>
                 <button
                   type="button"
                   onClick={() => {

@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useMemo, useState } from 'react';
 import type { PlanInput } from '@/lib/finance-engine';
 import { parseMoney } from '@/lib/money-input';
@@ -110,7 +111,7 @@ export default function RepartoSheet({ montoInicial, input, onClose }: Props) {
                 const completo = l.recibe >= l.pide;
                 return (
                   <li key={l.key} className="flex items-center gap-3 border-b border-sky-100 py-2 last:border-b-0">
-                    <span aria-hidden="true">{l.emoji}</span>
+                    <span aria-hidden="true"><Icono e={l.emoji} className="h-4 w-4" /></span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-bold text-slate-800">{l.nombre}</p>
                       {nota && <p className="text-[11px] text-slate-500">{nota}</p>}

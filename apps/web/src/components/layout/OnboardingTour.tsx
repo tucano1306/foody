@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useEffect, useState } from 'react';
 import ModalLayer from '@/components/ui/ModalLayer';
 
@@ -14,7 +15,7 @@ const STEPS = [
   {
     emoji: '🏠',
     title: 'Modo Casa',
-    text: 'Marca cada producto como ✅ tengo, ⚠️ a la mitad o 🚨 se acabó. Los que necesitas entran automáticamente en tu lista del súper.',
+    text: 'Marca cada producto como tengo, a la mitad o se acabó. Los que necesitas entran automáticamente en tu lista del súper.',
   },
   {
     emoji: '🛒',
@@ -60,7 +61,7 @@ export default function OnboardingTour() {
     >
       <div className="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 animate-fade-up">
         <div className="text-center">
-          <div className="text-6xl mb-3">{current.emoji}</div>
+          <div className="text-6xl mb-3"><Icono e={current.emoji} className="h-10 w-10" /></div>
           <h2 id="onboarding-title" className="text-xl font-bold text-slate-800 mb-2">
             {current.title}
           </h2>

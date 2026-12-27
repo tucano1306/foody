@@ -1,5 +1,7 @@
 import type { ComponentType, SVGProps } from 'react';
 import {
+  ScissorsIcon, SunIcon, ComputerDesktopIcon, AcademicCapIcon, MusicalNoteIcon, CheckBadgeIcon, TrophyIcon, ScaleIcon, BookmarkIcon, EyeIcon, RocketLaunchIcon, ArrowTrendingDownIcon, SparklesIcon,
+  UserGroupIcon, UserIcon, ClipboardDocumentListIcon, ArrowUpTrayIcon, ArrowDownTrayIcon, ArrowRightOnRectangleIcon, TicketIcon,
   AdjustmentsHorizontalIcon, GiftIcon, PencilSquareIcon, TrashIcon, CameraIcon, PhotoIcon, PaperAirplaneIcon, BuildingOffice2Icon, LightBulbIcon,
   ArrowPathIcon, ArrowTrendingUpIcon, BanknotesIcon, BeakerIcon, BellAlertIcon,
   BoltIcon, BriefcaseIcon, BuildingLibraryIcon, CakeIcon, CalendarDaysIcon, ChartBarIcon, ChartPieIcon,
@@ -21,10 +23,16 @@ const DIBUJOS: Readonly<Record<string, Dibujo>> = {
   '🔧': WrenchScrewdriverIcon, '🏠': HomeIcon, '💡': LightBulbIcon, '⚡': BoltIcon, '🌐': GlobeAltIcon, '📞': PhoneIcon, '🎬': FilmIcon,
   '📱': DevicePhoneMobileIcon, '🛡': ShieldCheckIcon, '💼': BriefcaseIcon, '⏰': BellAlertIcon, '🚨': BellAlertIcon,
   '⚠': ExclamationTriangleIcon, '⏳': ClockIcon, '👯': DocumentDuplicateIcon, '💬': ChatBubbleLeftRightIcon,
-  '🔒': LockClosedIcon, '🔎': MagnifyingGlassIcon, '🔍': MagnifyingGlassIcon, '🧩': Squares2X2Icon, '🗂': FolderIcon,
+  '🔒': LockClosedIcon, '🔎': MagnifyingGlassIcon, '🔍': MagnifyingGlassIcon, '🧩': Squares2X2Icon, '🗂': FolderIcon, '📁': FolderIcon, '📭': FolderIcon, '✂': ScissorsIcon, '🏖': SunIcon, '💻': ComputerDesktopIcon, '🎓': AcademicCapIcon,
+  '💍': HeartIcon, '🎸': MusicalNoteIcon, '🏥': BuildingOffice2Icon,
   '🎁': GiftIcon, '✏': PencilSquareIcon, '🗑': TrashIcon, '📷': CameraIcon, '📸': CameraIcon, '🖼': PhotoIcon,
   '✈': PaperAirplaneIcon, '🏢': BuildingOffice2Icon, '🏪': BuildingOffice2Icon, '📦': ShoppingBagIcon,
-  '✅': CheckIcon, '✔': CheckIcon, '🚫': NoSymbolIcon, '📍': MapPinIcon, '🗺': MapIcon, '🏷': ReceiptPercentIcon, '💙': HeartIcon,
+  '🎉': CheckBadgeIcon, '🏆': TrophyIcon, '🥇': TrophyIcon, '👑': TrophyIcon, '⚖': ScaleIcon, '🏗': WrenchScrewdriverIcon,
+  '🛑': NoSymbolIcon, '🐌': ClockIcon, '🕐': ClockIcon, '💧': BanknotesIcon, '📌': BookmarkIcon, '👀': EyeIcon, '🚀': RocketLaunchIcon,
+  '📉': ArrowTrendingDownIcon, '🚗': TruckIcon, '🥑': ShoppingCartIcon, '✨': SparklesIcon, '🤝': UserGroupIcon, '🏡': HomeIcon,
+  '🔄': ArrowPathIcon, '📆': CalendarDaysIcon, '📋': ClipboardDocumentListIcon, '📤': ArrowUpTrayIcon, '🤖': SparklesIcon,
+  '📵': NoSymbolIcon, '🚪': ArrowRightOnRectangleIcon, '🎟': TicketIcon, '🔐': LockClosedIcon, '👤': UserIcon, '👥': UserGroupIcon,
+  '🪙': BanknotesIcon, '💾': ArrowDownTrayIcon, '✅': CheckIcon, '✔': CheckIcon, '🚫': NoSymbolIcon, '📍': MapPinIcon, '🗺': MapIcon, '🏷': ReceiptPercentIcon, '💙': HeartIcon,
 };
 
 /**
@@ -35,8 +43,9 @@ const DIBUJOS: Readonly<Record<string, Dibujo>> = {
  * app. Aquí se traduce al pintar, sin tocar los datos. Uno que no esté en la
  * lista sale en gris, para que no rompa el tono.
  */
-export default function Icono({ e, className = 'h-5 w-5' }: { readonly e: string; readonly className?: string }) {
+export default function Icono({ e, className = 'h-5 w-5' }: { readonly e?: string | null; readonly className?: string }) {
+  if (!e) return null;
   const Dibujo = DIBUJOS[e.replaceAll('\uFE0F', '')];
-  if (Dibujo) return <Dibujo aria-hidden="true" strokeWidth={1.4} className={`inline-block shrink-0 text-[var(--accent)] ${className}`} />;
-  return <span aria-hidden="true" className="shrink-0 grayscale">{e}</span>;
+  if (Dibujo) return <Dibujo aria-hidden="true" data-icono={e} strokeWidth={1.4} className={`icono inline-block shrink-0 ${className}`} />;
+  return <span aria-hidden="true" data-icono={e} className="shrink-0 grayscale">{e}</span>;
 }

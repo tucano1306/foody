@@ -90,7 +90,7 @@ export default function RitmoCompras({ ritmo, formato, onElegirMes }: Props) {
                   animate={{ height: `${Math.max((b.total / tope) * 100, b.total > 0 ? 4 : 1.5)}%` }}
                   transition={reducir ? { duration: 0 } : { type: 'spring', stiffness: 180, damping: 24, delay: i * 0.04 }}
                   className={`relative w-full max-w-11 rounded-t-xl rounded-b-md transition-[filter] group-hover:brightness-110 group-active:brightness-95 ${
-                    b.actual ? 'shadow-[var(--glow)]' : 'bg-brand-200 dark:bg-brand-900'
+                    b.actual ? 'shadow-[var(--glow)]' : 'bg-brand-200 dark:bg-navy-500'
                   }`}
                   style={b.actual ? { backgroundImage: 'var(--aurora)' } : undefined}
                 >

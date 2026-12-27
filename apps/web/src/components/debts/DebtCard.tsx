@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import type { DebtWithProjection } from '@/lib/debt-data';
 import { haptic } from '@/lib/haptic';
 import ProgressRing from './ProgressRing';
@@ -30,9 +31,9 @@ interface Props {
 
 /** El día de corte, dicho como se dice: "vence hoy", "en 3 días". */
 function dueLabel(days: number): string {
-  if (days === 0) return '⚡ Corte hoy';
-  if (days === 1) return '⏰ Corte mañana';
-  return `⏰ Corte en ${days} días`;
+  if (days === 0) return 'Corte hoy';
+  if (days === 1) return 'Corte mañana';
+  return `Corte en ${days} días`;
 }
 
 /**
@@ -101,7 +102,7 @@ export default function DebtCard({ debt, onOpen, onPay, onMenu }: Props) {
         {/* Estado + progreso */}
         <div className="flex flex-wrap items-center gap-2">
           <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${status.chip}`}>
-            {status.emoji} {status.label}
+            <Icono e={status.emoji} className="h-4 w-4" />{' '}{status.label}
           </span>
           {/* De quién es esta deuda.
               Solo se dice cuando NO es personal: quien no tiene negocio no
@@ -111,7 +112,7 @@ export default function DebtCard({ debt, onOpen, onPay, onMenu }: Props) {
               hay manera de cuadrarlo con lo que se ve en esta pantalla. */}
           {scope !== 'personal' && (
             <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
-              {scope === 'business' ? '🏢 Del negocio' : `⚖️ Mixto · ${Math.round(debt.businessShare)} % negocio`}
+              {scope === 'business' ? 'Del negocio' : `Mixto · ${Math.round(debt.businessShare)} % negocio`}
             </span>
           )}
           {debt.breakdown.progress > 0 && (
@@ -126,7 +127,7 @@ export default function DebtCard({ debt, onOpen, onPay, onMenu }: Props) {
           )}
           {debt.utilization !== null && debt.utilization >= 70 && (
             <span className="rounded-full bg-blue-100 px-2.5 py-1 text-xs font-semibold text-blue-700">
-              🔥 {Math.round(debt.utilization)} % del cupo
+              {Math.round(debt.utilization)} % del cupo
             </span>
           )}
         </div>
@@ -152,11 +153,11 @@ export default function DebtCard({ debt, onOpen, onPay, onMenu }: Props) {
 
         {/* Desenlace: cuándo termina, o por qué no termina */}
         {isPaid ? (
-          <p className="text-sm font-bold text-sky-700">🎉 Liquidada — ya no te cuesta nada</p>
+          <p className="text-sm font-bold text-sky-700">Liquidada — ya no te cuesta nada</p>
         ) : isStuck ? (
           <div className="rounded-2xl border border-blue-200 bg-blue-50 px-3.5 py-2.5">
             <p className="text-xs font-bold text-blue-800">
-              🛑 Así nunca termina — {fmtMoney(debt.projection.monthlyInterest, debt.currency)} de
+              Así nunca termina — {fmtMoney(debt.projection.monthlyInterest, debt.currency)} de
               interés al mes
             </p>
             <p className="mt-0.5 text-[11px] text-blue-700">
@@ -170,7 +171,7 @@ export default function DebtCard({ debt, onOpen, onPay, onMenu }: Props) {
              con su vencimiento — que es el caso real que motivó esta pantalla. */
           debt.strategy === 'by_date' && debt.payoffDate ? (
             <div className="flex items-center justify-between gap-2 rounded-2xl border border-sky-200 bg-sky-50 px-3.5 py-2.5">
-              <span className="text-xs font-semibold text-slate-600">⏳ Antes del</span>
+              <span className="text-xs font-semibold text-slate-600">Antes del</span>
               <span className="text-sm font-bold text-sky-700">
                 {fmtDateFull(debt.payoffDate)}
                 <span className="font-medium opacity-70"> · {fmtMonths(monthsToPayoff)}</span>
@@ -178,7 +179,7 @@ export default function DebtCard({ debt, onOpen, onPay, onMenu }: Props) {
             </div>
           ) : (
             <div className="flex items-center justify-between gap-2 rounded-2xl bg-sky-50/70 px-3.5 py-2.5">
-              <span className="text-xs font-semibold text-slate-600">🏁 Libre en</span>
+              <span className="text-xs font-semibold text-slate-600">Libre en</span>
               <span className="text-sm font-bold text-sky-700">
                 {fmtMonths(monthsToPayoff)}
                 {payoffDate && (
@@ -205,7 +206,7 @@ export default function DebtCard({ debt, onOpen, onPay, onMenu }: Props) {
               }}
               className="flex-1 rounded-2xl bg-sky-500 py-3 text-sm font-bold text-white shadow-sm transition-all duration-150 hover:bg-sky-600 active:scale-95"
             >
-              💸 Abonar
+              Abonar
             </button>
           )}
           {onMenu && <BotonMas onClick={onMenu} de={debt.name} />}

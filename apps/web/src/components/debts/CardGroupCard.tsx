@@ -138,7 +138,7 @@ export default function CardGroupCard({ tramos, onOpen, onOpenTramo, onPay, esta
           }}
           className={`flex-1 rounded-2xl py-3.5 text-sm ${BTN_PRIMARY}`}
         >
-          💸 Abonar a la tarjeta
+          Abonar a la tarjeta
         </button>
         {onMenu && <BotonMas onClick={onMenu} de={titulo} />}
       </div>

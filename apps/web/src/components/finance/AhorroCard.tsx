@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useCallback, useState } from 'react';
 import { ChevronRightIcon } from '@heroicons/react/24/solid';
 import type { ResumenDeAhorro } from '@/lib/ahorro';
@@ -50,7 +51,7 @@ export default function AhorroCard({ ahorro, soloPersonal, onCambio, onAbrirIngr
   return (
     <section className={`rounded-3xl shadow-sm p-5 ${CARD}`} aria-labelledby="ahorro-titulo">
       <div className="mb-4 flex items-baseline justify-between gap-3">
-        <h2 id="ahorro-titulo" className={`text-sm font-black ${NUM}`}>🐷 Tu ahorro</h2>
+        <h2 id="ahorro-titulo" className={`text-sm font-black ${NUM}`}>Tu ahorro</h2>
         {ahorro.desde && (
           <span className="text-[11px] text-slate-500">
             {desdeElMes(ahorro.desde, hoy)}
@@ -90,7 +91,7 @@ export default function AhorroCard({ ahorro, soloPersonal, onCambio, onAbrirIngr
               onClick={onAbrirIngresos}
               className={`mt-3 rounded-full px-4 py-2 text-xs font-bold ${BTN_SOFT}`}
             >
-              💼 Apuntar lo que ganas
+              Apuntar lo que ganas
             </button>
           </>
         )}
@@ -101,7 +102,7 @@ export default function AhorroCard({ ahorro, soloPersonal, onCambio, onAbrirIngr
             onClick={() => setSaldoAbierto(true)}
             className="mt-3 flex w-full items-center gap-2 rounded-xl bg-[var(--surface-2)] px-3 py-2 text-left"
           >
-            <span aria-hidden="true">{frase.emoji}</span>
+            <span aria-hidden="true"><Icono e={frase.emoji} className="h-4 w-4" /></span>
             <span className="min-w-0 flex-1 text-xs font-bold text-slate-700">{frase.texto}</span>
             <ChevronRightIcon aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-slate-400" />
           </button>
@@ -174,7 +175,7 @@ export default function AhorroCard({ ahorro, soloPersonal, onCambio, onAbrirIngr
           onClick={() => setSaldoAbierto(true)}
           className={`mt-4 w-full rounded-2xl py-3 text-sm font-bold ${BTN_SOFT}`}
         >
-          🏦 {saldo ? 'Apuntar lo que tienes hoy' : '¿Cuánto tienes ahorrado hoy?'}
+          {saldo ? 'Apuntar lo que tienes hoy' : '¿Cuánto tienes ahorrado hoy?'}
         </button>
       )}
 

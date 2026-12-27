@@ -66,7 +66,7 @@ export default function ContributeModal({ goal, onContribute, onClose }: Props) 
             disabled={busy || !valid}
             className="flex-[1.4] py-3 rounded-2xl bg-linear-to-r from-sky-500 to-blue-500 hover:from-sky-600 hover:to-blue-600 text-white font-bold text-sm shadow-lg shadow-sky-500/20 transition disabled:opacity-50"
           >
-            {busy ? 'Guardando…' : '💰 Registrar aporte'}
+            {busy ? 'Guardando…' : 'Registrar aporte'}
           </button>
         </div>
       }
@@ -123,7 +123,7 @@ export default function ContributeModal({ goal, onContribute, onClose }: Props) 
           </div>
           <p className="text-xs text-slate-500 mt-2">
             {pctAfter >= 100
-              ? '🎉 ¡Con este aporte completas la meta!'
+              ? '¡Con este aporte completas la meta!'
               : `Avanzas al ${Math.round(pctAfter)}% — te faltarían ${fmtMoney(Math.max(0, goal.targetAmount - after))}.`}
           </p>
         </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useCallback, useEffect, useState } from 'react';
 import { haptic } from '@/lib/haptic';
 import { expenseKindMeta, type ExpenseKind } from '@/lib/expense-kind';
@@ -61,7 +62,7 @@ export default function OtherExpensesButton({ total }: Props) {
         onClick={() => { haptic(); setOpen(true); }}
         className="flex w-full items-center gap-3 rounded-2xl border border-blue-100 bg-blue-50 px-4 py-3 text-left transition active:scale-[0.99] hover:bg-blue-100"
       >
-        <span className="text-2xl" aria-hidden="true">🧭</span>
+        <span className="text-2xl" aria-hidden="true"><Icono e="🧭" className="h-6 w-6" /></span>
         <span className="min-w-0 flex-1 text-sm font-semibold text-blue-800">
           Gastos fuera del super
         </span>
@@ -98,7 +99,7 @@ export default function OtherExpensesButton({ total }: Props) {
                   onClick={() => { haptic(); setZoom(k.kind); }}
                   className="flex w-full items-center gap-3 rounded-2xl bg-white px-4 py-3 text-left transition active:scale-[0.99]"
                 >
-                  <span className="shrink-0 text-xl" aria-hidden="true">{meta.emoji}</span>
+                  <span className="shrink-0 text-xl" aria-hidden="true"><Icono e={meta.emoji} className="h-5 w-5" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-bold text-slate-800">
                       {meta.groupLabel}

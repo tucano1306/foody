@@ -207,10 +207,10 @@ describe('ProductCamera — cuando la cámara no arranca, siempre hay salida', (
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Sin permiso para usar la cámara.');
 
-    fireEvent.click(screen.getByRole('button', { name: '🖼️ Galería' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Galería' }));
     expect(p.onGallery).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByRole('button', { name: '📸 Cámara del teléfono' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cámara del teléfono' }));
     expect(p.onSystemCamera).toHaveBeenCalledTimes(1);
   });
 

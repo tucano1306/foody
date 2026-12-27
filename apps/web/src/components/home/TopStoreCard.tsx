@@ -1,3 +1,4 @@
+import Icono from '@/components/ui/Icono';
 import Image from 'next/image';
 import { api } from '@/lib/api';
 import { getStoreLogo } from '@/lib/store-logo';
@@ -30,7 +31,7 @@ export default async function TopStoreCard() {
     <section className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex flex-col gap-3">
       <div>
         <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
-          🏪 Súper más visitado
+          Súper más visitado
         </h2>
         <p className="text-xs text-slate-500 mt-0.5">Donde compras con más frecuencia</p>
       </div>
@@ -40,7 +41,7 @@ export default async function TopStoreCard() {
           {logo ? (
             <Image src={logo} alt={top.storeName} width={48} height={48} className="object-contain w-full h-full" />
           ) : (
-            '🛒'
+            <Icono e="🛒" className="h-6 w-6" />
           )}
         </div>
         <div className="min-w-0 flex-1">

@@ -18,7 +18,7 @@ export default async function ExpensesByCategory() {
     <section className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
       <div className="mb-4">
         <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
-          💸 Gastos por categoría
+          Gastos por categoría
         </h2>
         <p className="text-xs text-slate-500 mt-0.5">
           Distribución de tus pagos mensuales activos

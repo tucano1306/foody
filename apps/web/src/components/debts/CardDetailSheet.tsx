@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useEffect, useMemo, useState } from 'react';
 import type { CardStatementInfo, DebtMovement, DebtWithProjection } from '@/lib/debt-data';
 import { cardTitle } from '@/lib/card-payment';
@@ -95,7 +96,7 @@ export default function CardDetailSheet({ tramos, estado, condiciones, onClose, 
             }}
             className={`flex-1 rounded-2xl py-3.5 text-sm ${BTN_PRIMARY}`}
           >
-            💸 Abonar a la tarjeta
+            Abonar a la tarjeta
           </button>
           {onMenu && <BotonMas onClick={onMenu} de={titulo} />}
         </div>
@@ -143,7 +144,7 @@ export default function CardDetailSheet({ tramos, estado, condiciones, onClose, 
                 return (
                   <li key={l.id} className="rounded-2xl bg-white px-3.5 py-3 ring-1 ring-sky-100">
                     <div className="flex items-center gap-3">
-                      <span className="text-xl" aria-hidden="true">{meta.emoji}</span>
+                      <span className="text-xl" aria-hidden="true"><Icono e={meta.emoji} className="h-5 w-5" /></span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-bold text-black">
                           {l.aLaTarjeta ? 'Abono a la tarjeta' : `${meta.label} · ${l.partes[0]?.tramo ?? ''}`}

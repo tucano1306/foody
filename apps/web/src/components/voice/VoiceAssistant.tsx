@@ -261,8 +261,8 @@ export default function VoiceAssistant() {
   }
 
   let buttonColor = '#3d5f8c';
-  if (state === 'listening') buttonColor = '#3c3f62';
-  else if (state === 'processing') buttonColor = '#5f628f';
+  if (state === 'listening') buttonColor = '#313f53';
+  else if (state === 'processing') buttonColor = '#56677f';
 
   return (
     <div className="fixed bottom-24 right-4 z-70 flex flex-col items-end gap-2 md:bottom-8 md:right-8">

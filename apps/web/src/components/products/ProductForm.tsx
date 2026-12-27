@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
@@ -528,7 +529,7 @@ export default function ProductForm({ product, inHousehold, isOwner = true }: Pr
           emoji: categoryEmoji(form.category),
           title: '¡A la despensa!',
           detail: form.name?.trim() || undefined,
-          confetti: ['✨', '🥫', '🧺'],
+          confetti: true,
         });
       }
 
@@ -569,7 +570,7 @@ export default function ProductForm({ product, inHousehold, isOwner = true }: Pr
             />
           ) : (
             <div className="py-6 text-center">
-              <span className="text-3xl">📷</span>
+              <span className="text-3xl"><Icono e="📷" className="h-8 w-8" /></span>
               <p className="text-sm text-slate-400 mt-2">Agrega una foto</p>
             </div>
           )}
@@ -581,7 +582,7 @@ export default function ProductForm({ product, inHousehold, isOwner = true }: Pr
               disabled={uploading}
               className="flex items-center justify-center gap-1.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              📸 Cámara
+              Cámara
             </button>
             <button
               type="button"
@@ -589,7 +590,7 @@ export default function ProductForm({ product, inHousehold, isOwner = true }: Pr
               disabled={uploading}
               className="flex items-center justify-center gap-1.5 py-2 rounded-xl border border-brand-300 text-brand-600 hover:bg-brand-50 text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              🖼️ Galería
+              Galería
             </button>
           </div>
 
@@ -707,7 +708,7 @@ export default function ProductForm({ product, inHousehold, isOwner = true }: Pr
           }`}
         >
           <div className="flex items-center gap-3">
-            <span className="text-xl">{isPrivate ? '🔒' : '👨‍👩‍👧'}</span>
+            <Icono e={isPrivate ? '🔒' : '👥'} />
             <div className="text-left">
               <p className={`text-sm font-semibold ${ isPrivate ? 'text-brand-600 dark:text-brand-400' : 'text-slate-700 dark:text-slate-200' }`}>
                 {isPrivate ? 'Solo para mí' : 'Compartido con el hogar'}

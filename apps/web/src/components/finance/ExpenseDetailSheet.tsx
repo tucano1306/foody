@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { TrashIcon, PlusIcon } from '@heroicons/react/24/solid';
@@ -345,7 +346,7 @@ export default function ExpenseDetailSheet({ expenseKind, onClose, onChanged }: 
                   aria-expanded={e.fromSplit ? undefined : open}
                   className="flex w-full items-center gap-3 px-4 py-3 text-left transition active:scale-[0.99]"
                 >
-                  <span className="shrink-0 text-xl" aria-hidden="true">{e.fromSplit ? '✂️' : '🏪'}</span>
+                  <Icono e={e.fromSplit ? '✂️' : '🏪'} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-bold text-slate-800">
                       {e.storeName ?? 'Sin nombre'}
@@ -421,7 +422,7 @@ export default function ExpenseDetailSheet({ expenseKind, onClose, onChanged }: 
                           onClick={() => void move(e, k.kind)}
                           className="rounded-full border border-sky-200 bg-[var(--surface-2)] px-2.5 py-1.5 text-[11px] font-bold text-slate-600 transition active:scale-95 disabled:opacity-50"
                         >
-                          {k.emoji} {k.label}
+                          <Icono e={k.emoji} className="h-4 w-4" />{' '}{k.label}
                         </button>
                       ))}
                     </div>

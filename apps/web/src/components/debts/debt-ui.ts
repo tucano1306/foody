@@ -96,7 +96,7 @@ export const BTN_SOFT =
   'bg-white/80 hover:bg-white active:scale-95 text-slate-800 font-semibold transition-all duration-150';
 
 /** Los dos colores de la barra de reparto — el contraste ES el mensaje. */
-export const SPLIT_INTEREST = '#3c3f62'; // azul profundo: lo que se lleva el banco
+export const SPLIT_INTEREST = '#3f5f8a'; // marino medio, que se ve en claro y en oscuro: lo que se lleva el banco
 export const SPLIT_PRINCIPAL = '#b3c1d3'; // azul claro: lo que sí baja tu deuda
 
 // ─── Tipo de deuda ────────────────────────────────────────────────────────────
@@ -163,10 +163,10 @@ export interface StatusMeta {
 
 export const STATUS_META: Record<ProjectionStatus, StatusMeta> = {
   paid: { label: 'Liquidada', emoji: '🎉', chip: 'bg-sky-200 text-slate-900', ring: '#7d93b0' },
-  healthy: { label: 'En camino', emoji: '✅', chip: 'bg-sky-100 text-slate-800', ring: '#3d5f8c' },
-  slow: { label: 'Va lenta', emoji: '🕐', chip: 'bg-blue-100 text-slate-800', ring: '#5f628f' },
-  stagnant: { label: 'Casi no baja', emoji: '🐌', chip: 'bg-blue-200 text-slate-900', ring: '#4b4e78' },
-  never: { label: 'Sin salida', emoji: '🛑', chip: 'bg-blue-300 text-slate-900', ring: '#3c3f62' },
+  healthy: { label: 'En camino', emoji: '✅', chip: 'bg-sky-100 text-slate-800', ring: 'var(--accent)' },
+  slow: { label: 'Va lenta', emoji: '🕐', chip: 'bg-blue-100 text-slate-800', ring: 'var(--accent)' },
+  stagnant: { label: 'Casi no baja', emoji: '🐌', chip: 'bg-blue-200 text-slate-900', ring: 'var(--accent)' },
+  never: { label: 'Sin salida', emoji: '🛑', chip: 'bg-blue-300 text-slate-900', ring: 'var(--accent)' },
 };
 
 // ─── Movimientos del libro mayor ──────────────────────────────────────────────

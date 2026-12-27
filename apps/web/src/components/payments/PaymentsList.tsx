@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useCallback, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -275,7 +276,7 @@ export default function PaymentsList({ initialPayments }: Props) {
             className="w-full flex items-center gap-3 px-4 py-4 sm:px-5 text-left active:scale-[0.99] transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
           >
             <div className="w-11 h-11 rounded-full bg-white/20 flex items-center justify-center text-xl shrink-0" aria-hidden="true">
-              💰
+              <Icono e="💰" className="h-5 w-5" />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-white font-bold text-sm sm:text-base leading-tight">Pagado a la fecha</p>
@@ -308,7 +309,7 @@ export default function PaymentsList({ initialPayments }: Props) {
                     className="w-full flex items-center justify-between gap-2 bg-white/10 hover:bg-white/20 rounded-xl px-3 py-2.5 text-left transition active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
                   >
                     <span className="text-white/90 text-xs font-semibold truncate">
-                      <span aria-hidden="true" className="mr-1.5">{CATEGORY_ICONS[p.category ?? 'other'] ?? '💰'}</span>
+                      <span aria-hidden="true" className="mr-1.5"><Icono e={CATEGORY_ICONS[p.category ?? 'other'] ?? '💰'} className="h-4 w-4" /></span>
                       {p.name}
                     </span>
                     <span className="text-white text-xs font-bold shrink-0 flex items-center gap-1.5">
@@ -336,7 +337,7 @@ export default function PaymentsList({ initialPayments }: Props) {
         <section className="card p-4 sm:p-5">
           <div className="flex items-center gap-2.5 mb-4">
             <span className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] flex items-center justify-center text-lg shrink-0" aria-hidden="true">
-              ⏰
+              <Icono e="⏰" className="h-5 w-5" />
             </span>
             <h2 className="text-lg font-bold text-[var(--ink)]">Pendientes</h2>
             <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
@@ -363,7 +364,7 @@ export default function PaymentsList({ initialPayments }: Props) {
         <section className="card p-4 sm:p-5">
           <div className="flex items-center gap-2.5 mb-4">
             <span className="w-9 h-9 rounded-xl bg-slate-200/70 flex items-center justify-center text-lg shrink-0" aria-hidden="true">
-              ⏰
+              <Icono e="⏰" className="h-5 w-5" />
             </span>
             <h2 className="text-lg font-bold text-[var(--ink)]">Pospuestos</h2>
             <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-200/80 text-slate-600">
@@ -390,7 +391,7 @@ export default function PaymentsList({ initialPayments }: Props) {
         <section className="card p-4 sm:p-5">
           <div className="flex items-center gap-2.5 mb-4">
             <span className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] flex items-center justify-center text-lg shrink-0" aria-hidden="true">
-              ✅
+              <Icono e="✅" className="h-5 w-5" />
             </span>
             <h2 className="text-lg font-bold text-[var(--ink)]">Pagados este mes</h2>
             <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
@@ -420,7 +421,7 @@ export default function PaymentsList({ initialPayments }: Props) {
         <section className="card p-4 sm:p-5">
           <div className="flex items-center gap-2.5 mb-4">
             <span className="w-9 h-9 rounded-xl bg-[var(--surface-2)] flex items-center justify-center text-lg shrink-0" aria-hidden="true">
-              🗓️
+              <Icono e="🗓️" className="h-5 w-5" />
             </span>
             <h2 className="text-lg font-bold text-[var(--ink)]">Cada varios meses</h2>
             <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--surface-2)] text-[var(--ink-muted)]">
@@ -481,7 +482,7 @@ export default function PaymentsList({ initialPayments }: Props) {
               href={`/payments/new?category=${category}`}
               className="flex flex-col items-center justify-center gap-2 aspect-square rounded-3xl bg-white border border-sky-100 shadow-sm active:scale-95 active:shadow-inner transition"
             >
-              <span className="text-3xl leading-none" aria-hidden="true">{emoji}</span>
+              <span className="text-3xl leading-none" aria-hidden="true"><Icono e={emoji} className="h-8 w-8" /></span>
               <span className="text-xs font-bold text-black">{label}</span>
             </Link>
           ))}

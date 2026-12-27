@@ -80,7 +80,7 @@ describe('PaymentCard — desmarcar', () => {
     expect(queda.isPaidThisMonth).toBe(false);
     expect(queda.currentRecord).toBeUndefined();
     expect(queda.totalPaidAllTime).toBe(80);
-    expect(screen.getByRole('button', { name: '✅ Pagado' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pagado' })).toBeInTheDocument();
   });
 
   it('un semestral fuera de su mes, pagado por adelantado: quita ese pago y sigue al día', async () => {
@@ -91,7 +91,7 @@ describe('PaymentCard — desmarcar', () => {
     expect(queda.cicloPagado).toBe(false);
     expect(queda.unpaidMonths ?? []).toEqual([]);
     expect(queda.totalPaidAllTime).toBe(80);
-    expect(screen.queryByRole('button', { name: '✅ Pagado' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Pagado' })).not.toBeInTheDocument();
     // La hoja vuelve a ofrecer pagarlo por adelantado.
     expect(await screen.findByText('No toca este mes')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '✓ Pagar por adelantado' })).toBeInTheDocument();

@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useCallback, useRef, useState } from 'react';
 import { parseReceiptText } from '@/lib/receipt-parser';
 import type { ReceiptParseResult } from '@/lib/receipt-parser';
@@ -243,7 +244,7 @@ export default function ReceiptScanner({ onResult, onClose }: Props) {
     >
       {/* Header */}
       <div className="flex items-center justify-between px-4 pt-safe-top pt-4 pb-3">
-        <h2 className="text-white font-semibold text-base">📄 Escanear recibo</h2>
+        <h2 className="text-white font-semibold text-base">Escanear recibo</h2>
         <button
           type="button"
           onClick={handleClose}
@@ -297,7 +298,7 @@ export default function ReceiptScanner({ onResult, onClose }: Props) {
         ) : (
           /* Placeholder */
           <div className="w-full max-w-sm rounded-2xl border-2 border-dashed border-white/30 flex flex-col items-center justify-center gap-2 h-52 text-white/40">
-            <span className="text-5xl">🧾</span>
+            <span className="text-5xl"><Icono e="🧾" className="h-10 w-10" /></span>
             <p className="text-sm">La imagen del recibo aparecerá aquí</p>
           </div>
         )}
@@ -332,12 +333,12 @@ export default function ReceiptScanner({ onResult, onClose }: Props) {
               onClick={openCameraPicker}
               className="flex items-center justify-center gap-2 rounded-2xl bg-brand-600 text-white px-5 py-3.5 font-semibold text-sm shadow-lg hover:bg-brand-700 transition"
             >
-              <span aria-hidden="true">📷</span> Tomar foto del recibo
+              <span aria-hidden="true"><Icono e="📷" className="h-4 w-4" /></span> Tomar foto del recibo
             </button>
 
             {/* Torch tip — prominent callout */}
             <div className="flex items-start gap-2.5 rounded-xl bg-sky-400/15 border border-sky-400/30 px-3.5 py-2.5">
-              <span className="text-lg leading-none mt-0.5" aria-hidden="true">🔦</span>
+              <span className="text-lg leading-none mt-0.5" aria-hidden="true"><Icono e="🔦" className="h-5 w-5" /></span>
               <p className="text-xs text-sky-200 leading-relaxed">
                 <strong className="font-semibold">Enciende la linterna antes de tomar la foto.</strong>
                 {' '}Los recibos se leen mucho mejor con buena iluminación.
@@ -352,7 +353,7 @@ export default function ReceiptScanner({ onResult, onClose }: Props) {
 
         {state === 'done' && (
           <p className="text-sky-400 font-semibold text-sm text-center">
-            ✅ Recibo procesado — revisa los productos detectados
+            Recibo procesado — revisa los productos detectados
           </p>
         )}
       </div>

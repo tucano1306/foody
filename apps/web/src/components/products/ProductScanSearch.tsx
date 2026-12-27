@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Product, StockLevel } from '@foody/types';
 interface ScanControls { stop: () => void; }
@@ -405,7 +406,7 @@ export default function ProductScanSearch({ products, onSelect, onClose }: Props
                 aria-label="Buscar con una foto de la galería"
                 className="w-12 h-12 rounded-full bg-white/20 text-white text-xl flex items-center justify-center hover:bg-white/30 transition"
               >
-                📁
+                <Icono e="📁" />
               </button>
               <button
                 type="button"
@@ -430,7 +431,7 @@ export default function ProductScanSearch({ products, onSelect, onClose }: Props
 
         {scanState === 'error' && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/65 px-6">
-            <p className="text-4xl mb-3">📵</p>
+            <p className="text-4xl mb-3"><Icono e="📵" className="h-9 w-9" /></p>
             <p className="text-white text-sm font-semibold text-center leading-snug">
               {errorMsg ?? 'Error de cámara'}
             </p>
@@ -447,7 +448,7 @@ export default function ProductScanSearch({ products, onSelect, onClose }: Props
                 onClick={openGallery}
                 className="px-5 py-2.5 rounded-xl bg-white/20 text-white font-semibold text-sm transition hover:bg-white/30"
               >
-                📁 Subir foto
+                Subir foto
               </button>
             </div>
             <button
@@ -539,7 +540,7 @@ export default function ProductScanSearch({ products, onSelect, onClose }: Props
                   onClick={rescan}
                   className="flex-1 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm transition"
                 >
-                  🔄 Escanear otra vez
+                  Escanear otra vez
                 </button>
                 <button
                   type="button"

@@ -430,7 +430,7 @@ export default function SupermarketView({
     if (items.length > 0 && progress === 100 && prevProgressRef.current < 100) {
       playSound('levelup');
       haptic([20, 40, 20]);
-      burstFromElement(progressRef.current, ['🎉', '🛒', '⭐']);
+      burstFromElement(progressRef.current);
     }
     prevProgressRef.current = progress;
   }, [progress, items.length]);
@@ -510,7 +510,7 @@ export default function SupermarketView({
       });
     } else {
       playSound('cart');
-      burstFromElement(el, ['🛒', '✨', '🥳']);
+      burstFromElement(el);
       // Recency stamp: the most recently grabbed product leads the "Comprados"
       // section so pricing it right after picking it up is one tap away.
       setCartTimes((prev) => ({ ...prev, [pid]: Date.now() }));
@@ -657,7 +657,7 @@ export default function SupermarketView({
       if (res.ok) {
         const data = await res.json();
         playSound('purchase');
-        confettiRain(['🛒', '🎉', '🥳']);
+        confettiRain();
         // La compra terminada es el logro grande de esta pantalla: se dice con
         // el número que costó llenar el carrito, no con un aviso de esquina.
         //
@@ -796,7 +796,7 @@ export default function SupermarketView({
   if (items.length === 0) {
     return (
       <div className="text-center py-20">
-        <p className="text-6xl mb-4"><span className="inline-block animate-bounce">🎉</span></p>
+        <p className="text-6xl mb-4"><span className="inline-block animate-bounce"><Icono e="🎉" className="h-4 w-4" /></span></p>
         <h2 className="text-xl font-semibold text-slate-600 mb-2">¡Lista vacía!</h2>
         <p className="text-slate-400">No tienes productos marcados para comprar.</p>
         <button
@@ -982,7 +982,7 @@ export default function SupermarketView({
 
       {notInCart.length === 0 && inCart.length > 0 && !searching && (
         <div className="text-center py-8 bg-sky-50/60 dark:bg-sky-900/20 rounded-2xl border border-sky-200 dark:border-sky-800">
-          <p className="text-3xl mb-2">🎉</p>
+          <p className="text-3xl mb-2"><Icono e="🎉" className="h-8 w-8" /></p>
           <p className="text-sm font-semibold text-sky-700 dark:text-sky-300">¡Todo está en el carrito!</p>
         </div>
       )}
@@ -1559,7 +1559,7 @@ function CartSheet({
                     {estimated ? '≈' : ''}${lineTotal.toFixed(2)}
                   </span>
                 ) : (
-                  <span className="shrink-0 text-base" aria-label="Sin precio">💵</span>
+                  <span className="shrink-0 text-base" aria-label="Sin precio"><Icono e="💵" className="h-4 w-4" /></span>
                 )}
               </button>
               <button
@@ -1678,7 +1678,7 @@ function PriceEditorSheet({
             {product.photoUrl ? (
               <>
                 <Image src={product.photoUrl} alt={product.name} fill className="object-cover" sizes="56px" />
-                <span className="absolute bottom-0.5 right-0.5 w-4 h-4 rounded-full bg-black/45 text-white text-[11px] flex items-center justify-center">🔍</span>
+                <span className="absolute bottom-0.5 right-0.5 w-4 h-4 rounded-full bg-black/45 text-white text-[11px] flex items-center justify-center"><Icono e="🔍" className="h-4 w-4" /></span>
               </>
             ) : (
               <span className="emoji-sobrio absolute inset-0 flex items-center justify-center text-xl">
@@ -1900,7 +1900,7 @@ function PriceEditorSheet({
                         onClick={() => onScan(index)}
                         className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-sky-300 transition active:scale-95 text-base"
                       >
-                        📷
+                        <Icono e="📷" />
                       </button>
                     </div>
 

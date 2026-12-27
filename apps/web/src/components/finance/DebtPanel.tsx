@@ -32,7 +32,7 @@ export default function DebtPanel({ debts }: Props) {
       <div className="flex items-start justify-between gap-3 mb-4">
         <div>
           <h2 className="text-sm font-black text-black">
-            🔴 Plan de salida de deuda
+            Plan de salida de deuda
           </h2>
           <p className="text-xs text-slate-600 mt-1">
             Método bola de nieve: liquida primero la más pequeña.

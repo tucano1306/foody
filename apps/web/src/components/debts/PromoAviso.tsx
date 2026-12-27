@@ -21,8 +21,8 @@ export default function PromoAviso({ aviso, currency }: Props) {
     <span className="flex flex-col gap-0.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-left">
       <span className="text-[11px] font-bold text-blue-800">
         {aviso.fase === 'antes'
-          ? `⏳ El 0 % se acaba ${cuando} · ${fmtDateFull(aviso.fin)}`
-          : `💸 El 0 % terminó el ${fmtDateFull(aviso.fin)}`}
+          ? `El 0 % se acaba ${cuando} · ${fmtDateFull(aviso.fin)}`
+          : `El 0 % terminó el ${fmtDateFull(aviso.fin)}`}
       </span>
       <span className="text-[11px] leading-snug text-blue-900">
         {aviso.fase === 'antes' ? (
@@ -63,8 +63,8 @@ function AvisoDiferido({
     <span className="flex flex-col gap-0.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-left">
       <span className="text-[11px] font-bold text-amber-900">
         {aviso.fase === 'antes'
-          ? `⏳ El plazo sin intereses acaba ${cuando} · ${fmtDateFull(aviso.fin)}`
-          : `💸 El plazo sin intereses terminó el ${fmtDateFull(aviso.fin)}`}
+          ? `El plazo sin intereses acaba ${cuando} · ${fmtDateFull(aviso.fin)}`
+          : `El plazo sin intereses terminó el ${fmtDateFull(aviso.fin)}`}
       </span>
       <span className="text-[11px] leading-snug text-amber-950">
         {aviso.fase === 'antes' ? (

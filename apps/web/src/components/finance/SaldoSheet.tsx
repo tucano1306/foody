@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useState } from 'react';
 import type { Cuadre, SaldoReal } from '@/lib/ahorro';
 import { parseMoney } from '@/lib/money-input';
@@ -152,7 +153,7 @@ export default function SaldoSheet({ recientes, cuadres, deberiasTener, hoy, onC
                     </p>
                     {frase && (
                       <p className="text-[11px] text-slate-500">
-                        <span aria-hidden="true">{frase.emoji}</span> {frase.texto}
+                        <span aria-hidden="true"><Icono e={frase.emoji} className="h-4 w-4" /></span> {frase.texto}
                       </p>
                     )}
                   </div>

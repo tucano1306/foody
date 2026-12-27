@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
@@ -54,8 +55,8 @@ const FILTERS: ReadonlyArray<{ key: StockFilter; label: string }> = [
 function healthConfig(pct: number): { emoji: string; label: string; from: string; to: string } {
   if (pct >= 80) return { emoji: '😄', label: '¡Despensa saludable!', from: '#7d93b0', to: '#2f4d75' };
   if (pct >= 50) return { emoji: '🙂', label: 'Vas bien, ojo con lo que falta', from: '#3d5f8c', to: '#2f4d75' };
-  if (pct >= 25) return { emoji: '😟', label: 'Varios productos por reponer', from: '#8486ae', to: '#4b4e78' };
-  return { emoji: '😱', label: '¡Tu despensa pide auxilio!', from: '#8486ae', to: '#4f279e' };
+  if (pct >= 25) return { emoji: '😟', label: 'Varios productos por reponer', from: '#8290a5', to: '#3f4f66' };
+  return { emoji: '😱', label: '¡Tu despensa pide auxilio!', from: '#8290a5', to: '#3f4f66' };
 }
 
 /** Game-style meter: % of the pantry that's fully stocked. */
@@ -76,11 +77,11 @@ function PantryHealthMeter({ products }: { readonly products: readonly Product[]
             transition={{ type: 'spring', stiffness: 400, damping: 12 }}
             className="inline-block mr-1.5 text-base"
           >
-            {cfg.emoji}
+            <Icono e={cfg.emoji} className="h-4 w-4" />
           </motion.span>
           Salud de tu despensa
         </span>
-        <span className="text-xs font-bold tabular-nums" style={{ color: cfg.to }}>{pct}%</span>
+        <span className="text-xs font-bold tabular-nums text-[var(--ink-muted)]">{pct}%</span>
       </div>
       <div className="relative h-3 bg-[var(--surface-2)] rounded-full overflow-hidden">
         <div
@@ -166,7 +167,7 @@ function renderGrid({
       <div className="text-center py-8 text-slate-400">
         {emptyState ?? (
           <>
-            <p className="text-3xl mb-2">🤷</p>
+            <p className="text-3xl mb-2"><Icono e="🤷" className="h-8 w-8" /></p>
             <p className="text-sm">No hay productos que coincidan</p>
           </>
         )}
@@ -216,7 +217,7 @@ function renderGrouped({
         return (
           <section key={cat}>
             <div className="flex items-center gap-2 mb-3">
-              <span className="text-xl">{emoji}</span>
+              <span className="text-xl"><Icono e={emoji} className="h-5 w-5" /></span>
               <h3 className="font-semibold text-slate-700 text-base">{cat}</h3>
               <span className="text-xs text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
                 {items.length} {items.length === 1 ? 'producto' : 'productos'}

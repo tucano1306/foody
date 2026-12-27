@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { motion, useReducedMotion } from 'framer-motion';
 import { CheckIcon, ClockIcon, ExclamationTriangleIcon } from '@heroicons/react/24/solid';
 import { cuandoVence, type AgendaPagos, type EntradaAgenda } from '@/lib/agenda-pagos';
@@ -191,7 +192,7 @@ function Grupo({
                 }`}
                 style={vencido || e.dias <= 1 ? { backgroundImage: 'var(--aurora)' } : undefined}
               >
-                {iconoDe(e.category)}
+                <Icono e={iconoDe(e.category)} />
               </span>
               <span className="flex-1 min-w-0">
                 <span className="block text-sm font-semibold text-[var(--ink)] truncate">{e.name}</span>

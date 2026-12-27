@@ -33,7 +33,7 @@ function buildDelta(current: number, previous: number, prevMonthName: string): D
     return {
       badge: `↓ ${Math.abs(pct)}%`,
       badgeCls: 'bg-sky-500/15 text-sky-600 dark:text-sky-300',
-      takeaway: `Llevas ${formatMoney(diff)} menos que en ${prevMonthName} 🎉`,
+      takeaway: `Llevas ${formatMoney(diff)} menos que en ${prevMonthName}`,
     };
   }
   if (current > previous) {

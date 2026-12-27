@@ -3,9 +3,9 @@
  * Purely decorative: skipped entirely when the user prefers reduced motion.
  */
 
-// La aurora más dos chispas cálidas: una celebración toda en azules se ve
-// como un aviso, no como una fiesta.
-const CELEBRATION_COLORS = ['#3f5f8a', '#5f628f', '#7d93b0', '#22d3ee', '#f472b6', '#facc15'];
+// Papelillos de la gama de la casa, sin emojis: cada teléfono los dibuja a su
+// manera y a todo color, y rompían el tono justo en el momento que más se ve.
+const CELEBRATION_COLORS = ['#1b3a63', '#3f5f8a', '#7d93b0', '#b3c1d3'];
 
 function reducedMotion(): boolean {
   return (
@@ -22,15 +22,14 @@ function makeLayer(): HTMLDivElement {
   return layer;
 }
 
-/** Small emoji burst radiating from a screen point (e.g. the tapped card). */
-export function burstAt(x: number, y: number, emojis: readonly string[] = ['✨', '🎉', '⭐']): void {
+/** Small paper burst radiating from a screen point (e.g. the tapped card). */
+export function burstAt(x: number, y: number): void {
   if (reducedMotion()) return;
   const layer = makeLayer();
   const count = 10;
   for (let i = 0; i < count; i++) {
     const p = document.createElement('span');
-    p.textContent = emojis[i % emojis.length];
-    p.style.cssText = `position:absolute;left:${x}px;top:${y}px;font-size:${14 + Math.random() * 10}px;will-change:transform,opacity;`;
+    p.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:7px;height:7px;border-radius:2px;background:${CELEBRATION_COLORS[i % CELEBRATION_COLORS.length]};will-change:transform,opacity;`;
     layer.append(p);
     const angle = (Math.PI * 2 * i) / count + Math.random() * 0.6;
     const dist = 50 + Math.random() * 60;
@@ -48,14 +47,14 @@ export function burstAt(x: number, y: number, emojis: readonly string[] = ['✨'
   setTimeout(() => layer.remove(), 1100);
 }
 
-export function burstFromElement(el: Element | null | undefined, emojis?: readonly string[]): void {
+export function burstFromElement(el: Element | null | undefined): void {
   if (!el) return;
   const r = el.getBoundingClientRect();
-  burstAt(r.left + r.width / 2, r.top + r.height / 2, emojis);
+  burstAt(r.left + r.width / 2, r.top + r.height / 2);
 }
 
-/** Full-screen confetti + emoji rain for the big wins (purchase done, payment confirmed). */
-export function confettiRain(emojis: readonly string[] = ['🎉', '✨']): void {
+/** Full-screen confetti for the big wins (purchase done, payment confirmed). */
+export function confettiRain(): void {
   if (reducedMotion()) return;
   const layer = makeLayer();
   const w = window.innerWidth;
@@ -64,14 +63,9 @@ export function confettiRain(emojis: readonly string[] = ['🎉', '✨']): void 
   for (let i = 0; i < total; i++) {
     const p = document.createElement('span');
     const x = Math.random() * w;
-    if (i % 9 === 0) {
-      p.textContent = emojis[i % emojis.length];
-      p.style.cssText = `position:absolute;left:${x}px;top:-30px;font-size:${16 + Math.random() * 12}px;will-change:transform,opacity;`;
-    } else {
-      const c = CELEBRATION_COLORS[i % CELEBRATION_COLORS.length];
-      const size = 6 + Math.random() * 6;
-      p.style.cssText = `position:absolute;left:${x}px;top:-20px;width:${size}px;height:${size * (Math.random() > 0.5 ? 1 : 0.4)}px;background:${c};border-radius:${Math.random() > 0.6 ? '50%' : '2px'};will-change:transform,opacity;`;
-    }
+    const c = CELEBRATION_COLORS[i % CELEBRATION_COLORS.length];
+    const size = 6 + Math.random() * 6;
+    p.style.cssText = `position:absolute;left:${x}px;top:-20px;width:${size}px;height:${size * (Math.random() > 0.5 ? 1 : 0.4)}px;background:${c};border-radius:${Math.random() > 0.6 ? '50%' : '2px'};will-change:transform,opacity;`;
     layer.append(p);
     const sway = (Math.random() - 0.5) * 160;
     p.animate(
@@ -131,7 +125,7 @@ export function ranOutFrom(el: Element | null | undefined): void {
   // Y el carrito, que dice a dónde se fue.
   const cart = document.createElement('span');
   cart.textContent = '🛒';
-  cart.style.cssText = `position:absolute;left:${cx}px;top:${cy}px;font-size:30px;will-change:transform,opacity;`;
+  cart.style.cssText = `filter:grayscale(1);position:absolute;left:${cx}px;top:${cy}px;font-size:30px;will-change:transform,opacity;`;
   layer.append(cart);
   cart.animate(
     [
@@ -164,7 +158,7 @@ export function cameBackTo(el: Element | null | undefined): void {
   // El carrito baja y se deshace: el producto sale de la lista de la compra.
   const cart = document.createElement('span');
   cart.textContent = '🛒';
-  cart.style.cssText = `position:absolute;left:${cx}px;top:${cy}px;font-size:28px;will-change:transform,opacity;`;
+  cart.style.cssText = `filter:grayscale(1);position:absolute;left:${cx}px;top:${cy}px;font-size:28px;will-change:transform,opacity;`;
   layer.append(cart);
   cart.animate(
     [

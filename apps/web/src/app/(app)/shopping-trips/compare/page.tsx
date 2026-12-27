@@ -1,3 +1,4 @@
+import Icono from '@/components/ui/Icono';
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import ModernTitle from '@/components/layout/ModernTitle';
@@ -45,8 +46,8 @@ interface ProductGroup {
 
 function getStoreEmoji(isCheapest: boolean, isMostExpensive: boolean): string {
   if (isCheapest) return '✅';
-  if (isMostExpensive) return '🔴';
-  return '🔵';
+  if (isMostExpensive) return '📈';
+  return '🏪';
 }
 
 function getPriceColor(isCheapest: boolean, isMostExpensive: boolean): string {
@@ -99,7 +100,7 @@ export default async function PriceComparisonPage() {
 
       {groups.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-10 text-center">
-          <p className="text-5xl mb-3">📊</p>
+          <p className="text-5xl mb-3"><Icono e="📊" className="h-10 w-10" /></p>
           <p className="text-slate-700 font-semibold">Sin datos de comparación aún</p>
           <p className="text-sm text-slate-500 mt-1">
             Completa algunas compras en distintos supermercados y Foody comparará precios automáticamente.
@@ -130,7 +131,7 @@ export default async function PriceComparisonPage() {
                       className={`flex items-center gap-3 px-4 py-3 border-b border-slate-50 last:border-0 ${isCheapest ? 'bg-sky-50/60' : ''}`}
                     >
                       <span className="text-lg w-6 shrink-0">
-                        {getStoreEmoji(isCheapest, isMostExpensive)}
+                        <Icono e={getStoreEmoji(isCheapest, isMostExpensive)} />
                       </span>
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold text-slate-800 truncate">

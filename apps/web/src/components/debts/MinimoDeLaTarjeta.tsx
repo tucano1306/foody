@@ -111,7 +111,7 @@ export default function MinimoDeLaTarjeta({ tramos, estado, condiciones }: Props
 
       {atraso && (
         <p className="rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-[11px] font-semibold leading-snug text-amber-950">
-          ⚠️ {venceEn !== null && venceEn < 0 ? 'Venció sin cubrir' : 'Si no llega a tiempo'}:
+          {venceEn !== null && venceEn < 0 ? 'Venció sin cubrir' : 'Si no llega a tiempo'}:
           {atraso.cargo != null && <> cargo de <strong>{fmtMoney(atraso.cargo, currency)}</strong></>}
           {atraso.cargo != null && atraso.tasaPenal != null && ' y'}
           {atraso.tasaPenal != null && <> la tasa puede subir al <strong>{atraso.tasaPenal} %</strong></>}

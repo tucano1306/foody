@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useEffect, useRef } from 'react';
 import { motion, useDragControls } from 'framer-motion';
 import { XMarkIcon } from '@heroicons/react/24/solid';
@@ -85,7 +86,7 @@ export default function Hoja({ titulo, subtitulo, emoji, onClose, children, pie 
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="text-lg font-extrabold flex items-center gap-2">
-                  {emoji && <span aria-hidden="true">{emoji}</span>}
+                  {emoji && <span aria-hidden="true"><Icono e={emoji} className="h-4 w-4" /></span>}
                   <span className="truncate">{titulo}</span>
                 </h2>
                 {subtitulo && <p className="t-meta mt-0.5 truncate">{subtitulo}</p>}

@@ -208,7 +208,7 @@ export default function ProductCamera({ onCapture, onClose, onGallery, onSystemC
                   onClick={onGallery}
                   className="px-5 py-3 rounded-xl bg-white/20 text-white font-semibold text-sm transition active:scale-95"
                 >
-                  🖼️ Galería
+                  Galería
                 </button>
               </div>
               <button
@@ -216,7 +216,7 @@ export default function ProductCamera({ onCapture, onClose, onGallery, onSystemC
                 onClick={onSystemCamera}
                 className="px-5 py-2.5 text-white/70 font-medium text-sm transition hover:text-white"
               >
-                📸 Cámara del teléfono
+                Cámara del teléfono
               </button>
             </div>
           )}

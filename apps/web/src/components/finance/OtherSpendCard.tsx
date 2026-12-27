@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { haptic } from '@/lib/haptic';
@@ -51,7 +52,7 @@ export default function OtherSpendCard({ other: o, onChanged }: Props) {
       <div className="flex items-start justify-between gap-3 mb-4">
         <div className="min-w-0">
           <h2 className="text-sm font-black text-black">
-            🍔 Fuera del super
+            Fuera del super
           </h2>
           <p className="text-xs text-slate-500 mt-1">
             {o.countThisMonth > 0
@@ -131,8 +132,8 @@ export default function OtherSpendCard({ other: o, onChanged }: Props) {
           {o.avgMonthly > 0 && (
             <p className="text-xs mt-2.5 text-slate-700">
               {diferencia > 0
-                ? `⚠️ A este ritmo cierras ${fmtMoneyFine(diferencia)} por encima de tu promedio.`
-                : `✅ A este ritmo cierras ${fmtMoneyFine(-diferencia)} por debajo de tu promedio.`}
+                ? `A este ritmo cierras ${fmtMoneyFine(diferencia)} por encima de tu promedio.`
+                : `A este ritmo cierras ${fmtMoneyFine(-diferencia)} por debajo de tu promedio.`}
             </p>
           )}
         </div>
@@ -151,7 +152,7 @@ export default function OtherSpendCard({ other: o, onChanged }: Props) {
                   onClick={() => { haptic(); setOpenKind(k.kind); }}
                   className="flex w-full items-center gap-2.5 rounded-xl -mx-1.5 px-1.5 py-1.5 text-left transition active:scale-[0.99] active:bg-white/70"
                 >
-                  <span className="text-base shrink-0" aria-hidden="true">{meta.emoji}</span>
+                  <span className="text-base shrink-0" aria-hidden="true"><Icono e={meta.emoji} className="h-4 w-4" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2">
                       <span className="text-xs font-bold text-slate-700 truncate">

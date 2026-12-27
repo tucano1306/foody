@@ -376,7 +376,7 @@ function SelectorDeTienda({
                 onClick={() => setEnMapa(true)}
                 className="btn-soft px-4 py-2.5 text-sm font-bold max-w-full truncate"
               >
-                🗺️ Buscar en el mapa
+                Buscar en el mapa
               </button>
             )}
           </div>
@@ -396,7 +396,7 @@ function SelectorDeTienda({
                     activa ? 'bg-[var(--accent-soft)] ring-2 ring-[var(--accent)]' : 'bg-[var(--surface-2)]'
                   }`}
                 >
-                  <span className="shrink-0 text-xl" aria-hidden="true">{kind.emoji}</span>
+                  <span className="shrink-0 text-xl" aria-hidden="true"><Icono e={kind.emoji} className="h-5 w-5" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-bold truncate">{f.tienda.nombre}</span>
                     <span className="block t-meta truncate">

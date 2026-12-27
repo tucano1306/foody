@@ -68,9 +68,9 @@ const CHIP = 'bg-sky-100 text-slate-800';
 export const KIND_META: Record<GoalKind, KindMeta> = {
   trip:      { label: 'Viaje',    emoji: '✈️', gradient: HEADER_GRADIENT, chip: CHIP, ring: '#7d93b0' },
   debt:      { label: 'Deuda',    emoji: '💳', gradient: HEADER_GRADIENT, chip: CHIP, ring: '#3f5f8a' },
-  project:   { label: 'Proyecto', emoji: '🏗️', gradient: HEADER_GRADIENT, chip: CHIP, ring: '#5f628f' },
+  project:   { label: 'Proyecto', emoji: '🏗️', gradient: HEADER_GRADIENT, chip: CHIP, ring: '#56677f' },
   purchase:  { label: 'Compra',   emoji: '🛍️', gradient: HEADER_GRADIENT, chip: CHIP, ring: '#b3c1d3' },
-  emergency: { label: 'Fondo',    emoji: '🛟', gradient: HEADER_GRADIENT, chip: CHIP, ring: '#8486ae' },
+  emergency: { label: 'Fondo',    emoji: '🛟', gradient: HEADER_GRADIENT, chip: CHIP, ring: '#8290a5' },
 };
 
 export interface FeasibilityMeta {
@@ -133,7 +133,7 @@ export const FREQUENCY_LABEL: Record<IncomeFrequency, string> = {
 
 /** Anillo de salud: índigo intenso cuando va bien, lavanda apagada cuando no. */
 export function healthColor(score: number): string {
-  if (score >= 75) return '#1b3a63';
+  if (score >= 75) return 'var(--accent)';
   if (score >= 45) return '#6f89ad';
   return '#c5d0df';
 }

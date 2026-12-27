@@ -1,5 +1,6 @@
 'use client';
 
+import Icono from '@/components/ui/Icono';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -41,18 +42,18 @@ function monthLabel(yyyymm: string): string {
 }
 
 function getBudgetStatus(pct: number | null): { label: string; color: string; bg: string; arc: string } {
-  if (pct === null) return { label: 'Sin límite', color: 'text-slate-500', bg: 'bg-slate-100', arc: '#8f98a5' };
-  if (pct >= 100) return { label: '¡Excedido!', color: 'text-blue-600', bg: 'bg-blue-50', arc: '#3c3f62' };
-  if (pct >= 80) return { label: 'Atención', color: 'text-sky-600', bg: 'bg-sky-50', arc: '#5f628f' };
-  return { label: 'Bajo control', color: 'text-sky-700', bg: 'bg-sky-50', arc: '#2f4d75' };
+  if (pct === null) return { label: 'Sin límite', color: 'text-slate-500', bg: 'bg-slate-100', arc: 'var(--accent)' };
+  if (pct >= 100) return { label: '¡Excedido!', color: 'text-blue-600', bg: 'bg-blue-50', arc: 'var(--accent)' };
+  if (pct >= 80) return { label: 'Atención', color: 'text-sky-600', bg: 'bg-sky-50', arc: 'var(--accent)' };
+  return { label: 'Bajo control', color: 'text-sky-700', bg: 'bg-sky-50', arc: 'var(--accent)' };
 }
 
 /** Game-face for the gauge: relaxed → nervous → on fire. */
 function getGaugeEmoji(pct: number): string {
-  if (pct >= 100) return '🔥';
-  if (pct >= 80) return '😬';
-  if (pct >= 50) return '🙂';
-  return '😎';
+  if (pct >= 100) return '🚨';
+  if (pct >= 80) return '⚠️';
+  if (pct >= 50) return '✅';
+  return '✅';
 }
 
 // SVG arc for the radial progress
@@ -65,7 +66,7 @@ function RadialArc({ pct, color }: { readonly pct: number; readonly color: strin
   return (
     <svg viewBox="0 0 200 200" className="w-full h-full -rotate-90" aria-hidden="true">
       {/* Track */}
-      <circle cx="100" cy="100" r={RADIUS} fill="none" stroke="#dfe3e8" strokeWidth="16" />
+      <circle cx="100" cy="100" r={RADIUS} fill="none" stroke="var(--surface-3)" strokeWidth="16" />
       {/* Progress */}
       <motion.circle
         cx="100"
@@ -84,7 +85,13 @@ function RadialArc({ pct, color }: { readonly pct: number; readonly color: strin
   );
 }
 
-// Mini bar chart for history
+/**
+ * Alto útil de las barras, en píxeles. Antes iba en porcentaje, pero la columna
+ * no tiene alto propio y el navegador lo dejaba en cero: el historial salía sin
+ * barras. Son los 96 de la caja menos las dos líneas de texto.
+ */
+const ALTO_BARRAS = 56;
+
 function HistoryBars({ history, budgetLine, currentKey }: { readonly history: MonthEntry[]; readonly budgetLine: number; readonly currentKey: string }) {
   if (history.length === 0) {
     return (
@@ -102,22 +109,22 @@ function HistoryBars({ history, budgetLine, currentKey }: { readonly history: Mo
         const isCurrent = h.month === currentKey;
         return (
           <div key={h.month} className="flex flex-col items-center gap-1 flex-1 min-w-0">
-            <span className={`text-[11px] tabular-nums ${isCurrent ? 'font-bold text-slate-700' : 'font-semibold text-slate-500'}`}>{fmt(h.total)}</span>
+            <span className={`relative z-10 rounded bg-[var(--surface)] px-1 text-[11px] leading-4 tabular-nums ${isCurrent ? 'font-bold text-slate-700' : 'font-semibold text-slate-500'}`}>{fmt(h.total)}</span>
             <motion.div
-              className={`w-full rounded-t-md ${overBudget ? 'bg-blue-400' : isCurrent ? 'bg-sky-500' : 'bg-sky-400'}`}
+              className={`w-full rounded-t-md ${overBudget ? 'bg-[var(--accent)]' : 'bg-brand-200 dark:bg-navy-500'}`}
               style={{ height: 0 }}
-              animate={{ height: `${Math.max(heightPct, 4)}%` }}
+              animate={{ height: (Math.max(heightPct, 4) / 100) * ALTO_BARRAS }}
               transition={{ duration: 0.7, delay: 0.05 * history.indexOf(h), ease: 'easeOut' }}
             />
-            <span className={`text-[11px] ${isCurrent ? 'font-bold text-sky-700' : 'text-slate-400'}`}>
-              {monthLabel(h.month)}{isCurrent ? ' ✦' : ''}
+            <span className={`text-[11px] leading-4 ${isCurrent ? 'font-bold text-sky-700' : 'text-slate-400'}`}>
+              {monthLabel(h.month)}
             </span>
           </div>
         );
       })}
       {/* budget line marker */}
       {budgetLine > 0 && (
-        <div className="absolute inset-x-4" style={{ bottom: `${(budgetLine / max) * 96}px` }}>
+        <div className="absolute inset-x-4" style={{ bottom: 20 + (budgetLine / max) * ALTO_BARRAS }}>
           <div className="border-t border-dashed border-sky-400 w-full" />
         </div>
       )}
@@ -177,7 +184,7 @@ function EditBudgetDialog({
         transition={{ type: 'spring', stiffness: 380, damping: 28 }}
         className="relative w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl p-6"
       >
-        <h2 className="text-lg font-bold text-slate-800 mb-1">🎯 Presupuesto mensual</h2>
+        <h2 className="text-lg font-bold text-slate-800 mb-1">Presupuesto mensual</h2>
         <p className="text-sm text-slate-500 mb-5">
           Establece cuánto quieres gastar en el supermercado cada mes.
         </p>
@@ -206,7 +213,7 @@ function EditBudgetDialog({
             onClick={useSuggestion}
             className="w-full text-sm text-sky-700 bg-sky-50 border border-sky-200 rounded-xl px-3 py-2 mb-5 hover:bg-sky-100 transition text-left flex items-center gap-2"
           >
-            <span>💡</span>
+            <span><Icono e="💡" className="h-4 w-4" /></span>
             <span>
               Tu promedio de los últimos meses es <strong>{fmt(suggestion)}</strong> — usar como base
             </span>
@@ -277,7 +284,7 @@ export default function BudgetView({ initialData, initialScope = 'all' }: Props)
     });
     // Setting a goal deserves a mini celebration
     playSound('levelup');
-    burstAt(window.innerWidth / 2, window.innerHeight / 3, ['🎯', '💰', '✨']);
+    burstAt(window.innerWidth / 2, window.innerHeight / 3);
     setEditing(false);
     await refresh();
   }
@@ -316,15 +323,15 @@ export default function BudgetView({ initialData, initialScope = 'all' }: Props)
       <div className="bg-linear-to-br from-brand-700 to-brand-500 text-white rounded-2xl p-5 shadow-lg">
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="text-xl font-bold">💰 Presupuesto</h1>
-            <p className="text-white/70 text-sm mt-0.5 capitalize">{currentMonth}</p>
+            <h1 className="text-xl font-bold">Presupuesto</h1>
+            <p className="text-white/70 text-sm mt-0.5 first-letter:uppercase">{currentMonth}</p>
           </div>
           <button
             type="button"
             onClick={() => { setEditing(true); haptic(12); }}
             className="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-xl text-xs font-semibold transition"
           >
-            ✏️ {data.monthlyLimit > 0 ? 'Editar' : 'Establecer límite'}
+            {data.monthlyLimit > 0 ? 'Editar' : 'Establecer límite'}
           </button>
         </div>
       </div>
@@ -335,7 +342,7 @@ export default function BudgetView({ initialData, initialScope = 'all' }: Props)
         onClick={() => haptic(10)}
         className="group flex items-center gap-3 rounded-2xl border border-sky-200 dark:border-white/10 bg-linear-to-r from-sky-100 to-blue-100 dark:from-sky-500/10 dark:to-blue-500/5 p-4 transition hover:shadow-md"
       >
-        <span className="text-2xl shrink-0" aria-hidden="true">🧭</span>
+        <span className="text-2xl shrink-0" aria-hidden="true"><Icono e="🧭" className="h-6 w-6" /></span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold text-black dark:text-white">
             ¿Tienes un viaje, una deuda o un proyecto?
@@ -354,7 +361,7 @@ export default function BudgetView({ initialData, initialScope = 'all' }: Props)
           <div className="relative w-36 h-36 shrink-0">
             {figures.percentUsed === null ? (
               <svg viewBox="0 0 200 200" className="w-full h-full -rotate-90" aria-hidden="true">
-                <circle cx="100" cy="100" r={RADIUS} fill="none" stroke="#dfe3e8" strokeWidth="16" />
+                <circle cx="100" cy="100" r={RADIUS} fill="none" stroke="var(--surface-3)" strokeWidth="16" />
               </svg>
             ) : (
               <RadialArc pct={figures.percentUsed} color={status.arc} />
@@ -369,7 +376,7 @@ export default function BudgetView({ initialData, initialScope = 'all' }: Props)
                   className="text-lg leading-none mb-0.5"
                   aria-hidden="true"
                 >
-                  {getGaugeEmoji(figures.percentUsed)}
+                  <Icono e={getGaugeEmoji(figures.percentUsed)} />
                 </motion.span>
               )}
               <motion.span
@@ -393,9 +400,6 @@ export default function BudgetView({ initialData, initialScope = 'all' }: Props)
           {/* Stats column */}
           <div className="flex-1 space-y-3">
             <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${status.bg} ${status.color}${figures.percentUsed !== null && figures.percentUsed >= 100 ? ' animate-shake' : ''}`}>
-              {figures.percentUsed !== null && figures.percentUsed >= 100 && '🚨 '}
-              {figures.percentUsed !== null && figures.percentUsed >= 80 && figures.percentUsed < 100 && '⚠️ '}
-              {(figures.percentUsed === null || figures.percentUsed < 80) && '✅ '}
               {status.label}
             </div>
 
@@ -443,13 +447,6 @@ export default function BudgetView({ initialData, initialScope = 'all' }: Props)
                 animate={{ width: `${Math.min(figures.percentUsed, 100)}%` }}
                 transition={{ duration: 1, ease: [0.22, 0.61, 0.36, 1] }}
               />
-              <span
-                aria-hidden="true"
-                className="absolute top-1/2 -translate-y-1/2 text-sm leading-none drop-shadow-sm transition-all duration-1000 ease-out"
-                style={{ left: `calc(${Math.min(Math.max(figures.percentUsed, 1), 97)}% - 7px)` }}
-              >
-                {figures.percentUsed >= 100 ? '🔥' : '💰'}
-              </span>
             </div>
             <div className="flex justify-between mt-1">
               <span className="text-[11px] text-slate-400">$0</span>
@@ -478,7 +475,7 @@ export default function BudgetView({ initialData, initialScope = 'all' }: Props)
       {/* ─── History bars ──────────────────────────────────────────────────────── */}
       <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-sm font-bold text-slate-700">📊 Historial de gasto</h2>
+          <h2 className="text-sm font-bold text-slate-700">Historial de gasto</h2>
           {loading && (
             <span className="text-xs text-slate-400 animate-pulse">Actualizando…</span>
           )}
@@ -488,7 +485,7 @@ export default function BudgetView({ initialData, initialScope = 'all' }: Props)
         </div>
         {data.monthlyLimit > 0 && historyWithCurrent.some((h) => h.total > 0) && (
           <p className="text-[11px] text-slate-400 mt-2 text-center">
-            Barras rojas = meses que superaron el límite de {fmt(data.monthlyLimit)}
+            Las barras más marcadas son los meses que pasaron de {fmt(data.monthlyLimit)}
           </p>
         )}
       </div>
@@ -525,7 +522,7 @@ function BudgetTip({
   if (pct >= 100) {
     return (
       <div className="flex gap-3 bg-blue-50 border border-blue-200 rounded-2xl p-4">
-        <span className="text-2xl shrink-0">🚨</span>
+        <span className="text-2xl shrink-0"><Icono e="🚨" className="h-6 w-6" /></span>
         <div>
           <p className="text-sm font-bold text-blue-700">Presupuesto excedido</p>
           <p className="text-xs text-blue-600 mt-0.5">
@@ -538,7 +535,7 @@ function BudgetTip({
   if (pct >= 80) {
     return (
       <div className="flex gap-3 bg-sky-50 border border-sky-200 rounded-2xl p-4">
-        <span className="text-2xl shrink-0">⚠️</span>
+        <span className="text-2xl shrink-0"><Icono e="⚠️" className="h-6 w-6" /></span>
         <div>
           <p className="text-sm font-bold text-sky-700">Cerca del límite</p>
           <p className="text-xs text-sky-600 mt-0.5">
@@ -551,7 +548,7 @@ function BudgetTip({
   if (pct < 50 && avgMonthly > 0) {
     return (
       <div className="flex gap-3 bg-sky-50 border border-sky-200 rounded-2xl p-4">
-        <span className="text-2xl shrink-0">✅</span>
+        <span className="text-2xl shrink-0"><Icono e="✅" className="h-6 w-6" /></span>
         <div>
           <p className="text-sm font-bold text-sky-700">¡Vas muy bien!</p>
           <p className="text-xs text-sky-600 mt-0.5">

@@ -151,7 +151,7 @@ describe('TiendaSheet: «📍 Estoy aquí»', () => {
       json({ id: 'p2', nombre: 'Publix', direccion: '9000 Biscayne Blvd, Miami', lat: 25.9, lng: -80.2 }, 201);
     const { onCambio, hoja } = abrirHoja(leida(25.9, -80.2));
 
-    fireEvent.click(within(hoja).getByRole('button', { name: '📍 Estoy aquí' }));
+    fireEvent.click(within(hoja).getByRole('button', { name: 'Estoy aquí' }));
 
     await waitFor(() => expect(onCambio).toHaveBeenCalled());
     const post = llamadas.find((l) => l.method === 'POST');
@@ -166,14 +166,14 @@ describe('TiendaSheet: «📍 Estoy aquí»', () => {
     respuestas['GET /api/proxy/stores/reverse'] = () => json({ message: 'El buscador no responde ahora' }, 502);
     respuestas['POST /api/proxy/stores'] = () => json({ id: 'p2', nombre: 'Publix', direccion: null, lat: 25.9, lng: -80.2 }, 201);
     const { onCambio, hoja } = abrirHoja(leida(25.9, -80.2));
-    fireEvent.click(within(hoja).getByRole('button', { name: '📍 Estoy aquí' }));
+    fireEvent.click(within(hoja).getByRole('button', { name: 'Estoy aquí' }));
     await waitFor(() => expect(onCambio).toHaveBeenCalled());
     expect(llamadas.find((l) => l.method === 'POST')?.body).toMatchObject({ address: null });
   });
 
   it('a menos de 100 m de una que ya está, no la duplica', async () => {
     const { onCambio, hoja } = abrirHoja(leida(26.0005, -80.3)); // ~55 m
-    fireEvent.click(within(hoja).getByRole('button', { name: '📍 Estoy aquí' }));
+    fireEvent.click(within(hoja).getByRole('button', { name: 'Estoy aquí' }));
     expect(await screen.findByText('Esta ya estaba guardada')).toBeInTheDocument();
     expect(llamadas).toHaveLength(0);
     expect(onCambio).not.toHaveBeenCalled();
@@ -181,14 +181,14 @@ describe('TiendaSheet: «📍 Estoy aquí»', () => {
 
   it('con un GPS impreciso no guarda nada', async () => {
     const { hoja } = abrirHoja(leida(25.9, -80.2, 650));
-    fireEvent.click(within(hoja).getByRole('button', { name: '📍 Estoy aquí' }));
+    fireEvent.click(within(hoja).getByRole('button', { name: 'Estoy aquí' }));
     expect(await screen.findByText(/El GPS aún no te ubica bien/)).toBeInTheDocument();
     expect(llamadas).toHaveLength(0);
   });
 
   it('sin permiso, lo dice en una línea', async () => {
     const { hoja } = abrirHoja(async () => ({ ok: false, motivo: 'denegada' }));
-    fireEvent.click(within(hoja).getByRole('button', { name: '📍 Estoy aquí' }));
+    fireEvent.click(within(hoja).getByRole('button', { name: 'Estoy aquí' }));
     expect(await screen.findByText('Foody no tiene permiso para ver tu ubicación')).toBeInTheDocument();
     expect(llamadas).toHaveLength(0);
   });

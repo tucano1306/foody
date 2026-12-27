@@ -140,21 +140,21 @@ describe('PaymentCard — los atrasos se ven aunque el mes esté pagado', () => 
   it('este mes cobrado y el anterior sin registrar: la tarjeta enseña el atraso', () => {
     montar(luz());
     expect(screen.getByText('✓ Pagado este mes')).toBeInTheDocument();
-    expect(screen.getByText('🚨 Ya llevas acumulado')).toBeInTheDocument();
+    expect(screen.getByText('Ya llevas acumulado')).toBeInTheDocument();
     expect(screen.getByText('1 mes sin pagar: nov')).toBeInTheDocument();
     // No es un pago pendiente de este mes: sin los botones rápidos.
-    expect(screen.queryByRole('button', { name: '✅ Pagado' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Pagado' })).not.toBeInTheDocument();
   });
 
   it('sin atrasos, nada que enseñar', () => {
     montar(luz({ unpaidMonths: [], missedMonths: 0, accumulatedDebt: 0 }));
-    expect(screen.queryByText('🚨 Ya llevas acumulado')).not.toBeInTheDocument();
+    expect(screen.queryByText('Ya llevas acumulado')).not.toBeInTheDocument();
   });
 
   it('fuera de su mes, el atraso también se ve', () => {
     vi.setSystemTime(new Date(2026, 11, 1, 12));
     montar(seguro({ unpaidMonths: [{ month: 10, year: 2026 }], missedMonths: 1, accumulatedDebt: 40 }));
-    expect(screen.getByText('🚨 Ya llevas acumulado')).toBeInTheDocument();
+    expect(screen.getByText('Ya llevas acumulado')).toBeInTheDocument();
     expect(screen.getByText('1 mes sin pagar: oct')).toBeInTheDocument();
   });
 });
@@ -162,7 +162,7 @@ describe('PaymentCard — los atrasos se ven aunque el mes esté pagado', () => 
 describe('PaymentDetailSheet — pagar el atraso con el mes ya pagado', () => {
   it('la hoja enseña lo acumulado y el botón paga ese mes, no desmarca este', async () => {
     abrirHoja(luz());
-    expect(await screen.findByText('🚨 Acumulado')).toBeInTheDocument();
+    expect(await screen.findByText('Acumulado')).toBeInTheDocument();
     expect(screen.getByText('Pagado este mes')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '↩ Desmarcar como pagado' })).not.toBeInTheDocument();
 
@@ -188,7 +188,7 @@ describe('PaymentDetailSheet — pagar el atraso con el mes ya pagado', () => {
 
     await waitFor(() => expect(onUpdated).toHaveBeenCalled());
     expect(ultimo(onUpdated)).toMatchObject({ isPaidThisMonth: true, unpaidMonths: [], missedMonths: 0, accumulatedDebt: 0 });
-    expect(screen.queryByText('🚨 Ya llevas acumulado')).not.toBeInTheDocument();
+    expect(screen.queryByText('Ya llevas acumulado')).not.toBeInTheDocument();
     // Sin atrasos y con el mes pagado, el botón vuelve a ser el gris de deshacer.
     expect(await screen.findByRole('button', { name: '↩ Desmarcar como pagado' })).not.toHaveClass('bg-sky-500');
   });
@@ -205,7 +205,7 @@ describe('PaymentDetailSheet — el historial mueve lo que dice la hoja', () => 
     expect(await screen.findByText('Abril 2027 pagado por adelantado')).toBeInTheDocument();
 
     fireEvent.click(await screen.findByRole('button', { name: /Abr 2027/ }));
-    fireEvent.click(screen.getByRole('button', { name: '🗑 Eliminar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar registro' }));
     fireEvent.click(screen.getByRole('button', { name: '¿Seguro? Sí, eliminar' }));
 
     expect(await screen.findByText('No toca este mes')).toBeInTheDocument();
@@ -253,7 +253,7 @@ describe('PaymentDetailSheet — el historial mueve lo que dice la hoja', () => 
     expect(await screen.findByText('Pagado este mes')).toBeInTheDocument();
 
     fireEvent.click(await screen.findByRole('button', { name: /Dic 2026/ }));
-    fireEvent.click(screen.getByRole('button', { name: '🗑 Eliminar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar registro' }));
     fireEvent.click(screen.getByRole('button', { name: '¿Seguro? Sí, eliminar' }));
 
     expect(await screen.findByText('Abril 2027 pagado por adelantado')).toBeInTheDocument();

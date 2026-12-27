@@ -1,3 +1,4 @@
+import Icono from '@/components/ui/Icono';
 import { api } from '@/lib/api';
 
 function formatMoney(value: number): string {
@@ -56,7 +57,7 @@ export default async function FoodSpendingComparison() {
     <section className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex flex-col gap-3">
       <div>
         <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
-          📊 Gastos de comida
+          Gastos de comida
         </h2>
         <p className="text-xs text-slate-500 mt-0.5">Mes actual vs anterior</p>
       </div>
@@ -76,7 +77,7 @@ export default async function FoodSpendingComparison() {
 
       {pct !== null && (
         <div className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold ${getTrendCls(isDown, isUp)}`}>
-          <span className="text-lg leading-none">{getTrendEmoji(isDown, isUp)}</span>
+          <span className="text-lg leading-none"><Icono e={getTrendEmoji(isDown, isUp)} /></span>
           <span>{getTrendText(isDown, isUp, pct)}</span>
         </div>
       )}

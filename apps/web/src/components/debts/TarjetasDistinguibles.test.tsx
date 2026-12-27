@@ -109,9 +109,9 @@ describe('el sello de cada cuenta', () => {
     ['mortgage', '🏠'],
     ['personal', '🤝'],
     ['other', '📄'],
-  ] as const)('un %s lleva su emoji y no un plástico', (kind, emoji) => {
+  ] as const)('un %s lleva su icono y no un plástico', (kind, emoji) => {
     const { container } = render(<ChipDeCuenta ultimos={null} kind={kind} />);
     expect(container.querySelector('[data-chip-cuenta]')).toBeNull();
-    expect(container).toHaveTextContent(emoji);
+    expect(container.querySelector('[data-icono]')).toHaveAttribute('data-icono', emoji);
   });
 });
