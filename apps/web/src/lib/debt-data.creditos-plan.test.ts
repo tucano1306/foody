@@ -90,4 +90,11 @@ describe('listCreditsForPlan — lo que el Plan necesita de cada crédito', () =
     expect(c).not.toHaveProperty('minFloor');
     expect(c).not.toHaveProperty('minIncludesInterest');
   });
+
+  it('cuenta los vencimientos que caben, como Deudas, y no los meses de calendario', async () => {
+    // El 24 de diciembre el vencimiento del 22 ya pasó: hasta el 25 de enero
+    // solo cabe el del 22 de enero. El Plan pedía la mitad, $4,500.
+    const [c] = await listCreditsForPlan('u1', new Date(2026, 11, 24, 12));
+    expect(c.installment).toBe(9000);
+  });
 });

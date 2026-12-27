@@ -99,7 +99,7 @@ function payload(goals: FinanceGoal[]): FinancePlanPayload {
     history: [],
     payments: [],
     credits,
-    ahorro: null,
+    settledCredits: [], ahorro: null,
   };
 }
 

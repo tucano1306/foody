@@ -17,6 +17,7 @@ import type { DuplicateSuspect } from './duplicate-obligations';
 import type { TipoDePromo } from './condiciones-credito';
 import { cuotasHastaLaFecha } from './debt-engine';
 import { avisoDePromo, promoRisk } from './debt-promo';
+import { cuotaDelMes } from './cuota-del-mes';
 import { personalGroceryInsight, type BaselineSource, type GroceryInsight } from './grocery-insights';
 import { personalOtherSpend, type OtherSpendInsight } from './other-spend';
 import {
@@ -119,6 +120,13 @@ export interface FinanceGoal {
    * cuanto el usuario escribe su propia fecha: esa es una decisión suya.
    */
   dateFollowsDebt?: boolean;
+  /**
+   * Lo aportado a esta meta en el mes en curso (aportes menos retiros).
+   *
+   * Ese dinero ya no está para repartir. Sin él, aportar bajaba lo que pedía
+   * la meta y el plan volvía a ofrecer como «sin asignar» lo recién apartado.
+   */
+  contributedThisMonth?: number;
 }
 
 /** Lo que hace falta saber de una deuda para alimentar la meta que la persigue. */
@@ -188,6 +196,16 @@ export interface FixedPaymentInput {
   accumulatedDebt: number;
   /** 0-100: qué parte de este pago corresponde al negocio. */
   businessShare?: number;
+  /**
+   * Lo que se cobra CADA VEZ, que no es `amount`: un semestral de $600 cuesta
+   * $100 al mes, pero el día del cobro hacen falta los $600. Lo usa el reparto
+   * de un cheque (`reparto-cheque.ts`).
+   */
+  chargeAmount?: number;
+  /** YYYY-MM-DD del próximo cobro sin pagar que aún no ha vencido. */
+  nextChargeOn?: string | null;
+  /** Se cobra a una tarjeta de crédito: no sale de la cuenta ese día. */
+  onCreditCard?: boolean;
 }
 
 /**
@@ -246,6 +264,21 @@ export interface CreditInput {
   openedAt?: string | null;
   /** Día del mes en que vence: cuántas cuotas caben antes del fin del 0 %. */
   dueDay?: number | null;
+  /** Lo abonado en el mes en curso (ver `cuota-del-mes.ts`). */
+  paidThisMonth?: number;
+}
+
+/**
+ * Una deuda que ya no tiene cuota —se liquidó— pero a la que se abonó este mes.
+ * Va aparte de `credits` porque no se debe nada: solo cuenta el dinero que
+ * salió, que sin esto volvía a parecer libre.
+ */
+export interface SettledCreditInput {
+  id: string;
+  name: string;
+  paidThisMonth: number;
+  /** 0-100: qué parte era del negocio. */
+  businessShare?: number;
 }
 
 export interface PlanInput {
@@ -254,6 +287,8 @@ export interface PlanInput {
   fixedPayments: readonly FixedPaymentInput[];
   /** Tarjetas y créditos de la sección Deudas y Créditos. */
   credits?: readonly CreditInput[];
+  /** Las deudas liquidadas a las que se abonó este mes. */
+  settledCredits?: readonly SettledCreditInput[];
   /**
    * Estimado mensual de super que resta el plan. Sale de las compras reales
    * (`groceries.baseline`); solo cae al límite del presupuesto cuando todavía
@@ -332,13 +367,20 @@ export interface CashFlow {
   otherExpenses: number;
   /** De `otherExpenses`, lo ya gastado este mes. Mismo motivo que `groceriesSpent`. */
   otherSpent: number;
-  /** Suma de las cuotas de tarjetas y créditos: lo que el plan les aparta. */
+  /**
+   * Lo que tarjetas y créditos se llevan este mes: lo ya abonado más lo que
+   * falta de sus cuotas.
+   */
   creditPayments: number;
   /**
-   * De esas cuotas, lo que EXIGE el banco: los mínimos de las tarjetas y la
-   * cuota de un préstamo, que ya es la del contrato.
+   * De eso, lo que ya no se puede decidir: lo abonado y lo que falta de lo que
+   * EXIGE el banco (los mínimos, y la cuota de un préstamo).
    */
   creditMinimums: number;
+  /** Lo abonado este mes, a tarjetas vivas y a las que se liquidaron. */
+  creditPaid: number;
+  /** De lo abonado, lo que pasó de los mínimos: una decisión, no un gasto. */
+  creditPaidExtra: number;
   /**
    * El resto de las cuotas: lo que el usuario decidió abonar DE MÁS para
    * liquidar antes —casi siempre, llegar a cero antes de que acabe un 0 %—.
@@ -361,13 +403,15 @@ export interface CashFlow {
   debtCatchUp: number;
   /** Lo que queda para metas después de la reserva de deuda. */
   goalsBudget: number;
-  /** Suma efectivamente asignada a metas. */
+  /** Lo ya aportado este mes a metas de ahorro. Sale de `goalsBudget`. */
+  goalsContributed: number;
+  /** Suma efectivamente asignada a metas, lo ya aportado incluido. */
   allocatedToGoals: number;
   /** Colchón que sobra tras cubrir metas. */
   unallocated: number;
   /**
-   * Lo libre tras lo que pide el mes (`afterObligations`) sobre el ingreso,
-   * hasta 1. 0 si no hay ingreso registrado.
+   * Lo libre tras lo que pide el mes (`afterObligations`, sin descontar lo
+   * abonado de más) sobre el ingreso, hasta 1. 0 si no hay ingreso registrado.
    *
    * Sobre lo que PIDE el mes y no sobre `available`: lo que se abona de más a
    * una tarjeta es, como una meta, un destino del dinero libre y no falta de
@@ -664,7 +708,7 @@ export function totalMonthlyIncome(
 }
 
 /** ¿Esa fecha YYYY-MM-DD cae en el mes de `now`? */
-function landsInMonth(dateKey: string | null | undefined, now: Date): boolean {
+export function landsInMonth(dateKey: string | null | undefined, now: Date): boolean {
   const m = (dateKey ?? '').match(/^(\d{4})-(\d{2})/);
   if (!m) return false;
   return Number(m[1]) === now.getFullYear() && Number(m[2]) === now.getMonth() + 1;
@@ -823,9 +867,21 @@ function projectGoal(goal: FinanceGoal, now: Date): GoalProjection {
   };
 }
 
-/** Reparte `goalsBudget` entre las metas activas por orden de atención. */
-function allocate(projections: GoalProjection[], goalsBudget: number, overrides: Map<string, number | null>): number {
-  let pool = Math.max(0, goalsBudget);
+/**
+ * Reparte `goalsBudget` entre las metas activas por orden de atención.
+ *
+ * Lo ya aportado este mes (`aportado`) sale primero, sea cual sea el orden: ese
+ * dinero no se puede asignar otra vez. Cuenta como parte de lo que la meta pedía
+ * este mes, así que solo recibe lo que le falte.
+ */
+function allocate(
+  projections: GoalProjection[],
+  goalsBudget: number,
+  overrides: Map<string, number | null>,
+  aportado: ReadonlyMap<string, number>,
+): number {
+  const yaAportado = [...aportado.values()].reduce((s, n) => s + n, 0);
+  let pool = Math.max(0, goalsBudget - yaAportado);
   for (const p of projections) {
     if (p.status !== 'active' || p.remaining <= 0) continue;
     // La que se paga con la cuota de su tarjeta no toca el dinero libre: esa
@@ -835,9 +891,15 @@ function allocate(projections: GoalProjection[], goalsBudget: number, overrides:
       continue;
     }
     const override = overrides.get(p.goalId);
-    const want = override != null && override > 0 ? override : p.requiredMonthly;
-    const alloc = Math.min(want, pool);
-    p.allocatedMonthly = round2(alloc);
+    const hecho = aportado.get(p.goalId) ?? 0;
+    // Lo que pedía ANTES del aporte: la cuota de ahora sale de lo que falta ya
+    // rebajado, y descontarle el aporte otra vez lo contaría doble.
+    const pedia = p.requiredMonthly * (1 + hecho / p.remaining);
+    const want = override != null && override > 0 ? override : pedia;
+    // Nunca más de lo que falta: un aporte fijo de $300 a una meta a la que le
+    // faltan $50 apartaba $250 que no iban a ningún sitio.
+    const alloc = Math.min(Math.max(0, want - hecho), p.remaining, pool);
+    p.allocatedMonthly = round2(alloc + hecho);
     pool = round2(pool - alloc);
   }
   return pool;
@@ -893,18 +955,12 @@ function finishProjection(p: GoalProjection, now: Date, goalsBudget: number): vo
  * el recibo, el dinero vuelve a salir por la cuota y contarlo sería hacerlo
  * desaparecer del plan — el error contrario, y más difícil de detectar.
  */
-function isCoveredByPayment(
-  credit: CreditInput,
+export function isCoveredByPayment(
+  credit: Pick<CreditInput, 'linkedPaymentId'>,
   fixedPayments: readonly FixedPaymentInput[],
 ): boolean {
   if (!credit.linkedPaymentId) return false;
   return fixedPayments.some((p) => p.id === credit.linkedPaymentId);
-}
-
-/** Lo que el banco exige de un crédito, sin pasar de su cuota. */
-function minimoExigido(c: CreditInput): number {
-  const cuota = Math.max(0, c.installment);
-  return Math.min(cuota, Math.max(0, c.minimumPayment ?? cuota));
 }
 
 function buildDebtOverview(
@@ -1022,7 +1078,16 @@ function buildScopeBreakdown(input: PlanInput, groceries: number, otherExpenses:
     // reparte otra vez, o el negocio parecería gastar el doble. Era justo lo
     // que pasaba: $2.135 de pagos fijos + $845 de la misma cuota = $2.980.
     if (isCoveredByPayment(c, input.fixedPayments)) continue;
-    const split = splitAmount(Math.max(0, c.installment), share);
+    // Lo del mes, abonos incluidos: la misma cifra que resta el flujo.
+    const mes = cuotaDelMes(c, input.now ?? new Date());
+    const split = splitAmount(mes.abonado + mes.faltaCuota, share);
+    personal.creditPayments += split.personal;
+    business.creditPayments += split.business;
+  }
+  for (const c of input.settledCredits ?? []) {
+    const share = normalizeShare(c.businessShare);
+    if (share > 0) anyBusiness = true;
+    const split = splitAmount(Math.max(0, c.paidThisMonth), share);
     personal.creditPayments += split.personal;
     business.creditPayments += split.business;
   }
@@ -1083,6 +1148,7 @@ export function personalOnlyInput(input: PlanInput): PlanInput {
         ...p,
         amount: splitAmount(p.amount, share).personal,
         accumulatedDebt,
+        ...(p.chargeAmount !== undefined ? { chargeAmount: splitAmount(p.chargeAmount, share).personal } : {}),
         missedMonths: accumulatedDebt > 0 ? p.missedMonths : 0,
         businessShare: 0,
       };
@@ -1106,9 +1172,17 @@ export function personalOnlyInput(input: PlanInput): PlanInput {
         ...(c.minimumPayment !== undefined
           ? { minimumPayment: splitAmount(c.minimumPayment, share).personal }
           : {}),
+        ...(c.paidThisMonth !== undefined
+          ? { paidThisMonth: splitAmount(c.paidThisMonth, share).personal }
+          : {}),
         businessShare: 0,
       };
     }),
+    settledCredits: (input.settledCredits ?? []).map((c) => ({
+      ...c,
+      paidThisMonth: splitAmount(c.paidThisMonth, normalizeShare(c.businessShare)).personal,
+      businessShare: 0,
+    })),
     // El super también: si parte de la compra era del negocio, esa parte sale
     // del plan personal igual que un pago fijo del negocio.
     groceriesMonthly: splitAmount(
@@ -1206,6 +1280,18 @@ function distributePoints(raw: readonly number[], total: number): number[] {
 }
 
 /**
+ * Lo libre del mes antes de lo que el usuario decidió: `afterObligations` sin
+ * descontar lo que ya abonó de más a sus tarjetas.
+ *
+ * Es lo que miden la nota y la alarma de «sale más de lo que entra». Con lo
+ * abonado de más dentro, liquidar una tarjeta hundía la salud y el consejero lo
+ * contaba como un mes que no cierra.
+ */
+function libreAntesDeDecidir(cash: Pick<CashFlow, 'afterObligations' | 'creditPaidExtra'>): number {
+  return round2(cash.afterObligations + cash.creditPaidExtra);
+}
+
+/**
  * Salud financiera 0–100, desglosada. Tres partes: flujo libre sobre el
  * ingreso (40), ausencia de deuda vencida (30) y metas que van a tiempo (30).
  *
@@ -1270,6 +1356,12 @@ export function explainHealthScore(
   const [flowPts, debtPts, goalPts] = distributePoints([flowRaw, debtRaw, goalsRaw], score);
 
   const ratePct = Math.round(cash.savingsRate * 100);
+  // Lo abonado de más a una tarjeta es una decisión, como una meta: la nota no
+  // baja por liquidar antes, y la frase lo dice para que la cifra cuadre.
+  const libre = libreAntesDeDecidir(cash);
+  const sinLoAbonado = cash.creditPaidExtra >= 0.5
+    ? ` Sin contar los ${money(cash.creditPaidExtra)} que abonaste de más a tarjetas.`
+    : '';
   const healthyAmount = cash.monthlyIncome * HEALTHY_SAVINGS_RATE;
 
   const flow: HealthPart = {
@@ -1281,11 +1373,11 @@ export function explainHealthScore(
     ratio: flowRaw / 40,
     // Con ingreso suelto, «falta» a mitad de mes son cheques que no han
     // llegado: se dice así, no como un mes que no cierra.
-    detail: cash.afterObligations < 0
+    detail: (libre < 0
       ? cash.variableIncome
-        ? `Van cobrados ${money(cash.monthlyIncome)}: faltan ${money(Math.abs(cash.afterObligations))} por cobrar para cubrir lo que pide el mes.`
-        : `Lo que pide el mes pasa de lo que entra en ${money(Math.abs(cash.afterObligations))}: no queda nada libre.`
-      : `Te queda libre el ${ratePct} % de lo que entra (${money(cash.afterObligations)} de ${money(cash.monthlyIncome)}).`,
+        ? `Van cobrados ${money(cash.monthlyIncome)}: faltan ${money(Math.abs(libre))} por cobrar para cubrir lo que pide el mes.`
+        : `Lo que pide el mes pasa de lo que entra en ${money(Math.abs(libre))}: no queda nada libre.`
+      : `Te queda libre el ${ratePct} % de lo que entra (${money(libre)} de ${money(cash.monthlyIncome)}).`) + sinLoAbonado,
     hint: flowRaw >= 40
       ? null
       : `Los 40 puntos son al quedarte con el 20 % — ${money(healthyAmount)} al mes.`,
@@ -1626,14 +1718,16 @@ function adviceForCashFlow(cash: CashFlow, goals: readonly GoalProjection[], out
   // «Ingresos», que se vuelve la acción principal justo en este caso.
   if (cash.monthlyIncome <= 0 || cash.variableIncome) return;
 
-  if (cash.afterObligations < 0) {
-    const falta = Math.abs(cash.afterObligations);
+  const libre = libreAntesDeDecidir(cash);
+  if (libre < 0) {
+    const falta = Math.abs(libre);
     const paradas = goals.filter(aceptaAportes).map((g) => g.name);
     const figures: AdviceFigure[] = [{ label: 'Entra', value: money(cash.monthlyIncome) }];
     if (cash.fixedPayments > 0) figures.push({ label: 'Pagos fijos', value: money(cash.fixedPayments) });
     if (cash.groceriesEstimate > 0) figures.push({ label: 'Super', value: money(cash.groceriesEstimate) });
     if (cash.otherExpenses > 0) figures.push({ label: 'Fuera del super', value: money(cash.otherExpenses) });
-    if (cash.creditMinimums > 0) figures.push({ label: 'Mínimos de tarjetas y créditos', value: money(cash.creditMinimums) });
+    const minimos = cash.creditMinimums - cash.creditPaidExtra;
+    if (minimos > 0) figures.push({ label: 'Mínimos de tarjetas y créditos', value: money(minimos) });
     figures.push({ label: 'Falta', value: money(falta) });
 
     out.push({
@@ -1656,15 +1750,16 @@ function adviceForCashFlow(cash: CashFlow, goals: readonly GoalProjection[], out
   // más de lo que hay, y se arregla en Deudas.
   if (cash.available < 0) {
     const falta = Math.abs(cash.available);
+    const deMas = cash.creditPlanExtra + cash.creditPaidExtra;
     out.push({
       id: 'plan-exceeds-month',
       tone: 'warning',
       icon: '💳',
       title: `Tus abonos de más a tarjetas pasan el mes por ${money(falta)}`,
-      body: `Cubierto lo que pide el mes quedan ${money(cash.afterObligations)}, y tu plan abona ${money(cash.creditPlanExtra)}.`,
+      body: `Cubierto lo que pide el mes quedan ${money(libre)}, y tus abonos de más suman ${money(deMas)}.`,
       figures: [
-        { label: 'Libre tras lo que pide el mes', value: money(cash.afterObligations) },
-        { label: 'Abonos de más a tarjetas', value: money(cash.creditPlanExtra) },
+        { label: 'Libre tras lo que pide el mes', value: money(libre) },
+        { label: 'Abonos de más a tarjetas', value: money(deMas) },
         { label: 'Falta', value: money(falta) },
       ],
       action: { label: 'Ver mis deudas', kind: 'open_debts' },
@@ -2139,10 +2234,16 @@ export function buildFinancePlan(input: PlanInput): FinancePlan {
   // La cuota enlazada a un pago mensual ya está dentro de `fixedPayments`:
   // sumarla otra vez es el doble conteo que inflaba el gasto del mes.
   const enElPlan = credits.filter((c) => !isCoveredByPayment(c, input.fixedPayments));
-  const creditPayments = enElPlan.reduce((s, c) => s + Math.max(0, c.installment), 0);
-  // De cada cuota, lo que exige el banco. Nunca más que la cuota: lo que el
-  // plan resta es la cuota, y «lo de más» no puede salir negativo.
-  const creditMinimums = enElPlan.reduce((s, c) => s + minimoExigido(c), 0);
+  // Lo abonado ya salió de la cuenta; de la cuota solo falta el resto. Y lo de
+  // una tarjeta liquidada este mes salió igual, aunque ya no tenga cuota.
+  const delMes = enElPlan.map((c) => cuotaDelMes(c, now));
+  const abonadoALiquidadas = (input.settledCredits ?? []).reduce((s, c) => s + Math.max(0, c.paidThisMonth), 0);
+  const creditPaid = delMes.reduce((s, m) => s + m.abonado, abonadoALiquidadas);
+  const creditPaidExtra = delMes.reduce((s, m) => s + m.abonadoDeMas, abonadoALiquidadas);
+  const creditPayments = creditPaid + delMes.reduce((s, m) => s + m.faltaCuota, 0);
+  // De lo que falta, lo que exige el banco. Nunca más que la cuota, así que
+  // «lo de más» no puede salir negativo.
+  const creditMinimums = creditPaid + delMes.reduce((s, m) => s + m.faltaMinimo, 0);
   const creditPlanExtra = Math.max(0, creditPayments - creditMinimums);
 
   const afterObligations =
@@ -2175,13 +2276,26 @@ export function buildFinancePlan(input: PlanInput): FinancePlan {
     }
   }
   const overrides = new Map(input.goals.map((g) => [g.id, g.monthlyOverride]));
-  const unallocated = allocate(projections, goalsBudget, overrides);
+  // Un retiro neto no devuelve dinero al reparto: sacarlo de la meta es para
+  // gastarlo, y prometérselo a otra lo contaría dos veces. Las de una deuda no
+  // entran: lo suyo son los abonos, ya restados arriba.
+  const aportado = new Map(
+    input.goals
+      .filter((g) => !g.debtId && (g.contributedThisMonth ?? 0) > 0)
+      .map((g) => [g.id, g.contributedThisMonth ?? 0]),
+  );
+  const goalsContributed = [...aportado.values()].reduce((s, n) => s + n, 0);
+  const unallocated = allocate(projections, goalsBudget, overrides, aportado);
   for (const p of projections) finishProjection(p, now, goalsBudget);
 
   // Lo que sale del dinero libre hacia metas: sin las cuotas de tarjeta, que
   // ya están restadas como crédito.
   const allocatedToGoals = round2(
-    projections.reduce((s, p) => s + (p.cuotaTarjeta === null ? p.allocatedMonthly : 0), 0),
+    projections.reduce(
+      // La meta que se completó este mes no recibe más, pero lo suyo ya salió.
+      (s, p) => s + (p.cuotaTarjeta === null ? Math.max(p.allocatedMonthly, aportado.get(p.goalId) ?? 0) : 0),
+      0,
+    ),
   );
 
   const cashFlow: CashFlow = {
@@ -2195,14 +2309,17 @@ export function buildFinancePlan(input: PlanInput): FinancePlan {
     otherSpent: round2(otherSpent),
     creditPayments: round2(creditPayments),
     creditMinimums: round2(creditMinimums),
+    creditPaid: round2(creditPaid),
+    creditPaidExtra: round2(creditPaidExtra),
     creditPlanExtra: round2(creditPlanExtra),
     afterObligations: round2(afterObligations),
     available: round2(available),
     debtCatchUp: debts.monthlyCatchUp,
     goalsBudget: round2(goalsBudget),
+    goalsContributed: round2(goalsContributed),
     allocatedToGoals,
     unallocated: round2(Math.max(0, unallocated)),
-    savingsRate: monthlyIncome > 0 ? round2(clamp(afterObligations / monthlyIncome, -10, 1)) : 0,
+    savingsRate: monthlyIncome > 0 ? round2(clamp((afterObligations + creditPaidExtra) / monthlyIncome, -10, 1)) : 0,
     extraMonthly: round2(extraMonthly),
     variableIncome: oneTimeIncome > 0,
   };

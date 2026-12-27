@@ -10,13 +10,15 @@
  */
 import { randomUUID } from 'node:crypto';
 import { sql } from '@/lib/db';
-import { aCampoDeFecha } from '@/lib/app-time';
+import { aCampoDeFecha, APP_TZ, diaDeHoy } from '@/lib/app-time';
 import { completarAhorro, leerAhorro, type AhorroDelPlan } from '@/lib/ahorro-data';
 import { getBudgetData } from '@/lib/budget-data';
 import {
+  abonosDelMes,
   devengarPendiente,
   getDebt,
   listCreditsForPlan,
+  type AbonoDelMes,
   type CreditForPlan,
   type DebtWithProjection,
 } from '@/lib/debt-data';
@@ -26,7 +28,7 @@ import { normalizeShare } from '@/lib/expense-scope';
 import { normalizeExpenseKind } from '@/lib/expense-kind';
 import { findDuplicateObligations, type DuplicateSuspect } from '@/lib/duplicate-obligations';
 import { ensureExpenseKindSchema, ensureExpenseScopeSchema, ensureTripSplitsSchema } from '@/lib/ensure-schema';
-import { buildPaymentAggregates, type PaidRecordInput } from '@/lib/payment-aggregates';
+import { buildPaymentAggregates, proximoCobro, type PaidRecordInput } from '@/lib/payment-aggregates';
 import { pausasDeFila } from '@/lib/pausa-pagos';
 import {
   computeGroceryInsight,
@@ -54,6 +56,7 @@ import {
   type IncomeFrequency,
   type IncomeSource,
   type PlanInput,
+  type SettledCreditInput,
 } from '@/lib/finance-engine';
 
 export const GOAL_KINDS: readonly GoalKind[] = ['trip', 'debt', 'project', 'purchase', 'emergency'];
@@ -93,6 +96,8 @@ export interface FinancePlanPayload extends FinancePlan {
   payments: FixedPaymentInput[];
   /** Tarjetas y créditos que alimentan el plan: su cuota es compromiso del mes. */
   credits: CreditForPlan[];
+  /** Las deudas liquidadas a las que se abonó este mes: su dinero ya salió. */
+  settledCredits: SettledCreditInput[];
   /**
    * Lo que quedó cada mes y cuánto deberías tener (ver `lib/ahorro.ts`), ya
    * calculado en los dos ámbitos. `null` si no se pudo leer: el resto del
@@ -293,7 +298,7 @@ export async function loadFixedPayments(userId: string): Promise<FixedPaymentInp
   // vuelve a restar su cuota, porque el recibo ya no la cubre
   // (isCoveredByPayment busca el recibo en esta lista).
   const [rows, paidRows] = await Promise.all([
-    sql`SELECT id, name, amount, due_day, frequency, anchor_month, created_at, business_share, pausas FROM monthly_payments WHERE user_id = ${userId} AND is_active = true AND paused_at IS NULL ORDER BY due_day ASC`,
+    sql`SELECT id, name, amount, due_day, frequency, anchor_month, created_at, business_share, pausas, payment_method FROM monthly_payments WHERE user_id = ${userId} AND is_active = true AND paused_at IS NULL ORDER BY due_day ASC`,
     sql`SELECT payment_id, month, year, amount, actual_amount, paid_at FROM payment_records WHERE user_id = ${userId} AND status = 'paid'`,
   ]);
 
@@ -344,8 +349,32 @@ export async function loadFixedPayments(userId: string): Promise<FixedPaymentInp
       missedMonths: aggregates.missedMonths,
       accumulatedDebt: aggregates.accumulatedDebt,
       businessShare: normalizeShare(row.business_share),
+      chargeAmount: amount,
+      nextChargeOn: proximoCobro({
+        dueDay,
+        frequency,
+        anchorMonth,
+        paidRecords: paidByPayment.get(id) ?? [],
+      }),
+      onCreditCard: row.payment_method === 'credit_card',
     };
   });
+}
+
+/**
+ * Lo aportado este mes a cada meta, retiros restados. El mes, el de Miami.
+ */
+async function aportesDelMes(userId: string): Promise<Map<string, number>> {
+  const { year, month } = diaDeHoy();
+  const mes = `${year}-${String(month).padStart(2, '0')}`;
+  const rows = await sql`
+    SELECT goal_id, SUM(amount) AS total
+      FROM finance_goal_contributions
+     WHERE user_id = ${userId}
+       AND TO_CHAR(created_at AT TIME ZONE ${APP_TZ}::text, 'YYYY-MM') = ${mes}
+     GROUP BY goal_id
+  `;
+  return new Map((rows as Record<string, unknown>[]).map((r) => [String(r.goal_id), num(r.total)]));
 }
 
 // ─── Compras reales ───────────────────────────────────────────────────────────
@@ -579,8 +608,8 @@ export async function getFinancePlan(
   await devengarPendiente(userId).catch(() => false);
 
   const [
-    incomeRows, goalRows, contributionRows, fixedPayments, budget, breakdown, credits,
-    groceriesBusinessShare, otherSpend, otherBusinessShare, picos, datosDeAhorro,
+    incomeRows, goalRows, contributionRows, fixedPayments, budget, breakdown, creditosVivos,
+    groceriesBusinessShare, otherSpend, otherBusinessShare, picos, abonos, aportes, datosDeAhorro,
   ] = await Promise.all([
       sql`SELECT * FROM finance_income_sources WHERE user_id = ${userId} ORDER BY created_at ASC`,
       // Con la deuda enganchada al lado: una meta que persigue una tarjeta lee
@@ -614,11 +643,22 @@ export async function getFinancePlan(
       // Aparte de la consulta de metas, y con su `.catch`: es un afinado del
       // objetivo, y si fallara el plan tiene que seguir como estaba.
       picosDeLasMetas(userId).catch(() => new Map<string, number>()),
+      // Lo que ya salió este mes hacia tarjetas y metas. Si falla, el plan
+      // cuenta solo lo que falta por pagar, como antes de existir esto.
+      abonosDelMes(userId).catch(() => [] as AbonoDelMes[]),
+      aportesDelMes(userId).catch(() => new Map<string, number>()),
       // Con su `.catch`, como lo demás que no es el corazón del plan.
       conAhorro ? leerAhorro(userId).catch(() => null) : Promise.resolve(null),
     ]);
 
   const incomes = incomeRows.map((r) => mapIncomeRow(r as Record<string, unknown>));
+  const abonadoA = new Map(abonos.map((a) => [a.debtId, a.total]));
+  const credits = creditosVivos.map((c) => ({ ...c, paidThisMonth: abonadoA.get(c.id) ?? 0 }));
+  const vivas = new Set(credits.map((c) => c.id));
+  // La enlazada a un recibo no entra: su dinero ya se restó como pago fijo.
+  const settledCredits: SettledCreditInput[] = abonos
+    .filter((a) => !vivas.has(a.debtId) && !a.linkedPaymentId && a.total > 0)
+    .map((a) => ({ id: a.debtId, name: a.name, paidThisMonth: a.total, businessShare: a.businessShare }));
   // La fecha que cada deuda viva propone hoy, para las metas que la siguen.
   // Una deuda que no está aquí (ya pagada, o la lista falló) no propone nada
   // y su meta conserva la fecha guardada.
@@ -626,7 +666,10 @@ export async function getFinancePlan(
   const fechaDe = new Map(credits.map((c) => [c.id, fechaQueProponeLaDeuda(c, hoy).fecha]));
   const goals = goalRows.map((r) => {
     const row = r as Record<string, unknown>;
-    const meta = mapGoalRow(row.debt_en_papelera ? { ...row, debt_id: null } : row);
+    const meta: FinanceGoal = {
+      ...mapGoalRow(row.debt_en_papelera ? { ...row, debt_id: null } : row),
+      contributedThisMonth: aportes.get(String(row.id)) ?? 0,
+    };
     return goalWithDebt(
       meta,
       row.debt_original == null && row.debt_balance == null
@@ -665,6 +708,7 @@ export async function getFinancePlan(
     goals,
     fixedPayments,
     credits,
+    settledCredits,
     groceriesMonthly: groceries.baseline,
     groceriesSource: groceries.baselineSource,
     groceriesSpentThisMonth: groceries.spentThisMonth,
@@ -695,6 +739,7 @@ export async function getFinancePlan(
     history: budget.history,
     payments: fixedPayments,
     credits,
+    settledCredits,
     ahorro,
   };
 }

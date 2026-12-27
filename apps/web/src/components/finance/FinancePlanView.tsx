@@ -11,7 +11,7 @@ import { burstAt, confettiRain } from '@/lib/fx';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { useToast } from '@/components/ui/Toast';
 import type { FinancePlanPayload } from '@/lib/finance-data';
-import { buildFinancePlan, explainHealthScore, personalOnlyInput } from '@/lib/finance-engine';
+import { buildFinancePlan, explainHealthScore, landsInMonth, personalOnlyInput } from '@/lib/finance-engine';
 import type { AdviceAction, FinanceGoal, GoalKind, GoalProjection, PlanInput } from '@/lib/finance-engine';
 import { topPlanChange } from '@/lib/plan-diff';
 import { applyOrder, moveInOrder } from '@/lib/goal-order';
@@ -31,6 +31,7 @@ import GrocerySpendCard from './GrocerySpendCard';
 import HealthDetailSheet from './HealthDetailSheet';
 import IncomeModal, { type IncomePayload } from './IncomeModal';
 import OtherSpendCard from './OtherSpendCard';
+import RepartoSheet from './RepartoSheet';
 import { BTN_PRIMARY, BTN_SOFT, LABEL, NUM, fmtMoney, healthColor, healthLabel, palabraDelResto, todayKey } from './finance-ui';
 
 interface Props {
@@ -45,6 +46,8 @@ type Modal =
   | { kind: 'contribute'; goal: GoalProjection }
   /** El abono de una meta enganchada: se asienta en Deudas, no en la meta. */
   | { kind: 'abono'; destino: DestinoAbierto }
+  /** A dónde va un cheque: el recién apuntado, o el que se escriba. */
+  | { kind: 'reparto'; monto: number }
   /** Solo lectura: qué mide la nota de salud y de qué periodo habla. */
   | { kind: 'health' };
 
@@ -407,8 +410,28 @@ export default function FinancePlanView({ initialData }: Props) {
 
   async function createIncome(payload: IncomePayload) {
     await send('/api/finance/income', 'POST', payload);
+    const esCheque = payload.frequency === 'one_time' && (payload.receivedOn ?? '') <= todayKey();
+    if (esCheque && landsInMonth(payload.receivedOn, new Date())) {
+      // Con el negocio fuera del plan, de un cheque mixto se reparte solo la
+      // parte personal: es la que cuenta en las cifras de al lado.
+      const parte = includeBusiness ? 1 : 1 - payload.businessShare / 100;
+      chequesNuevos.current += payload.amount * parte;
+    }
     await refresh();
   }
+
+  /**
+   * Los cheques apuntados en esta visita al modal, todavía sin repartir.
+   *
+   * El reparto se abre al CERRARLO y no al guardar: se pueden apuntar varios
+   * cheques seguidos, y abrir otra hoja a media faena cortaba la cuenta.
+   */
+  const chequesNuevos = useRef(0);
+  const cerrarIngresos = useCallback(() => {
+    const monto = Math.round(chequesNuevos.current * 100) / 100;
+    chequesNuevos.current = 0;
+    setModal(monto > 0 ? { kind: 'reparto', monto } : { kind: 'none' });
+  }, []);
 
   async function toggleIncome(id: string, isActive: boolean) {
     await send(`/api/finance/income/${id}`, 'PATCH', { isActive });
@@ -483,6 +506,7 @@ export default function FinancePlanView({ initialData }: Props) {
       // Las cuotas de crédito faltaban aquí: el simulador calculaba con más
       // dinero libre del que hay y prometía metas antes de tiempo.
       credits: data.credits,
+      settledCredits: data.settledCredits,
       groceriesMonthly: data.groceries.baseline,
       groceriesSource: data.groceries.baselineSource,
       groceriesSpentThisMonth: data.groceries.spentThisMonth,
@@ -714,6 +738,11 @@ export default function FinancePlanView({ initialData }: Props) {
         creditsBusinessExcluded={creditsBusinessExcluded}
         groceriesBusinessExcluded={groceriesBusinessExcluded}
         otherBusinessExcluded={otherBusinessExcluded}
+        onRepartir={
+          data.incomes.some((i) => i.frequency === 'one_time')
+            ? () => { haptic(10); setModal({ kind: 'reparto', monto: 0 }); }
+            : undefined
+        }
         onOpenIncome={() => setModal({ kind: 'income' })}
         onOpenPayments={() => router.push(personalOnly ? '/payments?scope=personal' : '/payments')}
         onOpenBudget={() => router.push(personalOnly ? '/budget?scope=personal' : '/budget')}
@@ -755,6 +784,7 @@ export default function FinancePlanView({ initialData }: Props) {
           incomes: planInput.incomes,
           fixedPayments: planInput.fixedPayments,
           credits: planInput.credits ?? [],
+          settledCredits: planInput.settledCredits,
           groceriesMonthly: planInput.groceriesMonthly,
           groceriesBusinessShare: planInput.groceriesBusinessShare ?? 0,
           otherExpensesMonthly: planInput.otherExpensesMonthly ?? 0,
@@ -884,8 +914,11 @@ export default function FinancePlanView({ initialData }: Props) {
           onToggle={toggleIncome}
           onDelete={deleteIncome}
           onUpdateAmount={updateIncomeAmount}
-          onClose={closeModal}
+          onClose={cerrarIngresos}
         />
+      )}
+      {modal.kind === 'reparto' && (
+        <RepartoSheet montoInicial={modal.monto} input={planInput} onClose={closeModal} />
       )}
       {modal.kind === 'health' && (
         <HealthDetailSheet

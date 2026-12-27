@@ -153,6 +153,34 @@ export function mesQueSalda(params: {
   return atrasados[0] ?? mesDelCiclo(now, frequency, anchorMonth);
 }
 
+/**
+ * El próximo cobro que falta por pagar y aún no ha vencido, YYYY-MM-DD.
+ *
+ * Los vencidos sin pagar no salen aquí: son los atrasos (`listUnpaidMonths`), y
+ * el corte es el mismo instante, así que un cobro está en un sitio o en el
+ * otro, nunca en los dos.
+ */
+export function proximoCobro(params: {
+  dueDay: number;
+  frequency: PaymentFrequency;
+  anchorMonth: number | null;
+  paidRecords: readonly Pick<PaidRecordInput, 'month' | 'year'>[];
+  now?: Date;
+}): string | null {
+  const now = params.now ?? new Date();
+  const paidKeys = new Set(params.paidRecords.map((r) => monthKey(r.year, r.month)));
+  // Dos años: un anual pagado por adelantado sigue teniendo su próximo cobro.
+  for (let i = 0; i < 25; i++) {
+    const cursor = new Date(now.getFullYear(), now.getMonth() + i, 1);
+    const y = cursor.getFullYear();
+    const m = cursor.getMonth() + 1;
+    const due = finDelCobro(y, m, params.dueDay);
+    if (due < now || paidKeys.has(monthKey(y, m)) || !isDueInMonth(params.frequency, params.anchorMonth, m)) continue;
+    return `${y}-${String(m).padStart(2, '0')}-${String(due.getDate()).padStart(2, '0')}`;
+  }
+  return null;
+}
+
 export function buildPaymentAggregates(params: {
   createdAt: Date;
   dueDay: number;

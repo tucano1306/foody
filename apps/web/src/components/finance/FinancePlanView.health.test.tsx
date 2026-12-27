@@ -39,7 +39,7 @@ function payload(): FinancePlanPayload {
     history: [],
     payments: [...INPUT.fixedPayments],
     credits: [],
-    ahorro: null,
+    settledCredits: [], ahorro: null,
   };
 }
 

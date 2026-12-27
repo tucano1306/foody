@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 import { ChevronRightIcon } from '@heroicons/react/24/solid';
 import type { CashFlow } from '@/lib/finance-engine';
-import { CARD, LABEL, NUM, fmtMoney, palabraDelResto } from './finance-ui';
+import { BTN_SOFT, CARD, LABEL, NUM, fmtMoney, palabraDelResto } from './finance-ui';
 
 /**
  * Por debajo de medio dólar una cifra se pinta «$0»: «y $0 previstos» o «$0
@@ -18,6 +18,8 @@ interface Props {
   readonly onOpenBudget: () => void;
   readonly onOpenDebts: () => void;
   readonly onOpenTrips: () => void;
+  /** Abre el reparto de un cheque. Solo llega si el usuario cobra por cheques. */
+  readonly onRepartir?: () => void;
   /**
    * Mínimos de crédito del NEGOCIO que se quedaron fuera de este plan.
    *
@@ -61,6 +63,8 @@ interface Row {
    * cuadrando con lo libre.
    */
   spent?: number;
+  /** Cómo se llama lo que falta: «previstos» es de un gasto, no de una cuota. */
+  resto?: string;
   bar: string;
   onClick?: () => void;
 }
@@ -95,6 +99,7 @@ export default function CashFlowCard({
   onOpenBudget,
   onOpenDebts,
   onOpenTrips,
+  onRepartir,
   creditsBusinessExcluded = 0,
   groceriesBusinessExcluded = 0,
   otherBusinessExcluded = 0,
@@ -171,9 +176,14 @@ export default function CashFlowCard({
       // Cuando hay mínimos del negocio fuera del plan hay que DECIRLO. Si no,
       // esta cifra no cuadra con la suma de las tarjetas que se ven en Deudas y
       // parece un error de la app: «me estás metiendo el coche del negocio».
-      hint: creditsBusinessExcluded > 0 ? soloTuParte(creditsBusinessExcluded) : 'lo que pide el banco',
-      hintAlways: creditsBusinessExcluded > 0,
+      hint: creditsBusinessExcluded > 0
+        ? soloTuParte(creditsBusinessExcluded)
+        : cash.creditPaid > 0 ? 'ya abonado' : 'lo que pide el banco',
+      hintAlways: creditsBusinessExcluded > 0 || cash.creditPaid > 0,
       amount: -cash.creditMinimums,
+      // Con algo ya abonado, la fila enseña lo abonado y debajo lo que falta,
+      // como el súper. Sin abonos, la cifra entera de siempre.
+      ...(cash.creditPaid > 0 ? { spent: cash.creditPaid, resto: 'por pagar este mes' } : {}),
       bar: 'from-blue-400 to-blue-500',
       onClick: onOpenDebts,
     });
@@ -261,7 +271,7 @@ export default function CashFlowCard({
               </div>
               {previsto >= VISIBLE && (
                 <p className={`mt-1 text-right text-[11px] tabular-nums ${LABEL}`}>
-                  y {fmtMoney(previsto)} previstos hasta fin de mes
+                  y {fmtMoney(previsto)} {row.resto ?? 'previstos hasta fin de mes'}
                 </p>
               )}
             </Wrapper>
@@ -279,6 +289,9 @@ export default function CashFlowCard({
           <div className="text-right">
             <p className={`text-[11px] ${LABEL}`}>Para metas</p>
             <p className={`text-base font-black tabular-nums ${NUM}`}>{fmtMoney(cash.goalsBudget)}</p>
+            {cash.goalsContributed > 0 && (
+              <p className={`text-[11px] ${LABEL}`}>{fmtMoney(cash.goalsContributed)} ya aportados</p>
+            )}
             {cash.unallocated > 0 && (
               <p className="text-[11px] font-semibold text-black">
                 {fmtMoney(cash.unallocated)} sin asignar
@@ -306,6 +319,16 @@ export default function CashFlowCard({
           </ul>
         )}
       </div>
+
+      {onRepartir && (
+        <button
+          type="button"
+          onClick={onRepartir}
+          className={`mt-4 w-full rounded-2xl py-3 text-sm font-bold ${BTN_SOFT}`}
+        >
+          💸 Repartir un cheque
+        </button>
+      )}
     </section>
   );
 }
