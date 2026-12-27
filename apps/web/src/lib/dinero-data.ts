@@ -17,7 +17,7 @@ import { monthlyInterestOf, monthlyRateAfterPromo } from '@/lib/debt-engine';
 import {
   avisos,
   dineroAMano,
-  leerObjetivos,
+  leerPagina,
   leerTopes,
   loQueViene,
   proximoDia,
@@ -27,12 +27,13 @@ import {
   type Cuenta,
   type GastoDelMes,
   type IngresoDelAnio,
-  type ObjetivoId,
+  type Pieza,
   type Recurrente,
   type TarjetaVista,
   type TipoDeCuenta,
   type Vencimiento,
 } from '@/lib/dinero';
+import { gastosDelMes, repetidos, type Movimiento } from '@/lib/dinero-movimientos';
 import { countsInMonth, monthlyRate, type IncomeSource } from '@/lib/finance-engine';
 import { getFinancePlan } from '@/lib/finance-data';
 import { monthlyCost, normalizeFrequency } from '@/lib/payment-frequency';
@@ -55,8 +56,8 @@ export interface MetaDeAhorro {
 
 export interface DineroPayload {
   hoy: string;
-  /** null: aún no ha elegido, y la pantalla enseña todo. */
-  objetivos: ObjetivoId[] | null;
+  /** Los bloques de su página, en su orden. null: aún no ha pasado por la bienvenida. */
+  pagina: Pieza[] | null;
   topes: Record<string, number>;
   /** El tope del súper, que se pone en Presupuesto. 0 = sin tope. */
   topeDelSuper: number;
@@ -71,6 +72,8 @@ export interface DineroPayload {
   /** En qué orden conviene pagarlas: la que más cobra, primero. */
   ordenDePago: string[];
   gastos: GastoDelMes[];
+  /** Uno por uno, del más nuevo al más viejo: lo que hay detrás de cada cifra. */
+  movimientos: Movimiento[];
   recurrentes: Recurrente[];
   vencimientos: Vencimiento[];
   avisos: Aviso[];
@@ -88,8 +91,9 @@ let listo = false;
 
 /**
  * `dinero_cuentas`: las cuentas que el usuario apunta a mano, porque aquí no
- * hay banco conectado. `dinero_ajustes`: qué objetivos eligió y sus topes por
- * categoría; una fila por usuario.
+ * hay banco conectado. `dinero_ajustes`, una fila por usuario: su página
+ * (`objetivos`, con los bloques y las gráficas en orden), sus topes por
+ * categoría y cuántas preguntas le ha hecho hoy a Claude.
  */
 export async function ensureDineroSchema(): Promise<void> {
   if (listo) return;
@@ -113,7 +117,23 @@ export async function ensureDineroSchema(): Promise<void> {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
     )
   `;
+  await sql`ALTER TABLE dinero_ajustes ADD COLUMN IF NOT EXISTS preguntas_dia DATE`;
+  await sql`ALTER TABLE dinero_ajustes ADD COLUMN IF NOT EXISTS preguntas INT NOT NULL DEFAULT 0`;
   listo = true;
+}
+
+/** Apunta una pregunta a Claude y dice cuántas van hoy: cada una cuesta dinero. */
+export async function contarPregunta(userId: string): Promise<number> {
+  await ensureDineroSchema();
+  const hoy = hoyEnMiami();
+  const rows = await sql`
+    INSERT INTO dinero_ajustes (user_id, preguntas_dia, preguntas) VALUES (${userId}, ${hoy}::date, 1)
+    ON CONFLICT (user_id) DO UPDATE SET
+      preguntas = CASE WHEN dinero_ajustes.preguntas_dia = EXCLUDED.preguntas_dia THEN dinero_ajustes.preguntas + 1 ELSE 1 END,
+      preguntas_dia = EXCLUDED.preguntas_dia
+    RETURNING preguntas
+  `;
+  return num(rows[0]?.preguntas);
 }
 
 async function leerCuentas(userId: string): Promise<Cuenta[]> {
@@ -152,13 +172,13 @@ export async function borrarCuenta(userId: string, id: string): Promise<boolean>
   return rows.length > 0;
 }
 
-/** Guarda solo lo que llega: elegir objetivos no borra los topes, ni al revés. */
+/** Guarda solo lo que llega: mover un bloque no borra los topes, ni al revés. */
 export async function guardarAjustes(
   userId: string,
-  a: { objetivos?: ObjetivoId[]; topes?: Record<string, number> },
+  a: { pagina?: Pieza[]; topes?: Record<string, number> },
 ): Promise<void> {
   await ensureDineroSchema();
-  const objetivos = a.objetivos ? JSON.stringify(a.objetivos) : null;
+  const objetivos = a.pagina ? JSON.stringify(a.pagina) : null;
   const topes = a.topes ? JSON.stringify(a.topes) : null;
   await sql`
     INSERT INTO dinero_ajustes (user_id, objetivos, topes)
@@ -171,43 +191,71 @@ export async function guardarAjustes(
 }
 
 /**
- * El gasto por mes y categoría desde enero del año pasado: los meses de la
- * gráfica y los dos años que hacen falta en época de impuestos. Llega ya
- * sumado, así que son unas decenas de filas.
+ * Cada movimiento desde enero del año pasado: los meses de la gráfica y los
+ * dos años que hacen falta en época de impuestos.
+ *
+ * De aquí sale también el gasto por categoría (`gastosDelMes`), para que la
+ * cifra y la lista que hay detrás no puedan decir cosas distintas.
  *
  * Es GASTO, no salidas de la cuenta: lo comprado con tarjeta cuenta el día de
- * la compra y el abono a la tarjeta no cuenta, porque sería lo mismo dos
- * veces. Un interés sí es gasto. Las fechas, con la regla de `app-time.ts`.
+ * la compra. El abono a la tarjeta se enseña aparte, con su tipo, y no suma;
+ * el de una deuda enganchada a un recibo ni se enseña, porque ya es el recibo.
+ * Un interés sí es gasto. Las fechas, con la regla de `app-time.ts`.
  */
-async function leerGastos(userId: string, hoy: string): Promise<GastoDelMes[]> {
+async function leerMovimientos(userId: string, hoy: string): Promise<Movimiento[]> {
   const tz = APP_TZ;
-  const desde = `${Number(hoy.slice(0, 4)) - 1}-01`;
+  const desde = `${Number(hoy.slice(0, 4)) - 1}-01-01`;
   const rows = await sql`
     WITH e AS (
       SELECT TO_CHAR(CASE WHEN v.date = DATE_TRUNC('day', v.date AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'
-                          THEN v.date AT TIME ZONE 'UTC' ELSE v.date AT TIME ZONE ${tz}::text END, 'YYYY-MM') AS mes,
+                          THEN v.date AT TIME ZONE 'UTC' ELSE v.date AT TIME ZONE ${tz}::text END, 'YYYY-MM-DD') AS dia,
+             'compra' AS origen, v.trip_id::text AS id, v.store_name::text AS lugar,
              v.kind::text AS categoria, v.amount AS total,
              v.amount * COALESCE(v.business_share, 0) / 100 AS negocio
-        FROM trip_kind_amounts v WHERE v.user_id = ${userId}
+        FROM trip_kind_amounts v WHERE v.user_id = ${userId} AND v.amount > 0
       UNION ALL
       SELECT TO_CHAR(CASE WHEN r.paid_at = DATE_TRUNC('day', r.paid_at) THEN r.paid_at
-                          ELSE (r.paid_at AT TIME ZONE 'UTC') AT TIME ZONE ${tz}::text END, 'YYYY-MM'),
+                          ELSE (r.paid_at AT TIME ZONE 'UTC') AT TIME ZONE ${tz}::text END, 'YYYY-MM-DD'),
+             'recibo', r.id::text, p.name::text,
              'recibo:' || COALESCE(p.category::text, 'other'), COALESCE(r.actual_amount, r.amount),
              COALESCE(r.actual_amount, r.amount) * COALESCE(p.business_share, 0) / 100
         FROM payment_records r JOIN monthly_payments p ON p.id = r.payment_id
        WHERE r.user_id = ${userId} AND r.status = 'paid' AND r.paid_at IS NOT NULL
       UNION ALL
-      SELECT TO_CHAR(m.occurred_at AT TIME ZONE ${tz}::text, 'YYYY-MM'), 'intereses', m.amount,
+      SELECT TO_CHAR(CASE WHEN m.occurred_at = DATE_TRUNC('day', m.occurred_at AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'
+                          THEN m.occurred_at AT TIME ZONE 'UTC' ELSE m.occurred_at AT TIME ZONE ${tz}::text END, 'YYYY-MM-DD'),
+             CASE WHEN m.kind = 'payment' THEN 'abono' ELSE 'interes' END, m.id::text, d.name::text,
+             CASE WHEN m.kind = 'payment' THEN 'abono' ELSE 'intereses' END, m.amount,
              m.amount * COALESCE(d.business_share, 0) / 100
         FROM debt_movements m JOIN debts d ON d.id = m.debt_id
-       WHERE m.user_id = ${userId} AND m.kind IN ('interest', 'fee') AND COALESCE(d.status, 'active') <> 'archived'
+       WHERE m.user_id = ${userId} AND COALESCE(d.status, 'active') <> 'archived'
+         AND (m.kind IN ('interest', 'fee') OR (m.kind = 'payment' AND d.linked_payment_id IS NULL))
     )
-    SELECT mes, categoria, SUM(total) AS total, SUM(negocio) AS negocio
-      FROM e WHERE mes >= ${desde} GROUP BY 1, 2
+    SELECT * FROM e WHERE dia >= ${desde} ORDER BY dia DESC, id
   `;
-  return (rows as Record<string, unknown>[]).map((r) => ({
-    mes: String(r.mes), categoria: String(r.categoria), total: round2(num(r.total)), negocio: round2(num(r.negocio)),
-  }));
+  return (rows as Record<string, unknown>[]).map((r) => {
+    const origen = String(r.origen) as Movimiento['origen'];
+    return {
+      id: String(r.id),
+      origen,
+      dia: String(r.dia),
+      lugar: String(r.lugar ?? '').trim() || 'Sin nombre',
+      categoria: String(r.categoria),
+      monto: round2(num(r.total)),
+      negocio: round2(num(r.negocio)),
+      tipo: origen === 'abono' ? 'abono' : 'gasto',
+    };
+  });
+}
+
+/** Los cheques y cobros sueltos. Un sueldo fijo no tiene día de llegada que enseñar. */
+export function cheques(incomes: readonly IncomeSource[], desde: string): Movimiento[] {
+  return incomes
+    .filter((i) => i.frequency === 'one_time' && i.receivedOn && i.receivedOn.slice(0, 10) >= desde && i.amount > 0)
+    .map((i) => ({
+      id: i.id, origen: 'ingreso', tipo: 'entro', dia: (i.receivedOn as string).slice(0, 10), lugar: i.name.trim() || 'Ingreso',
+      categoria: 'ingreso', monto: i.amount, negocio: round2((i.amount * (i.businessShare ?? 0)) / 100),
+    }));
 }
 
 /** Los recibos activos con sus últimos pagos. En pausa no se cobran: no entran. */
@@ -330,15 +378,16 @@ export async function getDinero(userId: string): Promise<DineroPayload> {
   // El Plan primero: crea lo que falte del esquema y cobra el interés
   // pendiente, y lo demás lee ya ese saldo.
   const plan = await getFinancePlan(userId);
-  const [snapshot, cuentas, ajustes, gastos, recurrentes] = await Promise.all([
+  const [snapshot, cuentas, ajustes, salidas, recurrentes] = await Promise.all([
     listDebts(userId),
     leerCuentas(userId),
     sql`SELECT objetivos, topes FROM dinero_ajustes WHERE user_id = ${userId}`,
     // Cada bloque puede faltar sin tirar la pantalla.
-    leerGastos(userId, hoy).catch(() => [] as GastoDelMes[]),
+    leerMovimientos(userId, hoy).catch(() => [] as Movimiento[]),
     leerRecurrentes(userId).catch(() => [] as Recurrente[]),
   ]);
 
+  const gastos = gastosDelMes(salidas);
   const ajuste = (ajustes[0] ?? {}) as { objetivos?: unknown; topes?: unknown };
   const tarjetas = tarjetasDe(snapshot, hoy);
   const vencimientos = loQueViene(plan.payments, tarjetas, hoy);
@@ -346,10 +395,11 @@ export async function getDinero(userId: string): Promise<DineroPayload> {
   const cash = plan.cashFlow;
   const anio = hoy.slice(0, 4);
   const anterior = String(Number(anio) - 1);
+  const movimientos = [...salidas, ...cheques(plan.incomes, `${anterior}-01-01`)].sort((a, b) => b.dia.localeCompare(a.dia));
 
   return {
     hoy,
-    objetivos: Array.isArray(ajuste.objetivos) ? leerObjetivos(ajuste.objetivos) : null,
+    pagina: Array.isArray(ajuste.objetivos) ? leerPagina(ajuste.objetivos) : null,
     topes: leerTopes(ajuste.topes),
     topeDelSuper: plan.groceries.limit,
     cuentas,
@@ -360,10 +410,11 @@ export async function getDinero(userId: string): Promise<DineroPayload> {
     libreDeDeudas: snapshot.portfolio.freeDate,
     ordenDePago: [...tarjetas].filter((t) => t.saldo > 0).sort((a, b) => b.interesMes / b.saldo - a.interesMes / a.saldo || a.saldo - b.saldo).map((t) => t.id),
     gastos,
+    movimientos,
     recurrentes,
     vencimientos,
     avisos: avisos({
-      hoy, vencimientos, tarjetas, subidas: subidas(recurrentes), gastos,
+      hoy, vencimientos, tarjetas, subidas: subidas(recurrentes), gastos, repetidos: repetidos(salidas, hoy),
       aMano: cuentas.length > 0 ? dineroAMano(cuentas) : null,
     }),
     metas: plan.rawGoals

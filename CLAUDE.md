@@ -611,6 +611,7 @@ Confirmadas en el código de la web:
 | `BLOB_READ_WRITE_TOKEN` | fotos de productos (lo inyecta Vercel al conectar el store) |
 | `CRON_SECRET` | cabecera `authorization` de las rutas de cron |
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_CONTACT` | web push (`lib/web-push.ts`) |
+| `ANTHROPIC_API_KEY` | «Pregúntale a Claude» en Mi dinero y reconocer productos por foto; sin ella, 501 |
 | `E2E_TEST_MODE` | relaja comprobaciones para los e2e |
 | `COMPUTO_URL` / `COMPUTO_SECRET` / `COMPUTO_OWNER_EMAIL` | enlace con Computo (ver abajo); sin las tres, apagado |
 
@@ -733,13 +734,27 @@ están en `lib/ahorro.ts` (puro, con sus pruebas); las consultas, en
 ## Mi dinero (`/money`)
 
 Lo que ofrecen las finanzas personales de Claude, pero sin banco (pedido del
-dueño, dic 2026). Es la primera de «Finanzas». Cuentas en `lib/dinero.ts` (puro,
-con pruebas), consultas en `lib/dinero-data.ts`, pantalla en `components/money`.
+dueño, dic 2026). Está en la barra de abajo del móvil («Dinero»), en el sitio
+que tenía Pagos: escondida en «Más» no la encontró. Cuentas en `lib/dinero.ts`,
+`lib/dinero-movimientos.ts` y `lib/dinero-chat.ts` (puros, con pruebas),
+consultas en `lib/dinero-data.ts`, pantalla en `components/money`.
 
-- **Sin IA y sin banco**: todo sale de lo ya apuntado. Las cuentas
-  (`dinero_cuentas`) se teclean a mano y cada una dice de cuándo es su saldo.
-- **Doce objetivos** (`OBJETIVOS`), un bloque por cada uno. Sin elegir se ven
-  todos; eligiendo (`dinero_ajustes`), solo esos.
+- **Sin banco**: todo sale de lo ya apuntado. Las cuentas (`dinero_cuentas`) se
+  teclean a mano y cada una dice de cuándo es su saldo.
+- **La página es del usuario**: `dinero_ajustes.objetivos` guarda en orden los
+  bloques (`OBJETIVOS`, doce) y las gráficas fijadas. `null` = no ha pasado por
+  la bienvenida (`Bienvenida.tsx`: empezar → en qué trabajar → cuentas).
+- **Gráficas**: se guarda la RECETA (`Grafica`), nunca los números; `calcular`
+  la dibuja con lo apuntado hasta hoy. Claude solo elige la receta.
+- **Movimientos**: `leerMovimientos` es la única consulta de gasto; las
+  categorías (`gastosDelMes`), los avisos de repetidos y las gráficas salen de
+  esa lista. No añadas otra consulta que sume gasto por su cuenta.
+- **Pregúntale a Claude** (`POST /api/finance/chat`): usa `ANTHROPIC_API_KEY`
+  y **cuesta dinero por pregunta**; tope de 60 al día por usuario. Solo lee: no
+  tiene herramientas, todo va en el prompt. Ese texto tiene que salir idéntico
+  entre preguntas (sin horas ni azar) o la caché deja de servir y cuesta más.
+  La conversación no se guarda. Manda a Claude lo apuntado en finanzas, nunca
+  el nombre ni el email del usuario.
 - **No repite cálculos**: el mes sale de `getFinancePlan` y las deudas de
   `listDebts`, en ese orden (el Plan cobra antes el interés pendiente).
 - **Gasto, no salidas**: lo comprado con tarjeta cuenta el día de la compra y el

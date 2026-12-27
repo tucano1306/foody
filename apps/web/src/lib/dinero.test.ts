@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  avisos, celdaCsv, dineroAMano, fondoDeEmergencia, gastoPorCategoria, gastoPorMes, leerCuenta, leerObjetivos,
+  avisos, celdaCsv, dineroAMano, fondoDeEmergencia, gastoPorCategoria, gastoPorMes, leerCuenta, leerGrafica, leerPagina,
   leerTopes, loQueViene, pensarGasto, proximoDia, resumenDelAnio, subidas, usoDelCredito,
   type GastoDelMes, type TarjetaVista,
 } from './dinero';
@@ -122,10 +122,31 @@ describe('lo que llega del formulario', () => {
     expect(leerCuenta(null)).toHaveProperty('error');
   });
   it('objetivos y topes: solo lo que existe', () => {
-    expect(leerObjetivos(['deudas', 'cuentas', 'deudas', 'x', 3])).toEqual(['cuentas', 'deudas']);
+    expect(leerPagina(['deudas', 'cuentas', 'deudas', 'x', 3])).toEqual(['deudas', 'cuentas']);
     expect(leerTopes({ dining: 50, grocery: 10, inventada: 5, fuel: -1 })).toEqual({ dining: 50 });
   });
   it('una inversión no es dinero a mano', () => {
     expect(dineroAMano([{ tipo: 'corriente', saldo: 10 }, { tipo: 'inversion', saldo: 90 }])).toBe(10);
   });
+});
+
+describe('leerGrafica', () => {
+  const receta = { titulo: ' Comida ', mira: 'gasto', por: 'mes', meses: 6, categoria: 'dining' };
+  it('se queda con lo que entiende', () => {
+    expect(leerGrafica({ ...receta, categoria: 'inventada', meses: 99, otro: 1 })).toMatchObject({ titulo: 'Comida', meses: 24 });
+    expect(leerGrafica({ ...receta, categoria: 'inventada' })).not.toHaveProperty('categoria');
+    expect(leerGrafica({ ...receta, por: 'hora' })).toBeNull();
+    expect(leerGrafica(null)).toBeNull();
+  });
+  it('la misma receta no se fija dos veces, y sobrevive a guardarse', () => {
+    const p = leerPagina([receta, 'deudas', { ...receta, titulo: 'Otra vez' }]);
+    expect(p).toHaveLength(2);
+    expect(leerPagina(JSON.parse(JSON.stringify(p)))).toEqual(p);
+  });
+});
+
+it('un cobro repetido sale en los avisos con sus dos días', () => {
+  const [a] = avisos({ hoy: '2026-06-10', vencimientos: [], tarjetas: [], subidas: [], gastos: [], aMano: null, repetidos: [{ id: 'r', lugar: 'Norte', monto: 54.2, dias: ['2026-06-08', '2026-06-09'], href: '/x' }] });
+  expect(a).toMatchObject({ titulo: '¿Norte dos veces?', href: '/x' });
+  expect(a.detalle).toContain('el 8/6 y el 9/6');
 });

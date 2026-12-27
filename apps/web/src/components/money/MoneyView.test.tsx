@@ -21,26 +21,78 @@ describe('Mi dinero', () => {
     expect(r.getByText('$4,900')).toBeInTheDocument();
   });
 
-  it('sin elegir se ve todo; eligiendo, solo eso', () => {
+  it('la página enseña los bloques en el orden guardado', () => {
     const { rerender } = render(<MoneyView data={MUESTRA} />);
     expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(OBJETIVOS.length);
-    rerender(<MoneyView data={{ ...MUESTRA, objetivos: ['cuentas', 'deudas'] }} />);
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Tus cuentas', 'Salir de deudas']);
+    rerender(<MoneyView data={{ ...MUESTRA, pagina: ['deudas', { id: 'g:x', titulo: 'Comida', mira: 'gasto', por: 'lugar', meses: 1, categoria: 'dining' }, 'cuentas'] }} />);
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Salir de deudas', 'Comida', 'Tus cuentas']);
+    expect(bloque('Comida').getByText('Pizzería')).toBeInTheDocument();
   });
 
-  it('elegir guarda los objetivos y pide la foto nueva', async () => {
+  it('la primera vez: bienvenida, en qué trabajar, cuentas y a la página', async () => {
     const f = vi.fn(async () => new Response('{}'));
     vi.stubGlobal('fetch', f);
-    render(<MoneyView data={MUESTRA} />);
-    fireEvent.click(screen.getByRole('button', { name: /Elegir en qué quiero trabajar/ }));
-    const hoja = screen;
-    expect(hoja.getByRole('button', { name: 'Continuar' })).toBeDisabled();
-    fireEvent.click(hoja.getByRole('button', { name: 'Salir de deudas' }));
-    fireEvent.click(hoja.getByRole('button', { name: 'Continuar' }));
+    const { rerender } = render(<MoneyView data={{ ...MUESTRA, pagina: null }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Empezar' }));
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Salir de deudas' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
     await waitFor(() => expect(refresh).toHaveBeenCalled());
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe('/api/finance/ajustes');
-    expect(JSON.parse(String(init.body))).toEqual({ objetivos: ['deudas'] });
+    expect(JSON.parse(String(init.body))).toEqual({ pagina: ['deudas'] });
+    // La foto nueva ya trae la página: el paso de las cuentas no se salta.
+    rerender(<MoneyView data={{ ...MUESTRA, pagina: ['deudas'] }} />);
+    expect(await screen.findByText('¿Qué cuentas tienes?')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Listo' }));
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Salir de deudas']);
+  });
+
+  it('los bloques se mueven, se quitan y se añaden', async () => {
+    const f = vi.fn(async () => new Response('{}'));
+    vi.stubGlobal('fetch', f);
+    render(<MoneyView data={{ ...MUESTRA, pagina: ['cuentas', 'gasto', 'deudas'] }} />);
+    fireEvent.click(screen.getByRole('button', { name: /Cambiar mi página/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Subir .*Salir de deudas/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Quitar .*Tus cuentas/ }));
+    fireEvent.click(screen.getByRole('button', { name: /＋ Tu crédito/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Listo' }));
+    await waitFor(() => expect(f).toHaveBeenCalled());
+    const [, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+    expect(JSON.parse(String(init.body))).toEqual({ pagina: ['deudas', 'gasto', 'credito'] });
+  });
+
+  it('detrás de una cifra están sus movimientos, y se pueden buscar', () => {
+    render(<MoneyView data={MUESTRA} />);
+    fireEvent.click(bloque('En qué se va').getByRole('button', { name: /Comida fuera/ }));
+    expect(screen.getByText('2 movimientos · $131 de gasto')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Buscar movimientos'), { target: { value: 'pizzeria' } });
+    expect(screen.getByRole('link', { name: /Pizzería/ })).toHaveAttribute('href', '/shopping-trips/v2');
+    expect(screen.queryByRole('link', { name: /Cafetería/ })).toBeNull();
+  });
+
+  it('se le pregunta a Claude, dibuja con los datos de verdad y se fija', async () => {
+    const receta = '{"titulo":"Fuera, por sitio","mira":"gasto","por":"lugar","meses":1,"categoria":"dining"}';
+    const f = vi.fn(async (url: string) => new Response(url.endsWith('/chat') ? `Van **$131**.\n\`\`\`grafica\n${receta}\n\`\`\`` : '{}'));
+    vi.stubGlobal('fetch', f);
+    render(<MoneyView data={{ ...MUESTRA, pagina: ['cuentas'] }} />);
+    fireEvent.click(screen.getByRole('button', { name: '¿En qué se me fue el dinero este mes?' }));
+    expect(await screen.findByText('Fuera, por sitio')).toBeInTheDocument();
+    expect(screen.getByText('$81')).toBeInTheDocument();
+    const [, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+    expect(JSON.parse(String(init.body))).toEqual({ mensajes: [{ de: 'yo', texto: '¿En qué se me fue el dinero este mes?' }] });
+    fireEvent.click(screen.getByRole('button', { name: /Fijar en mi página/ }));
+    await waitFor(() => expect(f).toHaveBeenCalledTimes(2));
+    const [, otra] = f.mock.calls[1] as unknown as [string, RequestInit];
+    expect(JSON.parse(String(otra.body)).pagina).toMatchObject(['cuentas', { titulo: 'Fuera, por sitio', por: 'lugar' }]);
+  });
+
+  it('si Claude no puede, lo dice y no se queda pensando', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ error: 'Falta la clave' }), { status: 501 })));
+    render(<MoneyView data={MUESTRA} />);
+    fireEvent.click(screen.getByRole('button', { name: '¿Gasto más de lo que gano?' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Falta la clave');
+    expect(screen.queryByText('Mirando tus números…')).toBeNull();
   });
 
   it('una cuenta admite un saldo en rojo', async () => {
@@ -79,7 +131,7 @@ describe('Mi dinero', () => {
   });
 
   it('sin nada apuntado, invita a empezar', () => {
-    render(<MoneyView data={{ ...MUESTRA, cuentas: [], tarjetas: [], ordenDePago: [], gastos: [], recurrentes: [], vencimientos: [], avisos: [], metas: [], meses: [], topes: {}, topeDelSuper: 0, ingresosDelAnio: {}, debes: 0, esencialAlMes: 0 }} />);
+    render(<MoneyView data={{ ...MUESTRA, cuentas: [], tarjetas: [], ordenDePago: [], gastos: [], movimientos: [], recurrentes: [], vencimientos: [], avisos: [], metas: [], meses: [], topes: {}, topeDelSuper: 0, ingresosDelAnio: {}, debes: 0, esencialAlMes: 0 }} />);
     expect(screen.getByRole('button', { name: 'Apuntar mi primera cuenta' })).toBeInTheDocument();
   });
 });

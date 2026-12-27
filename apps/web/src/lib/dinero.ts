@@ -18,32 +18,88 @@ export interface Objetivo {
   readonly id: string;
   readonly emoji: string;
   readonly texto: string;
+  /** El título del bloque que responde a ese objetivo. */
+  readonly bloque: string;
 }
 
-/** En qué se puede trabajar. El orden es el de la pantalla. */
+/** En qué se puede trabajar. El orden es el de la pantalla, hasta que se cambie. */
 export const OBJETIVOS = [
-  { id: 'cuentas', emoji: '🏦', texto: 'Tener todas mis cuentas a la vista' },
-  { id: 'gasto', emoji: '📊', texto: 'Saber en qué se va mi dinero' },
-  { id: 'recurrentes', emoji: '🔁', texto: 'Encontrar cobros fijos que recortar' },
-  { id: 'recibos', emoji: '📅', texto: 'Adelantarme a lo que viene' },
-  { id: 'presupuesto', emoji: '🥧', texto: 'Ponerme un presupuesto' },
-  { id: 'gasto_grande', emoji: '🤔', texto: 'Pensar un gasto grande' },
-  { id: 'emergencia', emoji: '🛟', texto: 'Ahorrar para emergencias' },
-  { id: 'compra', emoji: '🎯', texto: 'Ahorrar para algo grande' },
-  { id: 'deudas', emoji: '💳', texto: 'Salir de deudas' },
-  { id: 'ingresos', emoji: '📈', texto: 'Organizarme con cobros variables' },
-  { id: 'credito', emoji: '🧭', texto: 'Cuidar mi crédito' },
-  { id: 'impuestos', emoji: '🧾', texto: 'Prepararme para los impuestos' },
+  { id: 'cuentas', emoji: '🏦', texto: 'Tener todas mis cuentas a la vista', bloque: 'Tus cuentas' },
+  { id: 'gasto', emoji: '📊', texto: 'Saber en qué se va mi dinero', bloque: 'En qué se va' },
+  { id: 'recurrentes', emoji: '🔁', texto: 'Encontrar cobros fijos que recortar', bloque: 'Lo que se cobra solo' },
+  { id: 'recibos', emoji: '📅', texto: 'Adelantarme a lo que viene', bloque: 'Lo que viene' },
+  { id: 'presupuesto', emoji: '🥧', texto: 'Ponerme un presupuesto', bloque: 'Tu presupuesto' },
+  { id: 'gasto_grande', emoji: '🤔', texto: 'Pensar un gasto grande', bloque: '¿Me lo puedo permitir?' },
+  { id: 'emergencia', emoji: '🛟', texto: 'Ahorrar para emergencias', bloque: 'Tu fondo de emergencia' },
+  { id: 'compra', emoji: '🎯', texto: 'Ahorrar para algo grande', bloque: 'Para lo que ahorras' },
+  { id: 'deudas', emoji: '💳', texto: 'Salir de deudas', bloque: 'Salir de deudas' },
+  { id: 'ingresos', emoji: '📈', texto: 'Organizarme con cobros variables', bloque: 'Lo que entra y lo que sale' },
+  { id: 'credito', emoji: '🧭', texto: 'Cuidar mi crédito', bloque: 'Tu crédito' },
+  { id: 'impuestos', emoji: '🧾', texto: 'Prepararme para los impuestos', bloque: 'Para los impuestos' },
 ] as const satisfies readonly Objetivo[];
 
 export type ObjetivoId = (typeof OBJETIVOS)[number]['id'];
 const IDS = new Set<string>(OBJETIVOS.map((o) => o.id));
 
-/** Solo los objetivos que existen, sin repetir y en el orden de la pantalla. */
-export function leerObjetivos(v: unknown): ObjetivoId[] {
+// ─── La página ────────────────────────────────────────────────────────────────
+
+/**
+ * Una gráfica que Claude propone en el chat y el usuario fija en su página.
+ *
+ * Se guarda la RECETA, no los números: cada vez que se abre se calcula con lo
+ * apuntado hasta hoy. Así no envejece, y las cifras las hace la app y no la IA.
+ */
+export interface Grafica {
+  id: string;
+  titulo: string;
+  /** Qué suma: lo gastado, los cheques que entraron o los abonos a deudas. */
+  mira: 'gasto' | 'entro' | 'abono';
+  por: 'mes' | 'semana' | 'categoria' | 'lugar';
+  /** Cuántos meses atrás, contando este. */
+  meses: number;
+  categoria?: string;
+  /** Texto que ha de llevar el sitio: «publix». */
+  buscar?: string;
+}
+
+/** Lo que hay en la página, en su orden: un bloque de la app o una gráfica fijada. */
+export type Pieza = ObjetivoId | Grafica;
+
+const MAX_GRAFICAS = 12;
+const uno = <T extends string>(v: unknown, de: readonly T[]): T | null => de.find((x) => x === v) ?? null;
+
+/** La receta, si se entiende. Llega de una IA o de la red: no se da nada por bueno. */
+export function leerGrafica(v: unknown): Grafica | null {
+  if (!v || typeof v !== 'object') return null;
+  const g = v as Record<string, unknown>;
+  const mira = uno(g.mira, ['gasto', 'entro', 'abono'] as const);
+  const por = uno(g.por, ['mes', 'semana', 'categoria', 'lugar'] as const);
+  const titulo = typeof g.titulo === 'string' ? g.titulo.trim().slice(0, 60) : '';
+  if (!mira || !por || !titulo) return null;
+  const meses = typeof g.meses === 'number' && Number.isFinite(g.meses) ? Math.min(24, Math.max(1, Math.round(g.meses))) : 6;
+  const categoriaId = typeof g.categoria === 'string' && g.categoria in CATEGORIAS ? g.categoria : undefined;
+  const buscar = typeof g.buscar === 'string' && g.buscar.trim() ? g.buscar.trim().slice(0, 60) : undefined;
+  // El id sale de la receta: fijar dos veces la misma no la repite.
+  const id = `g:${[mira, por, meses, categoriaId ?? '', buscar?.toLowerCase() ?? ''].join(':')}`;
+  return { id, titulo, mira, por, meses, ...(categoriaId ? { categoria: categoriaId } : {}), ...(buscar ? { buscar } : {}) };
+}
+
+export const idDePieza = (p: Pieza): string => (typeof p === 'string' ? p : p.id);
+
+/** Las piezas que existen, sin repetir y en el orden en que se pusieron. */
+export function leerPagina(v: unknown): Pieza[] {
   if (!Array.isArray(v)) return [];
-  const pedidos = new Set(v.filter((x): x is string => typeof x === 'string' && IDS.has(x)));
-  return OBJETIVOS.filter((o) => pedidos.has(o.id)).map((o) => o.id);
+  const out: Pieza[] = [];
+  const vistas = new Set<string>();
+  let graficas = 0;
+  for (const x of v) {
+    const p = typeof x === 'string' ? (IDS.has(x) ? (x as ObjetivoId) : null) : leerGrafica(x);
+    if (!p || vistas.has(idDePieza(p))) continue;
+    if (typeof p !== 'string' && ++graficas > MAX_GRAFICAS) continue;
+    vistas.add(idDePieza(p));
+    out.push(p);
+  }
+  return out;
 }
 
 // ─── Cuentas ──────────────────────────────────────────────────────────────────
@@ -108,6 +164,8 @@ const CATEGORIAS: Readonly<Record<string, { emoji: string; nombre: string }>> = 
   'recibo:subscriptions': { emoji: '📱', nombre: 'Suscripciones' },
   'recibo:insurance': { emoji: '🛡️', nombre: 'Seguros' },
   intereses: { emoji: '📈', nombre: 'Intereses y cargos' },
+  abono: { emoji: '💳', nombre: 'Abonos a deudas' },
+  ingreso: { emoji: '💵', nombre: 'Ingresos' },
 };
 
 export function categoria(id: string): { emoji: string; nombre: string } {
@@ -461,6 +519,8 @@ export function avisos(d: {
   tarjetas: readonly TarjetaVista[];
   subidas: readonly Subida[];
   gastos: readonly GastoDelMes[];
+  /** Lo que parece apuntado o cobrado dos veces. */
+  repetidos?: readonly { id: string; lugar: string; monto: number; dias: [string, string]; href: string }[];
   aMano: number | null;
 }): Aviso[] {
   const out: Aviso[] = [];
@@ -492,6 +552,11 @@ export function avisos(d: {
     if (t.sinCuadrar) {
       out.push({ id: `cuadrar:${t.id}`, emoji: '🧾', titulo: `${t.nombre} tiene estado nuevo`, detalle: 'Cópialo para ver el mínimo de verdad', href: '/debts' });
     }
+  }
+
+  for (const r of d.repetidos ?? []) {
+    const [a, b] = r.dias.map((x) => `${Number(x.slice(8))}/${Number(x.slice(5, 7))}`);
+    out.push({ id: `repetido:${r.id}`, emoji: '👯', titulo: `¿${r.lugar} dos veces?`, detalle: `${usd(r.monto)} ${a === b ? `dos veces el ${a}` : `el ${a} y el ${b}`}`, href: r.href });
   }
 
   for (const s of d.subidas) {
