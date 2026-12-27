@@ -1,9 +1,10 @@
+import { OBJETIVOS } from '@/lib/dinero';
 import type { DineroPayload } from '@/lib/dinero-data';
 
 /** Datos inventados para las pruebas de «Mi dinero». */
 export const MUESTRA: DineroPayload = {
   hoy: '2026-06-10',
-  objetivos: null,
+  pagina: OBJETIVOS.map((o) => o.id),
   topes: { dining: 100 },
   topeDelSuper: 400,
   cuentas: [
@@ -25,6 +26,15 @@ export const MUESTRA: DineroPayload = {
     { mes: '2026-05', categoria: 'recibo:rent', total: 800, negocio: 0 }, { mes: '2026-06', categoria: 'recibo:rent', total: 800, negocio: 0 },
     { mes: '2026-06', categoria: 'dining', total: 131, negocio: 0 }, { mes: '2026-06', categoria: 'fuel', total: 90, negocio: 45 },
     { mes: '2026-06', categoria: 'intereses', total: 11, negocio: 0 },
+  ],
+  movimientos: [
+    { id: 'v1', origen: 'compra', tipo: 'gasto', dia: '2026-06-09', lugar: 'Súper Norte', categoria: 'grocery', monto: 142.3, negocio: 0 },
+    { id: 'v2', origen: 'compra', tipo: 'gasto', dia: '2026-06-08', lugar: 'Pizzería', categoria: 'dining', monto: 81, negocio: 0 },
+    { id: 'v3', origen: 'compra', tipo: 'gasto', dia: '2026-06-04', lugar: 'Cafetería', categoria: 'dining', monto: 50, negocio: 0 },
+    { id: 'v4', origen: 'abono', tipo: 'abono', dia: '2026-06-03', lugar: 'Banco Sol', categoria: 'abono', monto: 100, negocio: 0 },
+    { id: 'v5', origen: 'ingreso', tipo: 'entro', dia: '2026-06-02', lugar: 'Taller', categoria: 'ingreso', monto: 900, negocio: 0 },
+    { id: 'v6', origen: 'recibo', tipo: 'gasto', dia: '2026-06-01', lugar: 'Casa', categoria: 'recibo:rent', monto: 800, negocio: 0 },
+    { id: 'v7', origen: 'compra', tipo: 'gasto', dia: '2026-05-20', lugar: 'Súper Norte', categoria: 'grocery', monto: 290, negocio: 0 },
   ],
   recurrentes: [
     { id: 'r1', nombre: 'Casa', categoria: 'rent', mensual: 800, cargo: 800, variable: false, pagado: [] },

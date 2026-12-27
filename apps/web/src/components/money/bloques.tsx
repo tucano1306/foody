@@ -24,6 +24,8 @@ import {
   type Cuenta,
 } from '@/lib/dinero';
 import { parseMoney } from '@/lib/money-input';
+import type { Filtro } from '@/lib/dinero-movimientos';
+import Calendario from './Calendario';
 import { Barra, Bloque, Dato, Fila } from './piezas';
 
 interface P {
@@ -36,7 +38,7 @@ const DIAS_FRESCO = 30;
 
 export function Cuentas({ d, onAbrir }: P & { readonly onAbrir: (c: Cuenta | null) => void }) {
   return (
-    <Bloque id="cuentas" titulo="Tus cuentas" href="/debts" irA="Deudas">
+    <Bloque id="cuentas" href="/debts" irA="Deudas">
       <ul className="divide-y divide-[var(--line)]">
         {d.cuentas.map((c) => {
           const dias = diasEntre(c.actualizada, d.hoy);
@@ -68,7 +70,7 @@ export function Cuentas({ d, onAbrir }: P & { readonly onAbrir: (c: Cuenta | nul
   );
 }
 
-export function Gasto({ d }: P) {
+export function Gasto({ d, onVer }: P & { readonly onVer: (titulo: string, f: Filtro) => void }) {
   const actual = d.hoy.slice(0, 7);
   const [mes, setMes] = useState(actual);
   const [ambito, setAmbito] = useState<Ambito>('todo');
@@ -79,7 +81,7 @@ export function Gasto({ d }: P) {
   const tope = Math.max(1, ...meses.map((m) => m.total));
 
   return (
-    <Bloque id="gasto" titulo="En qué se va" href="/shopping-trips" irA="Compras">
+    <Bloque id="gasto" href="/shopping-trips" irA="Compras">
       <p className="text-3xl font-black tabular-nums text-black">{fmtMoney(total)}</p>
       <p className="text-xs text-slate-600">{mes === actual ? 'este mes, por ahora' : `en ${nombreDelMes(mes)}`}</p>
 
@@ -120,17 +122,24 @@ export function Gasto({ d }: P) {
           const c = categoria(l.categoria);
           return (
             <li key={l.categoria}>
-              <div className="mb-1.5 flex items-baseline justify-between gap-3">
-                <span className="min-w-0 text-sm font-bold text-black">{c.emoji} {c.nombre}</span>
-                <span className="shrink-0 text-sm font-black tabular-nums text-black">{fmtMoneyFine(l.total)}</span>
-              </div>
-              <Barra parte={l.parte} />
-              <p className="mt-1 text-[11px] text-slate-600">{pct(l.parte)} · el mes anterior {fmtMoney(l.anterior)}</p>
+              <button type="button" onClick={() => onVer(`${c.nombre} en ${nombreDelMes(mes)}`, { tipo: 'gasto', mes, categoria: l.categoria })} className="block w-full text-left">
+                <span className="mb-1.5 flex items-baseline justify-between gap-3">
+                  <span className="min-w-0 text-sm font-bold text-black">{c.emoji} {c.nombre}</span>
+                  <span className="shrink-0 text-sm font-black tabular-nums text-black">{fmtMoneyFine(l.total)} <span aria-hidden="true" className="font-medium text-slate-400">›</span></span>
+                </span>
+                <Barra parte={l.parte} />
+                <span className="mt-1 block text-[11px] text-slate-600">{pct(l.parte)} · el mes anterior {fmtMoney(l.anterior)}</span>
+              </button>
             </li>
           );
         })}
         {lineas.length === 0 && <li className="text-sm text-slate-600">Sin gastos apuntados.</li>}
       </ul>
+      {d.movimientos.length > 0 && (
+        <button type="button" onClick={() => onVer('Todos los movimientos', {})} className={`mt-4 w-full rounded-2xl py-3 text-sm font-bold ${BTN_SOFT}`}>
+          🔎 Buscar un movimiento
+        </button>
+      )}
     </Bloque>
   );
 }
@@ -155,7 +164,7 @@ export function Recurrentes({ d }: P) {
     );
   };
   return (
-    <Bloque id="recurrentes" titulo="Lo que se cobra solo" href="/payments" irA="Pagos">
+    <Bloque id="recurrentes" href="/payments" irA="Pagos">
       <div className="grid grid-cols-2 gap-2">
         <Dato etiqueta="Al mes" valor={fmtMoney(total)} />
         <Dato etiqueta="Al año" valor={fmtMoney(total * 12)} />
@@ -180,13 +189,14 @@ export function Recurrentes({ d }: P) {
 export function LoQueViene({ d }: P) {
   const total = d.vencimientos.reduce((n, v) => n + v.monto, 0);
   return (
-    <Bloque id="recibos" titulo="Lo que viene" href="/payments" irA="Pagos">
+    <Bloque id="recibos" href="/payments" irA="Pagos">
       {d.vencimientos.length === 0 ? (
         <p className="text-sm text-slate-600">Nada por pagar en 30 días.</p>
       ) : (
         <>
           <p className="text-3xl font-black tabular-nums text-black">{fmtMoney(total)}</p>
           <p className="mb-2 text-xs text-slate-600">en los próximos 30 días</p>
+          <Calendario hoy={d.hoy} vencimientos={d.vencimientos} />
           <ul className="divide-y divide-[var(--line)]">
             {d.vencimientos.map((v) => {
               const dias = diasEntre(d.hoy, v.dia);
@@ -215,7 +225,7 @@ export function Presupuesto({ d, onEditar }: P & { readonly onEditar: () => void
     ...CATEGORIAS_CON_TOPE.filter((c) => d.topes[c]).map((c) => ({ id: c as string, tope: d.topes[c] })),
   ];
   return (
-    <Bloque id="presupuesto" titulo="Tu presupuesto" href="/budget" irA="El del súper">
+    <Bloque id="presupuesto" href="/budget" irA="El del súper">
       <ul className="space-y-3.5">
         {filas.map((f) => {
           const c = categoria(f.id);
@@ -257,7 +267,7 @@ export function GastoGrande({ d }: P) {
   const r = pensarGasto({ monto, meses, aMano: aMano ?? 0, comprometido, gastoDelMes: d.esencialAlMes, apr: tasas.length ? Math.min(...tasas) : 0 });
 
   return (
-    <Bloque id="gasto_grande" titulo="¿Me lo puedo permitir?">
+    <Bloque id="gasto_grande">
       <input
         type="text"
         inputMode="decimal"
@@ -304,7 +314,7 @@ export function Emergencia({ d }: P) {
   const guardado = Math.max(deAhorro, deMetas);
   const f = fondoDeEmergencia(guardado, d.esencialAlMes);
   return (
-    <Bloque id="emergencia" titulo="Tu fondo de emergencia" href="/plan" irA="Metas">
+    <Bloque id="emergencia" href="/plan" irA="Metas">
       {d.esencialAlMes <= 0 ? (
         <p className="text-sm text-slate-600">Apunta tus recibos para saber cuánto necesitas.</p>
       ) : (
@@ -324,7 +334,7 @@ export function Emergencia({ d }: P) {
 export function Metas({ d }: P) {
   const metas = d.metas.filter((m) => m.tipo !== 'emergency');
   return (
-    <Bloque id="compra" titulo="Para lo que ahorras" href="/plan" irA={metas.length ? 'Metas' : 'Crear una meta'}>
+    <Bloque id="compra" href="/plan" irA={metas.length ? 'Metas' : 'Crear una meta'}>
       {metas.length === 0 && <p className="text-sm text-slate-600">Aún no tienes metas de ahorro.</p>}
       <ul className="space-y-3.5">
         {metas.map((m) => {
@@ -349,7 +359,7 @@ export function Metas({ d }: P) {
 export function Deudas({ d }: P) {
   const orden = d.ordenDePago.map((id) => d.tarjetas.find((t) => t.id === id)).filter((t) => t !== undefined);
   return (
-    <Bloque id="deudas" titulo="Salir de deudas" href="/debts" irA="Deudas">
+    <Bloque id="deudas" href="/debts" irA="Deudas">
       {orden.length === 0 ? (
         <p className="text-sm text-slate-600">No debes nada. 🎉</p>
       ) : (
@@ -390,7 +400,7 @@ export function Ingresos({ d }: P) {
   const falta = Math.max(0, d.esencialAlMes - entro);
   const tope = Math.max(1, ...d.meses.flatMap((m) => [m.entro, m.salio]));
   return (
-    <Bloque id="ingresos" titulo="Lo que entra y lo que sale" href="/plan" irA="Repartir un cheque">
+    <Bloque id="ingresos" href="/plan" irA="Repartir un cheque">
       <p className="text-3xl font-black tabular-nums text-black">{fmtMoney(entro)}</p>
       <p className="text-xs text-slate-600">
         entró este mes. {d.esencialAlMes > 0 && (falta > 0 ? `Faltan ${fmtMoney(falta)} para cubrir lo básico.` : 'Ya cubre lo básico.')}
@@ -423,7 +433,7 @@ export function Credito({ d }: P) {
   const u = usoDelCredito(d.tarjetas);
   const atrasada = d.vencimientos.some((v) => v.tipo === 'tarjeta' && v.atrasado);
   return (
-    <Bloque id="credito" titulo="Tu crédito" href="/debts" irA="Deudas">
+    <Bloque id="credito" href="/debts" irA="Deudas">
       {u.total && (
         <>
           <p className="text-3xl font-black tabular-nums text-black">{pct(u.total.uso)}</p>
@@ -478,7 +488,7 @@ export function Impuestos({ d }: P) {
   }
 
   return (
-    <Bloque id="impuestos" titulo="Para los impuestos">
+    <Bloque id="impuestos">
       <div className="mb-3 grid grid-cols-2 gap-1 rounded-full bg-white/70 p-1">
         {[String(Number(esteAnio) - 1), esteAnio].map((a) => (
           <button key={a} type="button" aria-pressed={anio === a} onClick={() => setAnio(a)} className={`rounded-full py-2 text-xs font-bold ${anio === a ? 'bg-[var(--ink)] text-[var(--surface)]' : 'text-slate-600'}`}>

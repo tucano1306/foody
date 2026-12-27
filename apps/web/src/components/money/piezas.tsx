@@ -4,11 +4,13 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ChevronRightIcon } from '@heroicons/react/24/solid';
 import { CARD, NUM } from '@/components/finance/finance-ui';
+import { OBJETIVOS, type ObjetivoId } from '@/lib/dinero';
 
 /** Un bloque de «Mi dinero»: su título y, si hay más que ver, a dónde lleva. */
 export function Bloque({ id, titulo, href, irA, children }: {
-  readonly id: string;
-  readonly titulo: string;
+  readonly id: ObjetivoId | `g:${string}`;
+  /** Solo las gráficas fijadas: el de los demás está en `OBJETIVOS`. */
+  readonly titulo?: string;
   readonly href?: string;
   readonly irA?: string;
   readonly children: ReactNode;
@@ -16,7 +18,7 @@ export function Bloque({ id, titulo, href, irA, children }: {
   return (
     <section aria-labelledby={`dinero-${id}`} className={`rounded-3xl p-5 shadow-sm ${CARD}`}>
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 id={`dinero-${id}`} className={`text-base font-black ${NUM}`}>{titulo}</h2>
+        <h2 id={`dinero-${id}`} className={`text-base font-black ${NUM}`}>{titulo ?? OBJETIVOS.find((o) => o.id === id)?.bloque}</h2>
         {href && (
           <Link href={href} className="-my-2 flex shrink-0 items-center gap-0.5 py-2 text-xs font-bold text-[var(--accent)]">
             {irA} <ChevronRightIcon aria-hidden="true" className="h-3.5 w-3.5" />
@@ -78,5 +80,23 @@ export function Dato({ etiqueta, valor }: { readonly etiqueta: string; readonly 
       <p className="text-[11px] font-bold text-slate-600">{etiqueta}</p>
       <p className="text-lg font-black tabular-nums text-black">{valor}</p>
     </div>
+  );
+}
+
+/** Barras de un solo tono con su cifra al lado: se leen sin ejes ni leyenda. */
+export function Barras({ filas }: { readonly filas: readonly { clave: string; nombre: string; valor: number; texto: string }[] }) {
+  const tope = Math.max(1, ...filas.map((f) => f.valor));
+  return (
+    <ul className="space-y-2.5">
+      {filas.map((f) => (
+        <li key={f.clave}>
+          <div className="mb-1 flex items-baseline justify-between gap-3">
+            <span className="min-w-0 truncate text-xs font-bold text-slate-700">{f.nombre}</span>
+            <span className="shrink-0 text-xs font-black tabular-nums text-black">{f.texto}</span>
+          </div>
+          <span className="block h-2.5 rounded-r bg-[#6162f6]" style={{ width: `${f.valor > 0 ? Math.max(1.5, (f.valor / tope) * 100) : 0}%` }} />
+        </li>
+      ))}
+    </ul>
   );
 }

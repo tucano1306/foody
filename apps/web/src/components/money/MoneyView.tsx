@@ -8,29 +8,44 @@ import { ChevronRightIcon } from '@heroicons/react/24/solid';
 import { BTN_PRIMARY, BTN_SOFT, CARD, fmtMoney } from '@/components/finance/finance-ui';
 import { fechaCorta } from '@/components/finance/ahorro-ui';
 import type { DineroPayload } from '@/lib/dinero-data';
-import { AVISOS_A_LA_VISTA, OBJETIVOS, dineroAMano, type Cuenta, type ObjetivoId } from '@/lib/dinero';
+import { useToast } from '@/components/ui/Toast';
+import { AVISOS_A_LA_VISTA, OBJETIVOS, dineroAMano, idDePieza, type Cuenta, type Grafica, type ObjetivoId } from '@/lib/dinero';
+import { sugerencias } from '@/lib/dinero-chat';
+import type { Filtro } from '@/lib/dinero-movimientos';
 import {
   Credito, Cuentas, Deudas, Emergencia, Gasto, GastoGrande, Impuestos, Ingresos, LoQueViene, Metas, Presupuesto, Recurrentes,
 } from './bloques';
+import Bienvenida from './Bienvenida';
+import ChatSheet from './ChatSheet';
 import CuentaSheet from './CuentaSheet';
-import ObjetivosSheet from './ObjetivosSheet';
+import GraficaFijada from './GraficaFijada';
+import MovimientosSheet from './MovimientosSheet';
+import PaginaSheet from './PaginaSheet';
 import TopesSheet from './TopesSheet';
+import { guardar } from './guardar';
+import { Bloque } from './piezas';
+import { useChat } from './useChat';
 
-type Hoja = { tipo: 'objetivos' } | { tipo: 'topes' } | { tipo: 'cuenta'; cuenta: Cuenta | null };
+type Hoja = { tipo: 'pagina' } | { tipo: 'chat' } | { tipo: 'movimientos'; titulo: string; filtro: Filtro } | { tipo: 'topes' } | { tipo: 'cuenta'; cuenta: Cuenta | null };
 
 /**
  * «Mi dinero»: todo lo del dinero en una pantalla, sin banco conectado.
  *
  * El dueño pidió lo que hacen las secciones de finanzas personales que leen el
- * banco. Aquí se arma con lo que ya se apunta en la app; cada bloque responde
- * a un objetivo y lleva a la pantalla donde se cambia. Se elige en qué
- * trabajar y se ven solo esos bloques.
+ * banco. Aquí se arma con lo que ya se apunta en la app: la primera vez se
+ * elige en qué trabajar, y desde ahí la página es suya. Los bloques se ponen,
+ * se quitan y se mueven, y a Claude se le pregunta y se le piden gráficas.
  *
  * No guarda copia de `data`: tras cada cambio se pide la foto nueva con
  * `router.refresh()` y se pinta esa.
  */
 export default function MoneyView({ data: d }: { readonly data: DineroPayload }) {
   const router = useRouter();
+  const toast = useToast();
+  const chat = useChat();
+  // Se decide al entrar: el paso de las cuentas viene DESPUÉS de guardar la
+  // página, y con la foto nueva ya no parecería la primera vez.
+  const [primeraVez, setPrimeraVez] = useState(d.pagina === null);
   const [hoja, setHoja] = useState<Hoja | null>(null);
   // Referencias estables: ModalShell rehace su efecto si `onClose` cambia.
   const cerrar = useCallback(() => setHoja(null), []);
@@ -41,7 +56,7 @@ export default function MoneyView({ data: d }: { readonly data: DineroPayload })
 
   const bloques: Record<ObjetivoId, ReactNode> = {
     cuentas: <Cuentas d={d} onAbrir={(cuenta) => setHoja({ tipo: 'cuenta', cuenta })} />,
-    gasto: <Gasto d={d} />,
+    gasto: <Gasto d={d} onVer={(titulo, filtro) => setHoja({ tipo: 'movimientos', titulo, filtro })} />,
     recurrentes: <Recurrentes d={d} />,
     recibos: <LoQueViene d={d} />,
     presupuesto: <Presupuesto d={d} onEditar={() => setHoja({ tipo: 'topes' })} />,
@@ -53,11 +68,48 @@ export default function MoneyView({ data: d }: { readonly data: DineroPayload })
     credito: <Credito d={d} />,
     impuestos: <Impuestos d={d} />,
   };
-  const elegidos = d.objetivos?.length ? new Set<ObjetivoId>(d.objetivos) : null;
-  const visibles = OBJETIVOS.filter((o) => !elegidos || elegidos.has(o.id));
+  const pagina = d.pagina?.length ? d.pagina : OBJETIVOS.map((o) => o.id);
+
+  async function fijar(g: Grafica) {
+    try {
+      await guardar('/api/finance/ajustes', 'PUT', { pagina: [...pagina, g] });
+      toast.show('Fijada al final de tu página', 'success');
+      refrescar();
+    } catch (err) {
+      toast.show((err as Error).message, 'error');
+    }
+  }
+
+  const hojaDeCuenta = hoja?.tipo === 'cuenta' && <CuentaSheet key="cuenta" cuenta={hoja.cuenta} onClose={cerrar} onGuardado={refrescar} />;
+
+  if (primeraVez) {
+    return (
+      <>
+        <Bienvenida cuentas={d.cuentas} onAbrirCuenta={(cuenta) => setHoja({ tipo: 'cuenta', cuenta })} onGuardado={refrescar} onListo={() => setPrimeraVez(false)} />
+        <AnimatePresence>{hojaDeCuenta}</AnimatePresence>
+      </>
+    );
+  }
 
   return (
     <div className="space-y-4">
+      <section aria-label="Pregúntale a Claude">
+        <button type="button" onClick={() => setHoja({ tipo: 'chat' })} className={`flex w-full items-center gap-3 rounded-full px-5 py-4 text-left shadow-sm ${CARD}`}>
+          <span aria-hidden="true">💬</span>
+          <span className="min-w-0 flex-1 truncate text-base text-slate-600">{chat.mensajes.length > 0 ? 'Seguir hablando con Claude' : 'Pregunta sobre tu dinero'}</span>
+          <ChevronRightIcon aria-hidden="true" className="h-4 w-4 shrink-0 text-slate-400" />
+        </button>
+        {chat.mensajes.length === 0 && (
+          <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+            {sugerencias(d).slice(0, 5).map((s) => (
+              <button key={s} type="button" onClick={() => { setHoja({ tipo: 'chat' }); void chat.preguntar(s); }} className={`shrink-0 rounded-full px-4 py-2.5 text-xs font-bold text-black ${CARD}`}>
+                {s}
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
       <section aria-label="Resumen" className={`rounded-3xl p-5 shadow-sm ${CARD}`}>
         <p className="text-xs font-bold text-slate-600">Tienes</p>
         {tienes === null ? (
@@ -103,19 +155,25 @@ export default function MoneyView({ data: d }: { readonly data: DineroPayload })
       )}
 
       <div className="grid items-start gap-4 lg:grid-cols-2">
-        {visibles.map((o) => <div key={o.id}>{bloques[o.id]}</div>)}
+        {pagina.map((p) => (
+          <div key={idDePieza(p)}>
+            {typeof p === 'string' ? bloques[p] : <Bloque id={p.id as `g:${string}`} titulo={p.titulo}><GraficaFijada g={p} movimientos={d.movimientos} hoy={d.hoy} /></Bloque>}
+          </div>
+        ))}
       </div>
 
       <div className={`rounded-3xl p-2 ${CARD}`}>
-        <button type="button" onClick={() => setHoja({ tipo: 'objetivos' })} className={`w-full rounded-2xl py-3.5 text-sm font-bold ${BTN_SOFT}`}>
-          🎯 {elegidos ? 'Cambiar en qué trabajo' : 'Elegir en qué quiero trabajar'}
+        <button type="button" onClick={() => setHoja({ tipo: 'pagina' })} className={`w-full rounded-2xl py-3.5 text-sm font-bold ${BTN_SOFT}`}>
+          🧩 Cambiar mi página
         </button>
       </div>
 
       <AnimatePresence>
-        {hoja?.tipo === 'objetivos' && <ObjetivosSheet key="objetivos" elegidos={d.objetivos} onClose={cerrar} onGuardado={refrescar} />}
+        {hoja?.tipo === 'chat' && <ChatSheet key="chat" d={d} chat={chat} pagina={pagina} onFijar={(g) => void fijar(g)} onClose={cerrar} />}
+        {hoja?.tipo === 'movimientos' && <MovimientosSheet key="movimientos" titulo={hoja.titulo} filtro={hoja.filtro} movimientos={d.movimientos} hoy={d.hoy} onClose={cerrar} />}
+        {hoja?.tipo === 'pagina' && <PaginaSheet key="pagina" pagina={pagina} onClose={cerrar} onGuardado={refrescar} />}
         {hoja?.tipo === 'topes' && <TopesSheet key="topes" topes={d.topes} gastos={d.gastos} mes={d.hoy.slice(0, 7)} onClose={cerrar} onGuardado={refrescar} />}
-        {hoja?.tipo === 'cuenta' && <CuentaSheet key="cuenta" cuenta={hoja.cuenta} onClose={cerrar} onGuardado={refrescar} />}
+        {hojaDeCuenta}
       </AnimatePresence>
     </div>
   );

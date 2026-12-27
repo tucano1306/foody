@@ -69,7 +69,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     label: 'Finanzas',
     items: [
       // La primera: junta lo de las otras cuatro, y cada bloque lleva a la suya.
-      { href: '/money', icon: WalletIcon, iconActive: WalletSolid, label: 'Mi dinero' },
+      { href: '/money', icon: WalletIcon, iconActive: WalletSolid, label: 'Mi dinero', shortLabel: 'Dinero' },
       { href: '/budget', icon: BanknotesIcon, iconActive: BanknotesSolid, label: 'Presupuesto' },
       { href: '/payments', icon: CreditCardIcon, iconActive: CardSolid, label: 'Pagos' },
       // Deudas colgaba de Pagos y solo se llegaba por un botón dentro. Son dos
@@ -94,15 +94,18 @@ export const NAV_SECTIONS: readonly NavSection[] = [
  * Los cuatro destinos que van fijos en la barra inferior del móvil.
  *
  * Son las cuatro cosas que se hacen a diario y de pie: mirar la despensa, ir
- * al súper, revisar productos y ver qué toca pagar. El resto vive tras el
+ * al súper, revisar productos y ver cómo va el dinero. El resto vive tras el
  * quinto botón («Más»), agrupado igual que en la barra lateral.
+ *
+ * «Mi dinero» y no «Pagos»: estuvo escondida en «Más» y el dueño no la
+ * encontró. Enseña lo que toca pagar y lleva a Pagos de un toque.
  *
  * Cuatro y no cinco: con la muesca de gestos de un iPhone, cinco columnas
  * dejan cada objetivo por debajo de los 64 px cómodos y las etiquetas empiezan
  * a partirse. El quinto slot es «Más», que no compite por espacio porque no
  * lleva etiqueta larga.
  */
-export const PRIMARY_TABS: readonly string[] = ['/home', '/supermarket', '/products', '/payments'];
+export const PRIMARY_TABS: readonly string[] = ['/home', '/supermarket', '/products', '/money'];
 
 const ALL_ITEMS: readonly NavDestination[] = NAV_SECTIONS.flatMap((s) => s.items);
 
