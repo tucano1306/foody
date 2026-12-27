@@ -11,7 +11,7 @@ import {
   montoSinIntereses,
   type CardTramo,
 } from '@/lib/card-payment';
-import { estadoDelMinimo } from '@/lib/cuadre-tarjeta';
+import { cierreSinCuadrar, estadoDelMinimo } from '@/lib/cuadre-tarjeta';
 import { minimoSegunCondiciones, type CondicionesDeCredito } from '@/lib/condiciones-credito';
 import { toDateKey } from '@/lib/debt-engine';
 import { PAYMENT_METHODS } from '@/lib/payment-methods';
@@ -60,10 +60,13 @@ const pct = (mensual: number) => `${(mensual * 1200).toFixed(2).replace(/\.?0+$/
  * más baja y lo que pasa del mínimo a la más alta—. El servidor lo vuelve a
  * calcular con la misma función y la regla que tiene guardada.
  */
-export default function CardPaymentModal({ tramos, estado = null, condiciones = null, onClose, onPaid }: Props) {
+export default function CardPaymentModal({ tramos, estado: estadoGuardado = null, condiciones = null, onClose, onPaid }: Props) {
   const regla = condiciones?.abono ?? 'ley_eeuu';
   const currency = tramos[0]?.currency ?? 'USD';
   const total = tramos.reduce((s, t) => s + t.currentBalance, 0);
+  // Un estado de un ciclo anterior no dice cuánto pide el banco hoy: se
+  // propone el estimado, como si no hubiera ninguno.
+  const estado = cierreSinCuadrar(estadoGuardado, tramos[0]?.statementDay ?? null, toDateKey(new Date())) ? null : estadoGuardado;
 
   const minimoPropuesto = useMemo(() => {
     const partes = tramos.map((t) => ({

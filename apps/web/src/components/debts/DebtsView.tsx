@@ -9,7 +9,7 @@ import { buildPortfolio, type PortfolioDebt } from '@/lib/debt-engine';
 import { caminoDeDeudas } from '@/lib/camino-deudas';
 import { cardTitle } from '@/lib/card-payment';
 import { claveDeCuenta, condicionesDeLaCuenta, PLANTILLAS, type CondicionesDeCredito } from '@/lib/condiciones-credito';
-import { estadoDelMinimo } from '@/lib/cuadre-tarjeta';
+import { cierreSinCuadrar, estadoDelMinimo } from '@/lib/cuadre-tarjeta';
 import { toDateKey } from '@/lib/debt-engine';
 import { resumenEnMetas } from '@/lib/deuda-a-meta';
 import { findDuplicateObligations, type ObligationPayment } from '@/lib/duplicate-obligations';
@@ -24,6 +24,7 @@ import DebtCard from './DebtCard';
 import CardDetailSheet from './CardDetailSheet';
 import CardGroupCard from './CardGroupCard';
 import CardPaymentModal from './CardPaymentModal';
+import CompraConTarjetaModal from './CompraConTarjetaModal';
 import CardStatementModal from './CardStatementModal';
 import CreditTermsSheet from './CreditTermsSheet';
 import DuplicateBanner from './DuplicateBanner';
@@ -83,6 +84,7 @@ export default function DebtsView({ initial, payments = [], initialScope = 'all'
   const [payCard, setPayCard] = useState<string | null>(null);
   // La tarjeta de tramos que se tiene abierta (su `card_group`).
   const [tarjetaAbierta, setTarjetaAbierta] = useState<string | null>(null);
+  const [compraCard, setCompraCard] = useState<string | null>(null);
   const [cuadrarCard, setCuadrarCard] = useState<string | null>(null);
   // El último estado de cuenta de cada tarjeta. Tras un abono se suma lo
   // abonado al momento, sin volver a pedirlo: la tarjeta dice «✓ Cubierto» ya.
@@ -406,7 +408,8 @@ export default function DebtsView({ initial, payments = [], initialScope = 'all'
       if (tramos.length === 0) return null;
       const titulo = cardTitle(tramos);
       const estado = estados[menu.group] ?? null;
-      const cobertura = estadoDelMinimo(estado);
+      const viejo = cierreSinCuadrar(estado, tramos[0].statementDay, toDateKey(new Date()));
+      const cobertura = viejo ? null : estadoDelMinimo(estado);
       const debe = tramos.reduce((s, d) => s + d.currentBalance, 0);
       const cur = tramos[0].currency;
       const porPasar = tramos.filter((t) => !enMetas.has(t.id) && t.currentBalance > 0).length;
@@ -425,9 +428,14 @@ export default function DebtsView({ initial, payments = [], initialScope = 'all'
             }
           : null,
         {
+          emoji: '🛒',
+          label: 'Apuntar una compra',
+          onClick: () => setCompraCard(menu.group),
+        },
+        {
           emoji: '🧾',
           label: 'Cuadrar con el estado de cuenta',
-          hint: estado ? `El último cerró el ${fmtDateFull(estado.closingDate)}` : 'Aún sin ninguno',
+          hint: viejo ? `Falta el que cerró el ${fmtDateFull(viejo)}` : estado ? `El último cerró el ${fmtDateFull(estado.closingDate)}` : 'Aún sin ninguno',
           onClick: () => setCuadrarCard(menu.group),
         },
         {
@@ -734,6 +742,14 @@ export default function DebtsView({ initial, payments = [], initialScope = 'all'
                 );
               }
             }}
+          />
+        )}
+        {compraCard && debts.some((d) => d.cardGroup === compraCard && d.status !== 'archived') && (
+          <CompraConTarjetaModal
+            key="compra-card"
+            tramos={debts.filter((d) => d.cardGroup === compraCard && d.status !== 'archived')}
+            onClose={() => setCompraCard(null)}
+            onSaved={upsert}
           />
         )}
         {cuadrandoCard.length > 0 && (

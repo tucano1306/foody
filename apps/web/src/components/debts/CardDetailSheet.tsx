@@ -8,6 +8,7 @@ import { historialDeLaTarjeta, type LineaDelHistorial } from '@/lib/historial-ta
 import { haptic } from '@/lib/haptic';
 import ModalShell from '@/components/finance/ModalShell';
 import BotonMas from './BotonMas';
+import ComoFuncionaLaTarjeta from './ComoFuncionaLaTarjeta';
 import MinimoDeLaTarjeta from './MinimoDeLaTarjeta';
 import TramosDeTarjeta from './TramosDeTarjeta';
 import { BTN_PRIMARY, fmtMoney, MOVEMENT_META } from './debt-ui';
@@ -125,6 +126,8 @@ export default function CardDetailSheet({ tramos, estado, condiciones, onClose, 
             onOpenTramo(id);
           }}
         />
+
+        <ComoFuncionaLaTarjeta tramos={tramos} estado={estado} condiciones={condiciones} />
 
         <section aria-label={`Movimientos de ${titulo}`} className="space-y-2">
           <h3 className="text-xs font-bold text-slate-600">Movimientos</h3>

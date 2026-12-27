@@ -88,6 +88,9 @@ export default function CardStatementModal({ tramos, estado, onClose, onSaved }:
 
   const [cierre, setCierre] = useState(cierreSugerido);
   const [minimo, setMinimo] = useState(estado?.closingDate === cierreSugerido ? estado.minimumDue.toFixed(2) : '');
+  const [interes, setInteres] = useState(
+    estado?.closingDate === cierreSugerido && estado.interestCharged != null ? estado.interestCharged.toFixed(2) : '',
+  );
   // El vencimiento sigue al cierre hasta que se teclea: cambiar la fecha de
   // cierre dejaba la de vencimiento del mes anterior.
   const [venceTecleado, setVenceTecleado] = useState<string | null>(
@@ -166,6 +169,7 @@ export default function CardStatementModal({ tramos, estado, onClose, onSaved }:
         closingDate: cierre,
         minimumDue: minimoNum,
         dueDate: vence || null,
+        interestCharged: parseMoney(interes),
         tramos: tramos.map((t) => {
           const apr = tasas[t.id] === '' ? null : Number.parseFloat(tasas[t.id]);
           return { debtId: t.id, balance: saldoDe(t) ?? alCierre(t), apr: apr !== null && Number.isFinite(apr) ? apr : null };
@@ -246,6 +250,20 @@ export default function CardStatementModal({ tramos, estado, onClose, onSaved }:
               placeholder="0.00"
               aria-label="Pago mínimo del estado de cuenta"
               className={`${campo} text-2xl`}
+            />
+          </label>
+          {/* Aparte del mínimo a propósito: son dos cifras del estado que se
+              confunden, y solo esta es dinero perdido. */}
+          <label className="col-span-2 flex flex-col gap-1 text-xs font-bold text-slate-600">
+            Intereses cobrados
+            <input
+              type="text"
+              inputMode="decimal"
+              value={interes}
+              onChange={(e) => setInteres(e.target.value)}
+              placeholder="Opcional"
+              aria-label="Intereses cobrados en el estado de cuenta"
+              className={campo}
             />
           </label>
           <label className="flex flex-col gap-1 text-xs font-bold text-slate-600">
